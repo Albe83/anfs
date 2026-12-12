@@ -1,46 +1,46 @@
 # ANFS — Use Case Diagram: AI Agent
 
-| Attributo | Valore |
+| Attribute | Value |
 |---|---|
-| Versione | 0.1 — proposta per revisione |
-| Documento sorgente | [ANFS — User stories dell'AI Agent](ANFS-user-stories-ai-agent.md) |
-| Attore primario | AI Agent |
-| Perimetro | ANFS come black box |
-| Stato | Discovery |
+| Version | 0.1 — draft for review |
+| Source document | [ANFS — AI Agent User Stories](ANFS-user-stories-ai-agent.md) |
+| Primary actor | AI Agent |
+| Scope | ANFS as a black box |
+| Status | Discovery |
 
-## 1. Metodo
+## 1. Method
 
-I casi d'uso sono derivati dalle 47 user stories del documento sorgente (blob `cf66017145cf56e3c748f5c6156c6dc008a9db1aaacc5bcdbb818992da1859a7`). Sono aggregati per obiettivi osservabili dell'agente, non per API, componenti interni o tecnologie. Le associazioni non rappresentano una sequenza temporale.
+The use cases are derived from the 47 user stories in the source document (original Italian source blob `cf66017145cf56e3c748f5c6156c6dc008a9db1aaacc5bcdbb818992da1859a7`). They are grouped by observable agent goals, not by APIs, internal components, or technologies. Associations do not represent a chronological sequence.
 
-Coding agent, research agent, SRE agent, document agent e subagent sono contesti operativi dello stesso ruolo. Un secondo agente autorizzato può partecipare ai casi di collaborazione come ulteriore istanza di tale ruolo. Non vengono ancora modellati utenti umani o amministratori. I File Actor dell'architettura tecnica non sono attori UML esterni.
+Coding agents, research agents, SRE agents, document agents, and subagents are operating contexts of the same role. A second authorized agent may participate in collaboration use cases as another instance of that role. Human users and administrators are not yet modeled. The File Actors in the technical architecture are not external UML actors.
 
-## 2. Diagramma generale
+## 2. Overview diagram
 
 ```mermaid
 flowchart LR
     A["«actor» AI Agent"]
     subgraph ANFS["Agent Native Filesystem"]
         direction TB
-        subgraph Discovery["Accesso e discovery"]
-            U01([Accedere al workspace])
-            U02([Esplorare il filesystem])
-            U03([Cercare contenuti])
-            U04([Ispezionare una risorsa])
-            U05([Leggere contenuti])
+        subgraph Discovery["Access and discovery"]
+            U01([Access the workspace])
+            U02([Explore the filesystem])
+            U03([Search content])
+            U04([Inspect a resource])
+            U05([Read content])
         end
-        subgraph Management["Gestione delle risorse"]
-            U06([Creare file])
-            U07([Modificare contenuti])
-            U08([Modificare più file])
-            U09([Organizzare il namespace])
-            U10([Gestire metadati])
-            U11([Verificare o recuperare un'operazione])
+        subgraph Management["Resource management"]
+            U06([Create files])
+            U07([Modify content])
+            U08([Modify multiple files])
+            U09([Organize the namespace])
+            U10([Manage metadata])
+            U11([Verify or recover an operation])
         end
-        subgraph Collaboration["Collaborazione e continuità"]
-            U12([Condividere artefatti])
-            U13([Riprendere il lavoro])
-            U14([Conservare e recuperare memoria])
-            U15([Rilevare modifiche])
+        subgraph Collaboration["Collaboration and continuity"]
+            U12([Share artifacts])
+            U13([Resume work])
+            U14([Store and retrieve memory])
+            U15([Detect changes])
         end
     end
     A --- U01 & U02 & U03 & U04 & U05
@@ -48,40 +48,40 @@ flowchart LR
     A --- U12 & U13 & U14 & U15
 ```
 
-Mermaid fornisce una rappresentazione leggibile su GitHub, non una notazione UML nativa per i casi d'uso. Il modello formale è mantenuto nel [sorgente PlantUML autonomo](ANFS-use-case-diagram.puml). La rappresentazione SVG sottostante è derivata dagli stessi 15 casi d'uso e associazioni; non è un export del renderer PlantUML. In caso di divergenza, fa riferimento il sorgente `.puml`.
+Mermaid provides a readable representation on GitHub, not native UML use case notation. The formal model is maintained in the [standalone PlantUML source](ANFS-use-case-diagram.puml). The SVG below is derived from the same 15 use cases and associations; it is not an export from the PlantUML renderer. In case of divergence, the `.puml` source is authoritative.
 
-![Diagramma UML formale — AI Agent](ANFS-use-case-diagram.svg)
+![Formal UML diagram — AI Agent](ANFS-use-case-diagram.svg)
 
-Per rigenerare un export tramite PlantUML, da questa directory eseguire `plantuml -charset UTF-8 -tsvg ANFS-use-case-diagram.puml` con PlantUML installato.
+To regenerate an export with PlantUML, run `plantuml -charset UTF-8 -tsvg ANFS-use-case-diagram.puml` from this directory with PlantUML installed.
 
 <details>
-<summary>Sorgente PlantUML</summary>
+<summary>PlantUML source</summary>
 
 ```plantuml
 @startuml
 left to right direction
 actor "AI Agent" as A
 rectangle "Agent Native Filesystem" {
-  package "Accesso e discovery" {
-    usecase "UC01 — Accedere al workspace" as U01
-    usecase "UC02 — Esplorare il filesystem" as U02
-    usecase "UC03 — Cercare contenuti" as U03
-    usecase "UC04 — Ispezionare una risorsa" as U04
-    usecase "UC05 — Leggere contenuti" as U05
+  package "Access and discovery" {
+    usecase "UC01 — Access the workspace" as U01
+    usecase "UC02 — Explore the filesystem" as U02
+    usecase "UC03 — Search content" as U03
+    usecase "UC04 — Inspect a resource" as U04
+    usecase "UC05 — Read content" as U05
   }
-  package "Gestione delle risorse" {
-    usecase "UC06 — Creare file" as U06
-    usecase "UC07 — Modificare contenuti" as U07
-    usecase "UC08 — Modificare più file" as U08
-    usecase "UC09 — Organizzare il namespace" as U09
-    usecase "UC10 — Gestire metadati" as U10
-    usecase "UC11 — Verificare o recuperare un'operazione" as U11
+  package "Resource management" {
+    usecase "UC06 — Create files" as U06
+    usecase "UC07 — Modify content" as U07
+    usecase "UC08 — Modify multiple files" as U08
+    usecase "UC09 — Organize the namespace" as U09
+    usecase "UC10 — Manage metadata" as U10
+    usecase "UC11 — Verify or recover an operation" as U11
   }
-  package "Collaborazione e continuità" {
-    usecase "UC12 — Condividere artefatti" as U12
-    usecase "UC13 — Riprendere il lavoro" as U13
-    usecase "UC14 — Conservare e recuperare memoria" as U14
-    usecase "UC15 — Rilevare modifiche" as U15
+  package "Collaboration and continuity" {
+    usecase "UC12 — Share artifacts" as U12
+    usecase "UC13 — Resume work" as U13
+    usecase "UC14 — Store and retrieve memory" as U14
+    usecase "UC15 — Detect changes" as U15
   }
 }
 A -- U01
@@ -104,75 +104,79 @@ A -- U15
 
 </details>
 
-## 3. Catalogo e tracciabilità
+## 3. Catalog and traceability
 
-| ID | Obiettivo dell'agente | Risultato osservabile | User stories |
+| ID | Agent goal | Observable outcome | User stories |
 |---|---|---|---|
-| UC01 | Accedere al workspace | Conosco ambito, capacità e restrizioni | A01, A03 |
-| UC02 | Esplorare il filesystem | Individuo directory e percorsi tramite listing e glob, comprese le istruzioni applicabili | A02, B01, B02, B07 |
-| UC03 | Cercare contenuti | Trovo occorrenze esatte, regex o risultati semantici, con filtri, limiti e copertura dichiarati | A02, B03, B04, B05, B06, B07, B08 |
-| UC04 | Ispezionare una risorsa | Conosco proprietà, riferimenti, provenienza e informazioni disponibili senza leggere tutto | C03, C06, G05 |
-| UC05 | Leggere contenuti | Ottengo tutto o parte del contenuto, anche non testuale o in rappresentazione derivata, con coerenza verificabile | A02, C01, C02, C04, C05, C06, F06 |
-| UC06 | Creare file | Salvo un nuovo contenuto testuale, binario o voluminoso | D01, D05 |
-| UC07 | Modificare contenuti | Sostituisco, modifico, aggiungo o aggiorno porzioni di contenuto | D02, D03, D04, D07, F02 |
-| UC08 | Modificare più file | Coordino un gruppo di modifiche e ne conosco l'esito secondo le garanzie dichiarate | D06, F01, F02 |
-| UC09 | Organizzare il namespace | Creo/rimuovo directory, sposto, rinomino, copio o elimino risorse | E01, E02, E03, E04 |
-| UC10 | Gestire metadati | Associo e aggiorno informazioni strutturate utilizzabili per la discovery | E05, B06, C03 |
-| UC11 | Verificare o recuperare un'operazione | Accerto il risultato, recupero da esiti incerti e posso confrontare gli stati osservati | F01, F02, F03, F04, F05 |
-| UC12 | Condividere artefatti | Pubblico riferimenti accessibili a destinatari autorizzati, con isolamento e materiali di handover | G01, G02, G03 |
-| UC13 | Riprendere il lavoro | Una nuova sessione recupera materiali confermati e comprende lo stato dell'incarico | H01, G03 |
-| UC14 | Conservare e recuperare memoria | Registro conoscenza selettiva, la ritrovo per rilevanza e distinguo risorse temporanee e durevoli | H02, H03, H04 |
-| UC15 | Rilevare modifiche | Posso osservare cambiamenti rilevanti e distinguerli da eventi già osservati | H05 |
+| UC01 | Access the workspace | I know the scope, capabilities, and restrictions | A01, A03 |
+| UC02 | Explore the filesystem | I locate directories and paths using listing and globbing, including applicable instructions | A02, B01, B02, B07 |
+| UC03 | Search content | I find exact matches, regex matches, or semantic results, with stated filters, limits, and coverage | A02, B03, B04, B05, B06, B07, B08 |
+| UC04 | Inspect a resource | I know its properties, references, provenance, and available information without reading everything | C03, C06, G05 |
+| UC05 | Read content | I obtain all or part of the content, including non-textual content or derived representations, with verifiable consistency | A02, C01, C02, C04, C05, C06, F06 |
+| UC06 | Create files | I save new textual, binary, or large content | D01, D05 |
+| UC07 | Modify content | I replace, edit, append, or update portions of content | D02, D03, D04, D07, F02 |
+| UC08 | Modify multiple files | I coordinate a group of changes and know their outcome according to the stated guarantees | D06, F01, F02 |
+| UC09 | Organize the namespace | I create/remove directories, move, rename, copy, or delete resources | E01, E02, E03, E04 |
+| UC10 | Manage metadata | I associate and update structured information that can be used for discovery | E05, B06, C03 |
+| UC11 | Verify or recover an operation | I determine the outcome, recover from uncertain results, and compare observed states | F01, F02, F03, F04, F05 |
+| UC12 | Share artifacts | I publish references accessible to authorized recipients, with isolation and handover materials | G01, G02, G03 |
+| UC13 | Resume work | A new session retrieves confirmed materials and understands the state of the task | H01, G03 |
+| UC14 | Store and retrieve memory | I record selected knowledge, retrieve it by relevance, and distinguish temporary from durable resources | H02, H03, H04 |
+| UC15 | Detect changes | I can observe relevant changes and distinguish them from previously observed events | H05 |
 
-UC13 e UC14 sono casi d'uso compositi orientati al valore dell'agente: riutilizzano le capacità di creazione, modifica, ricerca, lettura e metadati. Non implicano gestione delle sessioni, orchestrazione di agenti o un sottosistema di memoria autonomo. UC15 resta un'ipotesi P2; non presuppone uno specifico meccanismo di notifica.
+UC13 and UC14 are composite use cases focused on agent value: they reuse creation, modification, search, reading, and metadata capabilities. They do not imply session management, agent orchestration, or a standalone memory subsystem. UC15 remains a P2 hypothesis and does not assume a particular notification mechanism.
 
-## 4. Requisiti trasversali
+## 4. Cross-cutting requirements
 
-| Story | Applicazione |
+| Story | Application |
 |---|---|
-| G04 | Tutte le operazioni, incluse ricerca, listing e risoluzione di riferimenti, rispettano l'ambito autorizzato. |
-| F01 | Le mutazioni rendono osservabile il proprio esito. |
-| F02 | Le mutazioni condizionali impediscono la perdita silenziosa di aggiornamenti. |
-| F03 | Le mutazioni con esito incerto possono essere verificate o ripetute secondo garanzie dichiarate. |
-| F04 | Errori, indisponibilità e limiti sono distinguibili entro le regole di sicurezza. |
-| I01, I02 | Le risorse possono essere utilizzate attraverso strumenti e interfacce differenti con le garanzie di coerenza dichiarate; non sono nuovi obiettivi di persistenza. |
+| G04 | All operations, including search, listing, and reference resolution, respect the authorized scope. |
+| F01 | Mutations make their outcomes observable. |
+| F02 | Conditional mutations prevent silent loss of updates. |
+| F03 | Mutations with uncertain outcomes can be verified or retried according to stated guarantees. |
+| F04 | Errors, unavailability, and limits are distinguishable within security rules. |
+| I01, I02 | Resources can be used through different tools and interfaces with stated consistency guarantees; these are not new persistence goals. |
 
-**Copertura:** tutte le 47 storie sono rappresentate nel catalogo o nei requisiti trasversali. Le storie ripetute indicano riuso o applicazione in più casi d'uso, non nuovi requisiti.
+**Coverage:** all 47 stories are represented in the catalog or cross-cutting requirements. Repeated stories indicate reuse or applicability across multiple use cases, not new requirements.
 
-## 5. Dettaglio funzionale di UC03 — Cercare contenuti
+## 5. Functional detail of UC03 — Search content
 
 ```mermaid
 flowchart LR
     A["«actor» AI Agent"]
     subgraph ANFS["ANFS — Discovery"]
-        S([Cercare contenuti])
-        L([Cercare testo esatto])
-        R([Cercare con regex])
-        V([Cercare per significato])
-        F([Combinare criteri e filtri])
-        P([Esplorare ulteriori risultati])
+        S([Search content])
+        L([Search for exact text])
+        R([Search with regex])
+        V([Search by meaning])
+        F([Combine criteria and filters])
+        P([Explore more results])
     end
     A --- S
-    L -->|generalizzazione| S
-    R -->|generalizzazione| S
-    V -->|generalizzazione| S
+    L -->|generalization| S
+    R -->|generalization| S
+    V -->|generalization| S
     F -.->|«extend»| S
     P -.->|«extend»| S
 ```
 
-Le prime tre sono specializzazioni del caso di ricerca. Filtri aggiuntivi e ulteriori pagine sono estensioni condizionali quando richieste. La copertura e la freschezza dei risultati costituiscono garanzie osservabili della ricerca, non operazioni necessariamente separate. Il globbing appartiene a UC02: cerca percorsi, non contenuti. La ricerca ibrida è una possibile combinazione di criteri, non un requisito di implementazione.
+The first three are specializations of the search use case. Additional filters and subsequent pages are conditional extensions when requested. Coverage and freshness are observable search guarantees, not necessarily separate operations. Globbing belongs to UC02: it searches paths, not content. Hybrid search is one possible combination of criteria, not an implementation requirement.
 
-## 6. Scenari end-to-end
+## 6. End-to-end scenarios
 
-| Scenario sorgente | Use case coinvolti (non sequenza obbligatoria) |
+| Source scenario | Use cases involved (not a mandatory sequence) |
 |---|---|
-| S01 — Correggere un difetto | UC01, UC02, UC03, UC05, UC06, UC07, UC11 |
-| S02 — Indagare un incidente | UC03, UC04, UC05, UC06 |
-| S03 — Elaborare documenti e produrre un deliverable | UC04, UC05, UC06, UC12 |
-| S04 — Due agenti modificano lo stesso documento | UC05, UC07, UC11 |
-| S05 — Delegare e riprendere | UC06, UC12, UC13, UC14 |
-| S06 — Tentare accesso non autorizzato | UC01, UC03, UC04, UC05; G04 trasversale |
+| S01 — Fix a defect | UC01, UC02, UC03, UC05, UC06, UC07, UC11 |
+| S02 — Investigate an incident | UC03, UC04, UC05, UC06 |
+| S03 — Process documents and produce a deliverable | UC04, UC05, UC06, UC12 |
+| S04 — Two agents modify the same document | UC05, UC07, UC11 |
+| S05 — Delegate and resume | UC06, UC12, UC13, UC14 |
+| S06 — Attempt unauthorized access | UC01, UC03, UC04, UC05; G04 cross-cutting |
 
-## 7. Limiti e prossimi passi
+## 7. Limitations and next steps
 
-Il diagramma non prescrive un flusso di esecuzione, l'atomicità multi-file, una specifica API o una roadmap. Non si aggiungono relazioni UML «include» in assenza di un comportamento obbligatorio dimostrato dalle storie; autorizzazione e correttezza rimangono condizioni trasversali. Il versionamento storico resta fuori perimetro come nel documento sorgente. Il modello è una proposta derivata per revisione, non ancora approvata. Il successivo approfondimento consiste nelle specifiche testuali dei casi d'uso (precondizioni, flusso principale, flussi alternativi, postcondizioni e criteri di accettazione).
+The diagram does not prescribe an execution flow, multi-file atomicity, an API specification, or a roadmap. UML «include» relationships are not added without mandatory behavior established by the stories; authorization and correctness remain cross-cutting conditions. Historical versioning remains out of scope, as in the source document. The model is a derived proposal for review, not yet approved. The next step is to write textual use case specifications (preconditions, main flow, alternative flows, postconditions, and acceptance criteria).
+
+## 8. Documentation convention
+
+All formal ANFS documentation and diagram labels are maintained in English. Markdown is used for analysis, Mermaid for embedded summaries, PlantUML as the authoritative UML source, and SVG for readable diagram representations.
