@@ -32,7 +32,13 @@ scopes:
   - fileservice
 ```
 
-For each of FileService and ContentService, use an app-scoped actor state component with actorStateStore: "true" if PostgreSQL v1 is selected. Dapr actors require a compatible transactional store, one actor state store per app. Actual secret store, App IDs, schema and credential provisioning remain open.
+For each of FileService and ContentService, configure one compatible transactional and strongly consistent actor state component with actorStateStore: "true". [PostgreSQL v2 documentation](https://docs.dapr.io/reference/components-reference/supported-state-stores/setup-postgresql-v2/) recommends v2 for new applications because of performance and reliability improvements; the [capability matrix](https://docs.dapr.io/reference/components-reference/supported-state-stores/) confirms actor and transaction support. The [State API actor requirements](https://docs.dapr.io/reference/api/state_api/#configuring-state-store-for-actors) do not prescribe a universal database. PostgreSQL v2 is the preferred initial candidate if PostgreSQL is used, not a required backend; v1 is retained for authoritative document stores. v1/v2 formats are incompatible and Dapr documents no migration path. Do not share component-managed tables across versions. Actual secret store, App IDs, schema and credential provisioning remain open.
+
+## 1.1 Store boundaries and transactions
+
+Database-per-Service: FileService owns its logical PostgreSQL database and uses separate Dapr PostgreSQL v1 components for Workspace and FileObject documents (working names workspace-state and file-state). They have independent table/configuration boundaries but no implied separate physical database or cluster. Dapr State Transactions target exactly one named store; no cross-store ACID transaction is provided even if the stores share a PostgreSQL database. The current v0.1 model has no persisted Workspace membership list or aggregate counters, so ordinary mutations need not atomically update a Workspace document and a FileObject document. Future Workspace lifecycle or aggregate mutations must revisit this constraint.
+
+Configure workspace-state separately from file-state with distinct tableName and metadataTableName (and appropriate credentials). The [State transaction API](https://docs.dapr.io/reference/api/state_api/) addresses POST /v1.0/state/{storeName}/transaction; operations cannot name independent stores. A Workflow/Saga, distributed lock or actor turn is not cross-store ACID. The Transactional Outbox does not provide atomic writes to two state stores either. Future same-database SQL transactions are technically possible but are not selected: any alternative would have to preserve component key encoding, ETag, transaction and event semantics. Do not bypass Dapr-managed writes by default. Qualify multi-key conditional updates within file-state, cross-store failure handling and actor recovery independently.
 
 ## 2. Query paths
 

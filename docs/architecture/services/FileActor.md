@@ -16,7 +16,7 @@ FileActor does not grant itself permission to change collection membership; stru
 
 ## 3. Identity, state and concurrency
 
-Persist one authoritative FileObject document through FileService's StatePort. Do not duplicate its fields in actor state. Actor state is runtime/operational state only when required. Share the configured FileService actor state store with WorkspaceActor.
+Persist one authoritative FileObject document through FileService's FileStatePort into file-state. Do not duplicate its fields in actor state. Actor state is runtime/operational state only when required. Share the configured FileService actor state store with WorkspaceActor; choose a supported transactional and consistent backend following Dapr recommendations (PostgreSQL v2 preferred if PostgreSQL is used).
 
 Because identity depends on path, relocation changes actor identity. Deleting and recreating a path reuses its logical identity but not its resource revision. Delayed events, stale commands and retries must not accidentally mutate a replacement FileObject. Actor serialization does not replace conditional persistence, atomic multi-resource operations or stale-observation checks. Coordinate races between structural and individual mutations using the reviewed commit protocol. No actor-to-actor callback cycle or specific transaction mechanism is selected.
 

@@ -5,6 +5,7 @@
 ## 1. Identity and persistence
 
 - WorkspaceActor ID derives from Workspace identity; FileActor ID derives from the complete Workspace/path identity. Choose a collision-free canonical encoding before implementation.
+- workspace-state and file-state are independent authoritative components in the FileService-owned database. A Dapr state transaction spans only one component. No current ordinary structural mutation requires a Workspace document update; future Workspace deletion, quotas and aggregates require separate review. Actor state cannot participate in file-state transactions.
 - Dapr actor state and authoritative FileObject documents are distinct logical responsibilities. Use one configured actor state store per application for both FileService actor types. Do not copy FileObjects or membership lists into actor state.
 - Read-only queries must observe committed authoritative state. Qualify transaction visibility and the query adapter against the PostgreSQL v1 component layout. No independent mutable membership index is selected.
 

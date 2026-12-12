@@ -22,18 +22,23 @@ Dapr workload identity and mTLS do not authenticate the end Principal. Preserve 
 
 | Owner | Store / backend | Role | Direction |
 |---|---|---|---|
-| FileService | Dapr state.postgresql v1 | Authoritative FileObjects with embedded manifests and metadata; Workspace definitions candidate | Established direction for FileObjects; exact layout open |
-| FileService | Transactional Dapr actor state store, PostgreSQL v1 candidate | Runtime-required state for WorkspaceActor and FileActor; minimal operational state only | Separate logical responsibility; no duplicate FileObject or collection state |
-| ContentService | Transactional Dapr actor state store, PostgreSQL v1 candidate | Runtime-required actor state and minimal durable processing state when needed | Candidate backend; no second authoritative content catalog |
+| FileService | workspace-state / Dapr state.postgresql v1 | Authoritative Workspace documents | Separate store in FileService database; layout open |
+| FileService | file-state / Dapr state.postgresql v1 | Authoritative FileObjects with embedded manifests and metadata | Separate store in FileService database; layout open |
+| FileService | Transactional Dapr actor state store, PostgreSQL v2 preferred candidate | Runtime-required state for WorkspaceActor and FileActor; minimal operational state only | Separate logical responsibility; no duplicate FileObject or collection state |
+| ContentService | Transactional Dapr actor state store, PostgreSQL v2 preferred candidate | Runtime-required actor state and minimal durable processing state when needed | Candidate backend; no second authoritative content catalog |
 | ContentService | Ceph RGW / S3 | Authoritative immutable bytes; verified physical properties and observed tags | Existing direction |
 | MCPServer | No dedicated durable state store initially | Client-facing orchestration | Initial stateless design; recovery responsibilities open |
 | SearchService (future) | PostgreSQL + pgvector candidate | Derived lexical/semantic indexes | Deferred; no final selection |
 
-A shared physical PostgreSQL cluster is compatible with distinct service-owned logical stores and credentials. Scope Dapr components to their owning app. Do not permit BFF or another service to query FileService tables. No physical deployment, App ID, table name or separate Workspace database is mandated.
+Database-per-Service: FileService owns its logical PostgreSQL database and uses separate Dapr PostgreSQL v1 components for Workspace and FileObject documents (working names workspace-state and file-state). They have independent table/configuration boundaries but no implied separate physical database or cluster. Dapr State Transactions target exactly one named store; no cross-store ACID transaction is provided even if the stores share a PostgreSQL database. The current v0.1 model has no persisted Workspace membership list or aggregate counters, so ordinary mutations need not atomically update a Workspace document and a FileObject document. Future Workspace lifecycle or aggregate mutations must revisit this constraint.
+
+Each actor-hosting application uses one app-scoped transactional, strongly consistent Dapr-compatible actor state store. Follow Dapr's recommended component/version for the selected backend; PostgreSQL v2 is the preferred initial candidate if PostgreSQL is used, not a mandatory backend. No State Query API is required for actor operational state.
+
+A shared physical PostgreSQL cluster is compatible with distinct service-owned logical stores and credentials. Scope Dapr components to their owning app. Do not permit BFF or another service to query FileService tables. No physical deployment, App ID or table name is mandated. The logical Workspace and FileObject stores remain separate components.
 
 ## 3. FileService access paths
 
-Use State Management point reads and conditional transactions for authoritative FileObject operations. The deterministic logical key derives from Workspace and canonical path; encoding remains open. Store the complete JSON document including current metadata and embedded manifest map. PostgreSQL v1 persists values as JSONB. Keep API observations independent of storage ETags. ETags and transactions are useful but do not by themselves enforce Workspace-wide ancestor/descendant exclusion or create-only behavior across keys.
+Use State Management point reads and conditional transactions for authoritative FileObject operations within file-state. Workspace definition reads use workspace-state. A later same-Workspace move can use one file-state transaction over the affected document keys, subject to the reviewed concurrency contract. Actor state is not part of that transaction. The deterministic logical key derives from Workspace and canonical path; encoding remains open. Store the complete JSON document including current metadata and embedded manifest map. PostgreSQL v1 persists values as JSONB. Keep API observations independent of storage ETags. ETags and transactions are useful but do not by themselves enforce Workspace-wide ancestor/descendant exclusion or create-only behavior across keys.
 
 Dapr State Query API remains alpha and does not provide general SQL/prefix/glob semantics. Prefer evaluating a separate read-only query port inside FileService for Workspace file discovery and retained-reference queries. A PostgreSQL output binding or native SQL driver can implement it against the service-owned store. Qualify actual schema, index strategy, key prefix, TTL behavior, pagination and query performance. Only FileService controls its own persistence; no SQL write bypass of the state API is selected. Transaction and operation recovery contracts remain open.
 

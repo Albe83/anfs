@@ -26,6 +26,6 @@ FileService enforces logical authorization and trusted request context. No actor
 
 ## 4. State
 
-Use FileService's authoritative document store and read-only query port. Do not persist a duplicate list of FileObjects in the actor. Minimal durable coordination state may be introduced if justified by the selected recovery protocol. Both internal FileService actor types share the configured app-scoped Dapr actor state store; PostgreSQL v1 is the candidate backend. No actor-specific database or separate deployment is required.
+Use workspace-state for the authoritative Workspace definition and file-state through FileService's state and read-only query ports for FileObject collection observations. Do not persist a duplicate list of FileObjects in the actor. Minimal durable coordination state may be introduced if justified by the selected recovery protocol. Both internal FileService actor types share the configured app-scoped Dapr actor state store; PostgreSQL v2 is preferred if PostgreSQL is used; the backend follows Dapr recommendations and is not mandatory. No actor-specific database or separate deployment is required.
 
 [FileService](FileService.md) · [FileActor](FileActor.md) · [C4 Level 3](../c4/ANFS-FileService-components.md)

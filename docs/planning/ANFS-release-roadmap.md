@@ -72,7 +72,7 @@ Implement interfaces and invariants early, replace simulated dependencies increm
 
 | Responsibility | Proposed v0.1 treatment | Target evolution |
 |---|---|---|
-| FileObject persistence and Workspace path consistency | Real Dapr PostgreSQL v1 state store direction | Durable authoritative file state; query and concurrency contracts to qualify |
+| FileObject persistence and Workspace path consistency | Separate Workspace and FileObject Dapr PostgreSQL v1 components in FileService database | Durable authoritative file state; query and concurrency contracts to qualify |
 | Immutable content persistence | Real S3-backed storage (Ceph RGW candidate, subject to validation); ContentService governs access and verification; direct client/S3 transfers | Integrity, transfer and lifecycle hardening |
 | Authentication | Stub with controlled Principal identities used by MCPServer | Real authentication integration through a common BFF contract |
 | Authorization | Functional membership fake, allow and deny cases; FileService enforcement and ContentService access context to be refined | Delegated PDP, Cerbos preferred candidate |
