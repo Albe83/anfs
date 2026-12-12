@@ -13,7 +13,9 @@ class ContentObject <<immutable content>>
 Actor "1" -- "0..*" Grant : receives
 Workspace "1" -- "0..*" Grant : scopes
 Workspace "1" *-- "0..*" FileObject : owns
-FileObject "1" *-- "1" ContentManifest : embeds
+FileObject "1" *-- "0..*" ContentManifest : embeds keyed by digest
+FileObject "0..1" --> "0..1" ContentManifest : active
+ContentManifest "0..*" --> "0..1" ContentManifest : previous (logical reference)
 ContentManifest "1" *-- "0..*" ContentDescriptor : contains
 ContentDescriptor "0..*" --> "1" ContentObject : identifies
 note right of ContentObject
@@ -30,14 +32,17 @@ note right of FileObject
   Initial directories are virtual path prefixes.
   No persisted directory markers.
   Workspace root is virtual and always exists.
-  Content state described by embedded manifest.
+  manifests: digest-keyed map
+  active_manifest: optional map key
+  General metadata: current state only.
 end note
 note right of ContentManifest
-  General cardinality: 0..* descriptors.
-  Initial regular files: exactly 1 descriptor.
-  Empty collection: reserved semantics,
-  distinct from a zero-byte payload.
-  Multi-object layouts and history remain open.
+  Immutable value; digest is the map key.
+  previous: optional predecessor identity.
+  objects: ordered 0..* descriptors.
+  Initial regular file: 1 manifest, 1 descriptor.
+  Empty collections: reserved semantics.
+  History and multi-object layouts deferred.
 end note
 note left of Grant
   Permitted operations within

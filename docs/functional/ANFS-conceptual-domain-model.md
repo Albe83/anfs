@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.5 — draft for review |
+| Version | 0.6 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -25,12 +25,14 @@ classDiagram
     Actor "1" -- "0..*" Grant : receives
     Workspace "1" -- "0..*" Grant : scopes
     Workspace "1" *-- "0..*" FileObject : owns
-    FileObject "1" *-- "1" ContentManifest : embeds
+    FileObject "1" *-- "0..*" ContentManifest : embeds keyed by digest
+    FileObject "0..1" --> "0..1" ContentManifest : active
+    ContentManifest "0..*" --> "0..1" ContentManifest : previous (logical reference)
     ContentManifest "1" *-- "0..*" ContentDescriptor : contains
     ContentDescriptor "0..*" --> "1" ContentObject : identifies
 ```
 
-[Formal PlantUML source](ANFS-conceptual-domain-model.puml). The diagram includes candidate Grant reification and reverse ContentObject multiplicity, distinguished from the product-owner direction below. Composition expresses exclusive logical FileObject membership and embedded manifest/descriptor ownership, not a prescribed deletion transaction or physical storage relationship. The manifest and descriptors are value objects, not independently addressable entities. The general effective FileObject-to-ContentObject association is 0..* through the manifest; the initial regular-file profile constrains the number of descriptors to one.
+[Formal PlantUML source](ANFS-conceptual-domain-model.puml). The diagram includes candidate Grant reification and reverse ContentObject multiplicity, distinguished from the product-owner direction below. Composition expresses exclusive logical FileObject membership and embedded manifest/descriptor ownership, not a prescribed deletion transaction or physical storage relationship. Manifests are immutable embedded values identified by digest within their owning FileObject; descriptors are embedded values. Neither has a separate persistence lifecycle or public API. The active association selects a member of the owning map, not a separately stored manifest. The previous association is logical ancestry and does not guarantee retention of the predecessor. The initial regular-file profile requires one retained manifest and one descriptor.
 
 ## 3. Core entities
 
@@ -39,8 +41,8 @@ classDiagram
 | Actor | Subject receiving authorization to act on a workspace. | Represents the security principal for an operation. It is not a Dapr Actor or other internal runtime component. |
 | Grant | Candidate representation of an authorization relationship between an Actor and a Workspace. | Expresses permitted operations within that workspace. Its exact permissions, inheritance, expiration, revocation and storage representation are open. |
 | Workspace | A collection of zero or more FileObjects. | Defines a logical namespace and, in the initial model, the root of authorization. |
-| FileObject | A logical filesystem resource belonging to exactly one Workspace, identified by its canonical full path within that Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; embeds a ContentManifest describing zero or more ContentObject references. |
-| ContentManifest | An embedded value object describing the FileObject's content associations. | Contains a collection of ContentDescriptors; has no independent identity, API, or lifecycle. |
+| FileObject | A logical filesystem resource belonging to exactly one Workspace, identified by its canonical full path within that Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; embeds a digest-keyed map of ContentManifests and selects the active manifest. |
+| ContentManifest | An immutable embedded value describing one logical content state. | Identified by a digest of its canonical value, including its predecessor reference; contains ContentDescriptors. No independent storage or public API. |
 | ContentDescriptor | An embedded value describing a reference to one ContentObject. | Identifies the immutable payload by digest; additional descriptor properties and encoding remain to be specified. |
 | ContentObject | An immutable content-addressed payload persisted on S3. | Represents the stored bytes, identified by a cryptographic digest of those bytes. It has no intrinsic logical file path or independent workspace grant. |
 
@@ -66,10 +68,12 @@ The distinction between Actor and Grant is conceptual. Identity provider, human/
 |---|---|---|
 | Workspace → FileObject | 0..* | Product-owner direction |
 | FileObject → Workspace | Exactly 1 | Product-owner direction |
-| FileObject → ContentManifest | Exactly 1 | Decided: embedded value object (DM-04) |
+| FileObject → ContentManifest | 0..* | Digest-keyed embedded map (DM-05); exactly one retained manifest for initial ordinary files |
+| FileObject → active ContentManifest | 0..1 | Selects a member of its map; exactly one for initial ordinary files |
+| ContentManifest → previous ContentManifest | 0..1 | Optional logical predecessor identity, not a guarantee of historical availability |
 | ContentManifest → ContentDescriptor | 0..* | General model; initial regular-file profile requires exactly one descriptor |
 | ContentDescriptor → ContentObject | Exactly 1 | Content-addressed reference, not payload ownership |
-| FileObject → ContentObject | 0..* (derived through manifest) | General domain cardinality; initial profile allows at most one descriptor; zero-reference semantics reserved |
+| FileObject → ContentObject | 0..* (derived through manifests) | Initial ordinary-file profile has one active manifest with one descriptor; zero-reference semantics reserved |
 | ContentObject → FileObject | 0..* | Candidate: immutable content reuse and temporarily/unreferenced content; sharing scope remains open |
 | Actor → Grant | 0..* | Candidate representation of workspace authorization |
 | Workspace → Grant | 0..* | Candidate representation of workspace authorization |
@@ -95,7 +99,7 @@ The namespace contains `/project`, `/project/src` and `/project/docs` without pe
 
 List, glob and stat may expose virtual directory descriptors; these do not imply persisted directory metadata, a FileObject identity or a file revision. Subtree observation/precondition semantics are a separate open decision. A directory move/copy/delete, if supported, acts on affected FileObjects under the requested path prefix, not on a directory entity. The non-recursive removal protection remains applicable. Subtree atomicity, concurrency and result reporting remain open (MCP-D06). Namespace discovery must derive directory visibility within the authorized scope.
 
-The general FileObject-to-ContentObject association remains 0..* through the embedded manifest (DM-04). In the initial regular-file profile, a confirmed file has exactly one descriptor referencing a valid ContentObject, including a zero-byte payload. A manifest with zero descriptors is structurally distinct from a regular file with empty bytes; its potential semantics are reserved. Zero references do not represent directories under DM-02, and unresolved uploads must not be presented as confirmed files.
+The general FileObject-to-ContentObject association remains 0..* through embedded manifests (DM-04, DM-05). In the initial regular-file profile, a confirmed file has one active and retained manifest with exactly one descriptor referencing a valid ContentObject, including a zero-byte payload. A manifest with zero descriptors is structurally distinct from a regular file with empty bytes; its potential semantics are reserved. Zero references do not represent directories under DM-02, and unresolved uploads must not be presented as confirmed files.
 
 **Phase scope:** E01-AC01 (persist an empty directory) is deferred. B01-AC02 remains applicable to the empty Workspace root; persistent empty non-root directories are deferred. E01-AC02 (do not implicitly delete descendants) remains applicable. Original story text, priority and criterion identifiers are retained for traceability. The candidate `mkdir` specification is retained but excluded from the initial exposed tool set. A client adapter may emulate local directory creation, but such an operation must not claim durable creation in ANFS. An ordinary placeholder file is possible without introducing special marker semantics.
 
@@ -123,9 +127,9 @@ The zero-byte payload is a valid content-addressable object with a digest of the
 
 ### 6.2 Embedded content manifest — DM-04
 
-**Decision (product-owner direction):** select the embedded-manifest option (C). Each FileObject contains a ContentManifest value object with a collection of ContentDescriptors referring to immutable ContentObjects. The manifest is part of the FileObject's metadata/state, not an independently persisted or addressable ManifestObject on S3. Descriptors contain references, not payload bytes. This adopts the structural idea of OCI descriptors without requiring OCI compatibility.
+**Decision (product-owner direction):** select the embedded-manifest option (C). Each FileObject embeds ContentManifest values (organized in a map under DM-05), each with an ordered collection of ContentDescriptors referring to immutable ContentObjects. Each manifest is part of the FileObject's state, not an independently persisted ManifestObject on S3. Descriptors contain references, not payload bytes. This adopts the structural idea of OCI descriptors without requiring OCI compatibility.
 
-The general collection cardinality is 0..*. The initial profile limits it to at most one descriptor, and a confirmed ordinary file must have exactly one descriptor referring to a complete, verified payload. An empty regular file uses a descriptor referring to a zero-byte ContentObject. A FileObject with an empty descriptor collection is structurally distinguishable from a zero-byte file. Its specific meaning, creation conditions, read behavior and exposure through interfaces remain reserved for a future decision. The model does not introduce a new public resource kind or allow ordinary write operations to create payload-free files. It does not interpret such a state as a directory or an incomplete upload.
+The general collection cardinality is 0..*. The initial profile limits it to at most one descriptor, and a confirmed ordinary file must have exactly one descriptor referring to a complete, verified payload. An empty regular file uses a descriptor referring to a zero-byte ContentObject. An active manifest with an empty descriptor collection is structurally distinguishable from a zero-byte file, and from a FileObject with no manifest. Its specific meaning, creation conditions, read behavior and exposure through interfaces remain reserved for a future decision. The model does not introduce a new public resource kind or allow ordinary write operations to create payload-free files. It does not interpret such a state as a directory or an incomplete upload.
 
 | Descriptor count | Interpretation |
 |---|---|
@@ -143,31 +147,85 @@ flowchart LR
     D2 -. References .-> CN[ContentObjects]
 ```
 
-A layout discriminator is a recommended schema refinement so that future descriptor collections can be interpreted unambiguously. For illustration only, a single-object layout could use the following embedded representation:
+A layout discriminator is a recommended schema refinement. The `objects` collection remains an array: future ordered block layouts may reuse the same ContentObject at different logical positions. Cardinality refers to descriptor entries, not distinct physical objects. Ordering, repeated references, offsets, logical size, logical-content identity and reconstruction rules must be defined before a multi-object layout is supported. No concatenation, chunking or history interpretation follows merely from the presence of the array.
+
+Content layout and content history remain independent axes. A future chunked or segmented layout could describe one logical file state using multiple descriptors. Historical states are represented by distinct manifest entries (DM-05), not by interpreting the descriptor array as history.
+
+### 6.3 Content history and manifest identity — DM-05
+
+**Decision (approved product-owner direction):** the FileObject embeds a map of immutable ContentManifest values keyed by their deterministic, cryptographic content identity. The FileObject selects its active manifest explicitly. Each manifest contains an optional predecessor identity identifying the manifest it supersedes; a numeric version counter and an embedded identifier field are unnecessary. Map ordering has no semantic significance. General FileObject metadata is current-state metadata and is not versioned by this model.
+
+The approved conceptual structure is:
+
+- `manifests`: map from ManifestIdentity to ContentManifest, general cardinality 0..*.
+- `active_manifest`: optional reference to the key of a manifest in the same map.
+- `previous`: optional predecessor ManifestIdentity within each manifest value.
+- `objects`: ordered array of ContentDescriptors within each manifest, general cardinality 0..*.
+
+ManifestIdentity is derived from the canonical representation of the entire manifest value, including its predecessor, layout and ordered descriptor array. It is not stored redundantly inside the value. Identical canonical values under the same algorithm yield identical identifiers; different predecessor identities can distinguish manifests with identical payloads. Canonicalization, hash algorithm, domain separation/encoding and collision handling remain to be specified. A digest collision must not silently overwrite a different value. A manifest is immutable in the sense that any change to its canonical value requires a correspondingly different identity; no independent storage entity is introduced.
+
+An illustrative initial regular FileObject (field names, layout identifier and digest strings are not a finalized schema):
 
 ```json
 {
   "workspace": "sre",
-  "path": "/knowledge/runbook.md",
-  "content": {
-    "layout": "raw-v1",
-    "objects": [
-      {
-        "digest": "sha256:<digest>",
-        "size": 18340
-      }
-    ]
+  "path": "/knowledge/cisco/ise.md",
+  "revision": "r_0001",
+  "metadata": {
+    "status": "draft"
+  },
+  "active_manifest": "sha256:m001...",
+  "manifests": {
+    "sha256:m001...": {
+      "previous": null,
+      "layout": "raw-v1",
+      "objects": [
+        {
+          "digest": "sha256:aaa...",
+          "size": 18340
+        }
+      ]
+    }
   }
 }
 ```
 
-An empty array (`"objects": []`) is structurally different from an array with a descriptor whose payload size is zero. The illustration does not approve field names, algorithm, serialization, or an API for creating zero-reference FileObjects.
+**Initial profile:** retain at most one manifest and at most one descriptor in each manifest; a confirmed ordinary file requires exactly one of each. No operational version history or block layout is exposed. With history disabled, replacement may construct the new sole manifest with `previous: null`, replacing the previous map entry and selecting the new active key in the same confirmed FileObject state. This is the proposed baseline predecessor convention, not a finalized retention algorithm. Metadata-only changes update FileObject state without changing the manifest. Revisions for concurrency remain independent from manifest identity, including when a resource is recreated or a mutation returns to identical content.
 
-A descriptor collection is not necessarily a set of unique digests: future ordered block layouts may reuse the same ContentObject at different logical positions. Cardinality refers to descriptor entries, not the number of distinct physical objects. Ordering, repeated references, offsets, logical size, logical-content identity and reconstruction rules must be defined by any future multi-object layout before it is supported. No concatenation, chunking or history interpretation is assumed merely because an array exists.
+An empty map with no active manifest, a selected manifest with an empty descriptor array, and a selected manifest referring to a zero-byte payload are distinct structural states. Only the last is a supported empty regular file in the initial profile. The meanings and exposure of the first two states remain reserved. Neither represents a persisted directory or successful incomplete transfer.
 
-Content layout and content history remain independent axes. A future chunked or segmented layout could describe one logical file state using multiple descriptors. A versioning model could retain several historical manifest states, but the array itself is not a version history. DM-05 remains open; full historical retrieval remains outside the current functional baseline. An external immutable manifest could be considered in a later evolution, but it is not the selected initial model.
+A future history-enabled FileObject can retain multiple manifest entries with one active key:
 
-A confirmed mutation replaces or updates the embedded manifest as part of the observable FileObject state; all referenced content must be complete before confirmation. Copying can duplicate the embedded value while preserving independent FileObject state and potentially sharing immutable payloads. Storage transactions, integrity verification, reuse boundaries and reclamation remain to be specified.
+```json
+{
+  "active_manifest": "sha256:m003...",
+  "manifests": {
+    "sha256:m001...": {
+      "previous": null,
+      "layout": "raw-v1",
+      "objects": [{"digest": "sha256:aaa...", "size": 18340}]
+    },
+    "sha256:m002...": {
+      "previous": "sha256:m001...",
+      "layout": "raw-v1",
+      "objects": [{"digest": "sha256:bbb...", "size": 19452}]
+    },
+    "sha256:m003...": {
+      "previous": "sha256:m002...",
+      "layout": "raw-v1",
+      "objects": [{"digest": "sha256:ccc...", "size": 21104}]
+    }
+  }
+}
+```
+
+These abbreviated digest strings illustrate relationships only. The history-enabled example is not an initial supported API or a storage schema.
+
+The active key must resolve within the owning map. If no active key is present, no current content is selected. Predecessor references express logical ancestry, not authority to retrieve content. Retention may eventually remove predecessors; the treatment of missing predecessors, retention boundaries and historical traversal remains open. Do not rewrite an immutable manifest under its existing digest to truncate history. Branching, restore by switching the active key versus creating a successor with reused payloads, and copy/delete history policy are future decisions. No chronological guarantee or complete audit trail follows from ancestry alone. Manifest identity is not an event identifier.
+
+Content-intrinsic properties must correspond to the selected manifest or be derived from its descriptors and logical content. General user metadata is not rolled back with content; the policy for stale annotations following content changes remains open. Content addressing and history do not authorize direct access to payloads or historical states. The existing logical content observation token remains opaque and is not required to equal ManifestIdentity: different manifests may describe identical bytes.
+
+A confirmed mutation replaces or updates the manifest map and active selection as part of one consistent observable FileObject state; all content referenced by a confirmed regular file must be complete before confirmation. Copying produces independent FileObject state while potentially sharing immutable payloads. Historical manifest references, if enabled in the future, must be considered in content reclamation (DM-07). Full historical retrieval remains outside the current functional baseline. Storage transaction mechanisms and the future history API are not specified here.
 
 ## 7. Effects of common operations
 
@@ -198,7 +256,8 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 - A FileObject is identified by its Workspace and canonical full path (or a deterministic derivation). Rename and move are the same logical relocation operation.
 - A FileObject contains the metadata needed for logical namespace and resource operations, and may reference zero or more ContentObjects.
 - A ContentObject represents immutable file content persisted on S3 and is identified by a cryptographic digest of its exact payload bytes.
-- FileObject embeds a ContentManifest value object containing 0..* ContentDescriptors. The initial ordinary-file profile requires exactly one descriptor; zero entries are reserved and distinct from a zero-byte payload. Multiple entries do not yet imply a supported layout or history semantics (DM-04).
+- FileObject embeds a digest-keyed map of immutable ContentManifest values, selects the active manifest by key, and supports an optional predecessor reference in each manifest. Each manifest contains an ordered array of 0..* descriptors (DM-04, DM-05).
+- The initial ordinary-file profile requires one retained, active manifest and one descriptor. General metadata is not versioned; historical content and multi-object layouts are not initially exposed. Empty collections are reserved and distinct from a zero-byte payload.
 - Initial directories are virtual path prefixes; the Workspace root always exists. No persistent empty non-root directory or directory-marker FileObject is required (DM-02).
 
 ### Candidate refinements for review
@@ -210,7 +269,7 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 
 ## 10. Conceptual decision register
 
-DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. DM-04 selects the embedded manifest and initial single-descriptor profile. Remaining details are tracked below; other conceptual decisions remain open.
+DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. DM-04 selects the embedded manifest and initial single-descriptor profile. DM-05 approves the digest-keyed manifest map, active selection and predecessor model with history disabled in the initial phase. Remaining details are tracked below; DM-06 and DM-07 remain open.
 
 | ID | Decision | Relationship to existing analysis |
 |---|---|---|
@@ -218,11 +277,11 @@ DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for t
 | DM-02 | **Decided for initial phase:** implicit directory prefixes, virtual root, no persistent directory objects or empty non-root directories. Persistent mkdir deferred; virtual descriptor and subtree semantics remain open. | DF02, DF08, B01, E01, C01, UC02, UC09, MCP-D06 |
 | DM-03 | **Decided:** cryptographic digest of the exact ContentObject payload determines its identity. Algorithm and encoding, integrity/collision handling, physical reuse/deduplication scope and content lifetime remain open. | E03, BR-008, DF07, MCP-D04, MCP-D08, DM-07 |
 | DM-04 | **Decided:** embedded ContentManifest value object with 0..* descriptors; initial profile limits cardinality to one, with exactly one for ordinary files including zero-byte files. Empty arrays are distinct and reserved. Layout encoding, zero-reference semantics, multi-object reconstruction and logical-content identity remain open. | C01, C02, D05, D07, BR-008, MCP-D03, MCP-D04, DM-05, DM-07 |
-| DM-05 | Current content only versus retained history; if retained, version identity and retention. | DF07, F06; historical retrieval currently out of scope |
+| DM-05 | **Decided:** digest-keyed embedded manifest map, explicit active key and optional predecessor identity; general metadata remains current-state only. Initial profile retains one manifest, without historical retrieval. Canonicalization, retention, restore, branching and history-aware copy/delete semantics remain open. | DM-04, DM-07, DF07, F06, MCP-D05 |
 | DM-06 | Grant semantics and workspace-only authorization versus isolated/shared-area requirements and authorized workspace-to-workspace publication. | G01–G04, UC12, DF06, MCP-D08 |
 | DM-07 | Unreferenced immutable content reclamation, incomplete transfers and safe reference lifetime. | D05, F01, F03, MCP-D04, MCP-D05 |
 
-Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope; DM-04 records the embedded-manifest choice. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
+Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope; DM-04 records the embedded-manifest choice; DM-05 records the approved history-ready map and initial single-manifest profile. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
 
 ## 11. Related documentation
 
