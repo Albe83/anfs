@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.2 — draft for review |
+| Version | 0.3 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -36,7 +36,7 @@ classDiagram
 | Grant | Candidate representation of an authorization relationship between an Actor and a Workspace. | Expresses permitted operations within that workspace. Its exact permissions, inheritance, expiration, revocation and storage representation are open. |
 | Workspace | A collection of zero or more FileObjects. | Defines a logical namespace and, in the initial model, the root of authorization. |
 | FileObject | A logical filesystem resource belonging to exactly one Workspace, identified by its canonical full path within that Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; references zero or more ContentObjects. |
-| ContentObject | An immutable content payload persisted on S3. | Represents the stored bytes. It has no intrinsic logical file path or independent workspace grant. |
+| ContentObject | An immutable content-addressed payload persisted on S3. | Represents the stored bytes, identified by a cryptographic digest of those bytes. It has no intrinsic logical file path or independent workspace grant. |
 
 A FileObject is the central domain entity. Namespace metadata and user metadata belong conceptually to the FileObject, not to the underlying content payload. The FileObject may expose properties derived from its content. This is not a decision about which attributes must be stored versus computed.
 
@@ -89,7 +89,23 @@ A directory marker can have descendants even though it has no ContentObjects. Co
 
 ## 6. Content associations and immutability
 
-ContentObject bytes are immutable after successful persistence. Modifying logical file content changes the FileObject's content association to newly persisted immutable content; it does not mutate an existing payload. Reusing an identical immutable payload is a possible optimization, not a requirement to use content-addressable storage.
+ContentObject bytes are immutable after successful persistence. Modifying logical file content changes the FileObject's content association to newly persisted immutable content; it does not mutate an existing payload. ContentObject identity is content-addressed under DM-03; physical reuse of identical payloads is a separate optimization.
+
+### 6.1 ContentObject identity — DM-03
+
+**Decision (product-owner direction):** the identity of a ContentObject is derived deterministically from the cryptographic digest of its exact payload bytes. It is independent of Workspace, FileObject identity, path, user metadata and upload time. A digest identifies a content payload, not its authorization scope or the logical file that references it.
+
+The recommended candidate identifier is an algorithm-qualified digest, expressed conceptually as `(HashAlgorithm, Digest(ContentBytes))`. For example, `sha256:<digest>` follows a convention similar to OCI. SHA-256 is the proposed initial algorithm, not an approved algorithm or serialization requirement. The algorithm, encoding, collision-handling policy, integrity verification and S3 object-key mapping remain to be defined.
+
+Identical byte sequences hashed with the same algorithm produce the same identity. A changed byte sequence must be treated as distinct content; an actual digest collision must not silently alias different payloads. Hash the exact bytes represented by the ContentObject, not a path, metadata, S3 ETag, or a transport-specific representation. Any storage transformation must preserve and verify that payload identity.
+
+A successful content association must refer to complete, verified immutable content. A claimed digest alone is not proof of integrity or authorization. The upload, verification and commit protocol remains open (MCP-D04).
+
+Content addressing enables reuse, copy-on-write and deduplication but does not establish a global physical content pool, a cross-workspace deduplication policy, a reference-counting mechanism, or a retention policy. The same content identity may be represented in physically isolated storage domains. Authorization must be evaluated against the logical FileObject and its Workspace; possession or knowledge of a digest must not confer access or disclose another workspace's contents.
+
+FileObject identity, resource-state revision, logical content observation and individual ContentObject identity are distinct concepts. In a raw single-object layout the digest may underpin a logical content observation; in a multi-object layout the logical byte stream and its component payload identities must be distinguished. The MCP observation token remains opaque. Resource revisions must also distinguish intervening mutations and deletion/recreation even when the bytes are identical. Content addressing does not imply version history.
+
+The zero-byte payload is a valid content-addressable object with a digest of the empty byte sequence. This is compatible with the candidate directory-marker convention under DM-02 but does not settle that decision.
 
 A FileObject can associate with more than one ContentObject. Cardinality alone cannot determine what those references mean. At least two independent design axes exist:
 
@@ -143,7 +159,7 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 - Workspace is the initial authorization root for operations on its FileObjects.
 - A FileObject is identified by its Workspace and canonical full path (or a deterministic derivation). Rename and move are the same logical relocation operation.
 - A FileObject contains the metadata needed for logical namespace and resource operations, and may reference zero or more ContentObjects.
-- A ContentObject represents immutable file content persisted on S3.
+- A ContentObject represents immutable file content persisted on S3 and is identified by a cryptographic digest of its exact payload bytes.
 - Multiple content references do not yet imply any specific layout or history semantics.
 
 ### Candidate refinements for review
@@ -155,19 +171,19 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 
 ## 10. Conceptual decision register
 
-DM-01 is decided at the domain-identity level. Its remaining details are tracked by the existing decisions listed below; the other conceptual decisions remain open.
+DM-01 and DM-03 are decided at the domain-identity level. Their remaining details are tracked below; the other conceptual decisions remain open.
 
 | ID | Decision | Relationship to existing analysis |
 |---|---|---|
 | DM-01 | **Decided:** Workspace-scoped canonical full path (or deterministic derivation) is FileObject identity; move and rename are unified. Canonicalization, key encoding, reference resolution and state-observation semantics remain open. | DF02, DF07, MCP-D02, MCP-D05, MCP-D06 |
 | DM-02 | Directory markers, explicit/inferred parents, resource-kind discriminator and root representation. | DF02, E01, C01, UC09 |
-| DM-03 | ContentObject identity, reuse/deduplication scope and content lifetime. | E03, BR-008, DF07 |
+| DM-03 | **Decided:** cryptographic digest of the exact ContentObject payload determines its identity. Algorithm and encoding, integrity/collision handling, physical reuse/deduplication scope and content lifetime remain open. | E03, BR-008, DF07, MCP-D04, MCP-D08, DM-07 |
 | DM-04 | Raw versus manifest/block layout; ordered reconstruction and content identity. | C02, D05, D07, MCP-D03, MCP-D04 |
 | DM-05 | Current content only versus retained history; if retained, version identity and retention. | DF07, F06; historical retrieval currently out of scope |
 | DM-06 | Grant semantics and workspace-only authorization versus isolated/shared-area requirements and authorized workspace-to-workspace publication. | G01–G04, UC12, DF06, MCP-D08 |
 | DM-07 | Unreferenced immutable content reclamation, incomplete transfers and safe reference lifetime. | D05, F01, F03, MCP-D04, MCP-D05 |
 
-Candidate refinements still require reconciliation with the functional requirements. DM-01 records the product-owner identity decision; the related functional and MCP documents clarify its consequences without changing the existing tool set or original acceptance criteria.
+Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record the product-owner identity decisions; the related functional and MCP documents clarify its consequences without changing the existing tool set or original acceptance criteria.
 
 ## 11. Related documentation
 

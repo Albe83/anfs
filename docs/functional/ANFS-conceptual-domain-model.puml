@@ -14,6 +14,8 @@ Workspace "1" *-- "0..*" FileObject : owns
 FileObject "0..*" -- "0..*" ContentObject : references
 note right of ContentObject
   Immutable payload on S3.
+  Identity: cryptographic digest of bytes.
+  Algorithm and physical key remain open.
   Reverse multiplicity allows proposed
   sharing and reuse; scope is open.
 end note
