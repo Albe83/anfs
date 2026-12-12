@@ -1,5 +1,5 @@
 @startuml
-title ANFS - C4 Level 3 - MCPServer Components (read-derived)
+title ANFS - C4 Level 3 - MCPServer Components (read and write)
 top to bottom direction
 skinparam shadowing false
 skinparam defaultTextAlignment center
@@ -16,6 +16,7 @@ skinparam rectangle {
 }
 rectangle "AI Agent Harness\n[External software system]" as Harness <<Dependency>>
 rectangle "FileService\n[ANFS container]" as File <<Dependency>>
+rectangle "ContentService\n[ANFS container]" as Content <<Dependency>>
 database "Content Store\n[S3 / Ceph RGW candidate]" as S3 #777777
 rectangle "Authentication Provider\n[External system or development fake]" as Identity <<Dependency>>
 rectangle "MCPServer - Container boundary" {
@@ -24,6 +25,12 @@ rectangle "MCPServer - Container boundary" {
     rectangle "ReadFileUseCase\n[Inbound port: ReadFile]" as Read <<Core>>
     rectangle "FilePort\n[Outbound contract]" as FP <<Core>>
     rectangle "ContentReadPort\n[Outbound contract]" as CP <<Core>>
+    rectangle "WriteFileUseCase\n[Inbound port: WriteFile]" as Write <<Core>>
+    rectangle "ContentWritePort\n[Outbound contract]" as WP <<Core>>
+    rectangle "ContentPort\n[Creation capability contract]" as GP <<Core>>
+    Write --> FP
+    Write --> WP
+    Write --> GP
     Read --> FP
     Read --> CP
   }
@@ -31,6 +38,10 @@ rectangle "MCPServer - Container boundary" {
   rectangle "AuthenticationAdapter\n[Outbound adapter]" as IA <<Adapter>>
   rectangle "FileServiceClient\n[Outbound adapter]" as FC <<Adapter>>
   rectangle "S3Client\n[Outbound adapter]" as SC <<Adapter>>
+  rectangle "ContentServiceClient\n[Outbound adapter]" as CC <<Adapter>>
+  MCP --> Write : trusted context + write request
+  CC ..> GP : implements
+  SC ..> WP : implements
   MCP --> Read : trusted context + read request
   MCP --> IP : establish request context
   IA ..> IP : implements
@@ -40,7 +51,8 @@ rectangle "MCPServer - Container boundary" {
 Harness --> MCP : MCP
 IA --> Identity
 FC --> File : Principal + logical resource
-SC -[#008577,bold]-> S3 : GET descriptor digest key / bytes
+SC -[#008577,bold]-> S3 : GET / signed create-only PUT
+CC --> Content : Principal + digest
 legend bottom
 Light blue = application or port contract
 Blue = adapter

@@ -31,7 +31,7 @@ Content identity is not authorization. FileService authorizes the logical read, 
 
 Ordinary trusted BFF reads use a scoped S3 service identity and the authorized FileObject's active descriptor, without invoking ContentService. Presigned S3 URLs remain a candidate for upload and other delegated transfer modes; they are not required for ordinary BFF reads. ContentService determines the storage destination and allowed operation, rather than accepting arbitrary bucket or key selections from an ordinary client. The client may supply a claimed digest; that claim must be verified before the content can be committed as complete.
 
-For initial single-part uploads, a candidate design uses a signed object key, checksum and conditional create-only write (such as SHA-256 checksum and If-None-Match: * where the selected S3 implementation supports them). These mechanisms and the exact headers/signing policy require validation against the chosen backend. The multipart integrity and finalization protocol, collision handling, access expiry and revocation semantics are open. A presigned URL is a scoped storage capability, not a persistent domain Grant. It does not imply immediate revocability.
+For single-part upload, prefer SigV4 presigned PUT with exact digest key, signed If-None-Match: *, x-amz-sdk-checksum-algorithm: SHA256 and x-amz-checksum-sha256 (base64 of raw digest). SHA-256 is the validation candidate, not a final domain-wide algorithm decision. A preliminary HEAD is optional for deduplication, never the immutability mechanism. Sign both checksum headers and the conditional header. See the [validation spike](../validation/ceph-rgw-validation.md). Multipart, expiry, revocation and collision handling remain open.
 
 ContentService can use storage metadata, control operations and verification requests to govern S3 without becoming the ordinary payload data path. Exact verification placement and required mechanisms remain to be designed.
 
@@ -41,15 +41,13 @@ Ceph RGW is the candidate S3 implementation. Its documented object operations, p
 
 Use S3 user metadata for stable content properties and consider mutable object tags for observed integrity/lifecycle hints (for example, pending, referenced, orphan-candidate). These are proposed conventions, not a frozen schema. User metadata must not be changed by rewriting immutable payloads as a routine state transition. The client must not control governance tags or claim verification through metadata. Object tags are non-authoritative projections, not a reference counter or authorization source. An orphan-candidate tag cannot authorize physical deletion, including by a bucket lifecycle rule. FileService retained-manifest reachability is authoritative (DM-07); stale/missing tags must be recoverable without changing logical file state.
 
-Bucket notifications may trigger verification/reconciliation; explicit client completion remains a candidate. An object-created event alone does not establish an authorized file mutation. Correlation with durable original intent, duplicate/late delivery, reuse of already existing payloads and missed notifications require a reviewed contract. See the ContentActor proposal.
+Persistent asynchronous RGW ObjectCreated:Put notifications are the preferred trigger for an event adapter in ContentService to invoke ContentActor by exact object identity. Dapr activates the virtual actor on demand. Event arrival is independent of file association; no event alone proves a logical commit. Duplicate and missing events, existing-object reuse without a new event, and reconciliation must be handled. Tagging, additional inspection, classification and semantic ingestion are candidate asynchronous capabilities, not v0.1 scope commitments.
 
 ## 4. Authorization direction
 
-FileService authorizes logical Workspace/FileObject operations and owns their state. ContentService is expected to perform delegated authorization for its own content-access and lifecycle operations, potentially using the same Cerbos PDP. The detailed Principal–Action–Resource projection, trusted proof or context of logical authorization, service identity and delegation rules are open under AR-03.
+FileService authorizes logical Workspace/FileObject operations. ContentService independently authorizes physical content creation and its own lifecycle operations, potentially with the same Cerbos PDP. The create-content policy receives trusted Principal and content identity; it need not know Workspace, path or FileObject revision. Permission to create bytes does not grant permission to access an existing logical resource.
 
-A content-access request must be bound to the corresponding authorized logical operation and the specific content identity/transfer. For downloads, an arbitrary digest together with membership of some Workspace is insufficient: access must be tied to the relevant authorized FileObject/content observation. For uploads, the authorized create or replacement intent and prospective target must be established. ContentService must not disclose object existence through unauthorized digest queries. System reclamation operations need separately authorized internal scope.
-
-Development providers may be simulated behind their real contracts. The authorization fake must support denial and must not accept arbitrary client assertions as trusted identity or proof of authorization.
+MCPServer is a trusted BFF, computes the digest from the supplied bytes and consumes the scoped capability. Existing-content checks and reuse are internal to that trusted flow, not an end-Principal arbitrary digest lookup API. Principal propagation, physical creation policy and service credential scope remain open under AR-03.
 
 ## 5. Candidate operations
 
@@ -57,25 +55,21 @@ These are application intentions, not frozen RPCs, HTTP endpoints or MCP tools.
 
 | Operation | Intent | Proposed scope |
 |---|---|---|
-| PrepareUpload | Resolve controlled object placement and issue authorized direct upload instructions | v0.1 |
-| VerifyContent | Establish complete verified immutable content availability | v0.1 |
+| PrepareUpload | Independently authorize physical creation and return signed create-only PUT instructions or verified existing-content evidence | v0.1 preferred |
+| VerifyContent | Establish verified availability when upload or existing-content evidence is insufficient | Conditional capability; not mandatory on qualified successful PUT |
 | PrepareDownload | Issue scoped download instructions where delegated access is required | Optional/future; not required for ordinary BFF reads |
 | StatContent | Obtain physical object properties under appropriate authorization | Review |
 | ReclaimContent | Safely remove orphaned physical content | Later |
 
 No ordinary UploadContent or DownloadContent proxy operation is proposed.
 
-## 6. Candidate interaction with FileService
+## 6. Upload-first interaction — preferred direction
 
-The verified availability of a ContentObject and commitment of a FileObject are distinct outcomes. The product owner proposed exploring ContentService as the initiator of the FileService mutation after content becomes available on S3. BFFs own orchestration of their client-facing application operations and invoke ContentService and FileService directly where needed. A ContentService-owned association step may be one capability in that orchestration, not a competing general-purpose gateway. The following illustrates the internal association hypothesis; it does not select the commit initiator or transfer-completion mechanism.
+The preferred ordinary write is upload-first: the trusted BFF computes the digest, obtains an independently authorized create-only upload capability from ContentService, uploads directly to S3, establishes verified availability, then requests FileService to authorize and conditionally commit the FileObject. No preliminary FileService approval or ContentService-to-FileService callback is required. Denied, conflicting or abandoned logical writes may leave orphaned content; automated deletion is deferred.
 
-1. Establish authorized logical create/replacement intent and the target observation/preconditions where applicable.
-2. ContentService prepares a scoped storage transfer; the client uploads directly to S3.
-3. ContentService establishes that the complete immutable content is available and verified.
-4. Candidate: ContentService requests the corresponding conditional FileService mutation using trusted original intent, Principal/delegation context and verified content reference.
-5. FileService authorizes and validates the mutation and commits its own manifest/active selection or rejects the request. A successful content upload alone is not successful logical file mutation.
+A successful PUT establishes primary verified availability only after the combined signed checksum and atomic create-only protocol is qualified on the selected RGW deployment. On existing-key rejection or ambiguous response, establish trusted verified availability before logical commit; existence, ETag and 412 alone are insufficient. If the combined protocol fails, require synchronous verification or a different immutable creation mechanism. Readiness evidence and retry/recovery contracts remain open.
 
-A failed conditional commit leaves the prior FileObject unchanged; the uploaded content may be orphaned, subject to all retained references and in-flight protection. Duplicate completion, lost responses and concurrent updates must respect the eventual identified-operation/recovery contract. The exact initiator, callback or event mechanism, preconditions, trust, durable coordination and protection between content verification and commit remain AR-02/AR-05/AR-07 decisions. Do not automatically create a FileObject merely because an object appears in S3.
+Persistent asynchronous RGW ObjectCreated:Put notifications are the preferred trigger for an event adapter in ContentService to invoke ContentActor by exact object identity. Dapr activates the virtual actor on demand. Event arrival is independent of file association; no event alone proves a logical commit. Duplicate and missing events, existing-object reuse without a new event, and reconciliation must be handled. Tagging, additional inspection, classification and semantic ingestion are candidate asynchronous capabilities, not v0.1 scope commitments. See [MCPServer](MCPServer.md).
 
 ## 7. Per-content governance and physical lifecycle
 
@@ -85,6 +79,6 @@ FileService owns authoritative retained manifest references; ContentService owns
 
 ## 8. Next architectural work
 
-The service boundary and non-proxy data path are established. ContentActor is the initial component-design direction; exact actor methods, state store, reminder use, presigning and integrity protocol, Cerbos integration, authorization context propagation, completion handling, commit initiation and safe reclamation are not finalized. No implementation or tests have been delivered.
+The service boundary and non-proxy data path are established. ContentActor is the initial component-design direction; exact actor methods, state store, reminder use, presigning and integrity protocol, Cerbos integration, authorization context propagation, event handling, readiness evidence and safe reclamation are not finalized. No implementation or tests have been delivered.
 
 [Architecture Overview](../README.md) · [FileService](FileService.md) · [v0.1 Container View](../c4/ANFS-v0.1-containers.md)

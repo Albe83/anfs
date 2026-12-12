@@ -20,18 +20,19 @@ rectangle "ContentService - Container boundary" {
   rectangle "Content API\n[Component; access and routing]" as API <<Component>>
   rectangle "ContentActor\n[Component; virtual per-content governance]" as Actor <<Component>>
   rectangle "Storage adapter\n[Component; identity-as-key, signing, verification, tags]" as Storage <<Component>>
+  rectangle "ContentEventAdapter\n[Component; object-created event ingress]" as Event <<Component>>
+  Event --> Actor : invoke by exact object identity
   API --> Actor : routes governance operations
   Actor --> Storage : invokes storage control operations
 }
 Client --> API : content operations + trusted Principal
 API ..> Policy : candidate policy checks
 Actor ..> Policy : candidate resumed-operation checks
-Actor ..> File : conditional commit / liveness contract
-File ..> API : candidate readiness coordination
+Actor ..> File : future liveness observation
 Actor --> Runtime : activation, turns, reminders (candidate)
 Storage --> S3 : storage control operations
 Client -[#008577,bold]-> S3 : direct authorized payload transfer
-S3 ..> API : candidate completion notification via ingress
+S3 ..> Event : persistent asynchronous ObjectCreated:Put
 legend bottom
 Blue = internal candidate component
 Grey = dependency outside ContentService

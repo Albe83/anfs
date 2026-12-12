@@ -11,7 +11,7 @@
 
 FileService is the authoritative service for the logical filesystem. It owns Workspace definitions and FileObject state. It derives the logical namespace from canonical FileObject paths, without introducing a persistent Namespace or DirectoryObject entity. It administers current file metadata, embedded manifest maps, active selection, descriptors and resource observations. It enforces file-state and namespace invariants, conditional mutations and the delegated authorization decision for its operations.
 
-FileService does not administer ContentObject bytes, physical S3 storage or the ContentObject lifecycle. Content readiness must be established before the FileObject state is confirmed. ContentService governs direct client/S3 transfers and may invoke FileService to commit the content association once verified. This is a candidate orchestration direction under AR-02/AR-05, not a settled call sequence. FileService retains authority to authorize and conditionally commit or reject the requested FileObject mutation. The mechanism for establishing and preserving readiness across service boundaries remains AR-02/AR-07. The proposed ContentActor within ContentService may coordinate readiness and initiate the conditional mutation. FileService must preserve its own authorization and commit authority. Any future safe reclamation protocol must account for every path that creates retained references, not only uploads routed through ContentActor.
+FileService does not administer ContentObject bytes, physical S3 storage or the ContentObject lifecycle. The preferred ordinary write is upload-first: the trusted BFF computes the digest, obtains an independently authorized create-only upload capability from ContentService, uploads directly to S3, establishes verified availability, then requests FileService to authorize and conditionally commit the FileObject. No preliminary FileService approval or ContentService-to-FileService callback is required. Denied, conflicting or abandoned logical writes may leave orphaned content; automated deletion is deferred. A successful PUT establishes primary verified availability only after the combined signed checksum and atomic create-only protocol is qualified on the selected RGW deployment. On existing-key rejection or ambiguous response, establish trusted verified availability before logical commit; existence, ETag and 412 alone are insufficient. If the combined protocol fails, require synchronous verification or a different immutable creation mechanism. Readiness evidence and retry/recovery contracts remain open. Future safe reclamation must account for every reference-creating path and in-flight operation.
 
 ## 2. Data ownership
 
@@ -63,7 +63,7 @@ GetFile/ListFiles must support the relevant stat/list/read resolution behavior, 
 
 ## 5. Boundaries to refine
 
-- Content readiness and reference commit: which service coordinates the workflow and how a verified payload remains available during a conditional commit (AR-02).
+- Content readiness evidence and reference commit: BFF drives ordinary logical mutation; establish trusted evidence and preserve readiness (AR-02/AR-07).
 - Trust and Principal propagation: request authentication between services, PDP integration, revocation and denial behavior (AR-03).
 - Workspace provisioning and administrative operation contracts (AR-04).
 - Mutation coordination, retry, operation recovery and concurrency enforcement (AR-05, FR-03).

@@ -25,10 +25,10 @@ Actor turn-based serialization is useful for competing control operations on the
 | Responsibility | Foundation candidate | Later / open |
 |---|---|---|
 | Enforce content identity as S3 key | Yes | Future physical storage scope |
-| Prepare authorized direct upload; delegated download if needed | Candidate for upload; ordinary BFF reads bypass actor | Delegation, multipart and transfer expiry |
+| Govern content creation; prepare upload if useful | Presigning need not activate actor; ordinary read bypasses actor | Delegation, multipart and transfer expiry |
 | Verify complete content and integrity | Yes | Backend conformance and full multipart digest |
 | Maintain storage-native metadata/tag projections | Candidate | Schema and reconciliation |
-| Initiate conditional FileService association after verification | Candidate | Original intent, authority, recovery and commit protocol |
+| Activate from RGW object-created event and execute independent lifecycle work | Preferred direction | Tagging, additional inspection, classification, semantic ingestion and reconciliation |
 | Inspect authoritative retained references | Candidate read-only classification | Internal liveness contract and scope |
 | Coordinate physical reclamation | No automated deletion required | Safe GC, reminders and reconciliation |
 
@@ -49,7 +49,11 @@ Prefer minimal actor application state. The Dapr actor runtime requires its supp
 
 ## 5. Lifecycle coordination
 
-A BFF orchestrates the client-facing operation by calling the relevant services and propagating trusted Principal context. An initial internal control flow may prepare a transfer, release the actor turn, verify completion in a later invocation, and request a conditional FileService mutation. The precise association initiator remains open; the BFF must not bypass ContentActor governance or FileService commit authority. Successful payload storage is not successful file mutation. A rejected or unknown commit must not mark the original logical operation as completed.
+The preferred ordinary write is upload-first: the trusted BFF computes the digest, obtains an independently authorized create-only upload capability from ContentService, uploads directly to S3, establishes verified availability, then requests FileService to authorize and conditionally commit the FileObject. No preliminary FileService approval or ContentService-to-FileService callback is required. Denied, conflicting or abandoned logical writes may leave orphaned content; automated deletion is deferred.
+
+Persistent asynchronous RGW ObjectCreated:Put notifications are the preferred trigger for an event adapter in ContentService to invoke ContentActor by exact object identity. Dapr activates the virtual actor on demand. Event arrival is independent of file association; no event alone proves a logical commit. Duplicate and missing events, existing-object reuse without a new event, and reconciliation must be handled. Tagging, additional inspection, classification and semantic ingestion are candidate asynchronous capabilities, not v0.1 scope commitments.
+
+A successful PUT establishes primary verified availability only after the combined signed checksum and atomic create-only protocol is qualified on the selected RGW deployment. On existing-key rejection or ambiguous response, establish trusted verified availability before logical commit; existence, ETag and 412 alone are insufficient. If the combined protocol fails, require synchronous verification or a different immutable creation mechanism. Readiness evidence and retry/recovery contracts remain open.
 
 Tags such as pending, referenced, or orphan-candidate describe observed state; they are not mutually exclusive facts about concurrent operations. An object may be live while another write is pending, or logically orphaned while a valid operation protects it. Treat the observed reference state, integrity, and in-flight protection as separate concerns. Do not persist a deleted tag on a nonexistent object.
 
@@ -63,7 +67,7 @@ Safe physical deletion requires the DM-07 predicate over all relevant retained m
 - Minimal durable operation/correlation state, activation/recovery and state store.
 - Content access policy, trusted delegation and authorization placement.
 - Exact S3 upload integrity and conditional-write contract, and completion trigger.
-- FileService association protocol, retry and cross-service deadlock avoidance.
+- Event delivery, acknowledgment, idempotency, reconciliation and logical reference observation; the BFF owns the ordinary logical commit.
 - Reference-creation/reclamation coordination and coverage of reminders/reconciliation.
 - Whether a separate CoordinationService or FileActor adds value; neither is selected here.
 

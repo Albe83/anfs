@@ -27,8 +27,8 @@ rectangle "ANFS - System boundary (v0.1 candidate)" {
 Harness --> MCP : MCP tools
 MCP --> File : file operations + trusted Principal
 MCP --> Content : content operations + trusted Principal
-File ..> Content : candidate readiness / access coordination
-Content ..> File : candidate conditional file commit request
+Content ..> File : future liveness observation
+S3 ..> Content : async object-created notification
 File --> State : reads and commits Workspace / FileObject state
 Content --> S3 : governs object access and verifies readiness
 MCP --> S3 : direct payload transfer\nscoped service access for read

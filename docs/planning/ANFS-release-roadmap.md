@@ -42,6 +42,8 @@ Conditional writes and deletes, complete-byte verification, durable confirmation
 
 No exit criterion has been executed by this document.
 
+The preferred write sequence is upload-first: independent physical creation authorization and a scoped create-only PUT, followed by logical FileService authorization and conditional commit. The successful upload result is sufficient only after qualification of checksum and immutability; otherwise establish verified readiness synchronously. Logical rejection may leave an orphan. Asynchronous object-created notifications can activate ContentActor without waiting for the logical commit. Classification, semantic ingestion and automatic reclamation are not foundation exit criteria.
+
 ## 3. Incremental milestone hypothesis
 
 | Milestone | Added capabilities | Cumulative MCP tools |
