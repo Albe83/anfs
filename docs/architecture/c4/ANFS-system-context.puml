@@ -1,0 +1,32 @@
+@startuml
+title ANFS - C4 Level 1 - System Context (target proposal)
+left to right direction
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  BackgroundColor<<System>> #1168BD
+  BorderColor<<System>> #0B4884
+  FontColor<<System>> #FFFFFF
+  BackgroundColor<<External>> #777777
+  BorderColor<<External>> #555555
+  FontColor<<External>> #FFFFFF
+}
+actor "Agent operator" as Operator
+rectangle "AI Agent Harness\n[External software system]\nRuns agents and invokes tools" as Harness <<External>>
+rectangle "ANFS\n[Software system]\nPersistent authorized agent filesystem" as ANFS <<System>>
+rectangle "Authentication System\n[External software system]\nSupplies trusted Principal context" as AuthN <<External>>
+rectangle "Authorization System\n[External software system]\nEvaluates policy decisions" as AuthZ <<External>>
+rectangle "Inference Platform\n[External software system]\nEmbeddings / ranking (future)" as Inference <<External>>
+Operator --> Harness : operates
+Harness --> ANFS : uses filesystem capabilities
+ANFS --> AuthN : obtains trusted identity context
+ANFS --> AuthZ : requests authorization decisions
+ANFS ..> Inference : uses discovery inference (future)
+legend bottom
+Blue = system in scope
+Grey = external software system
+Actor = external person
+Solid arrows = target usage/dependency
+Dashed arrows = later capability
+endlegend
+@enduml

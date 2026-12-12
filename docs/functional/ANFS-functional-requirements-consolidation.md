@@ -43,28 +43,21 @@ Review inputs: all 47 individual user stories and their 97 Given–When–Then c
 
 Other criteria retain their original scope, priority and mode-dependent applicability. P1 or P2 modes are not guaranteed solely because a tool exists. The above dispositions are not an implementation-coverage percentage. In particular, P0 large/binary artifact transfer remains unresolved.
 
-## 4. Proposed initial functional profile — DF01
+## 4. Incremental release profile — DF01 / FR-01
 
-The earlier scope hypothesis, adjusted for DM-02, remains a proposal:
+**Product-owner direction:** separate the v0.1 engineering foundation from the v1.0 usable product target. Deliver the domain invariants from the foundation and extend capabilities incrementally. External dependencies may be simulated behind their real contracts during development. The [Release Roadmap](../planning/ANFS-release-roadmap.md) is the current release-scope proposal and supersedes the earlier 12/14-tool release hypotheses, without changing original story or tool priorities.
 
-| Tier | Tool candidates | Count |
+| Milestone | Candidate scope | Tools |
 |---|---|---:|
-| Core P0 | workspaces, stat, list, glob, grep, read, write, edit, move, delete, operation_status | 11 |
-| Differentiating baseline | Core P0 plus search | 12 |
-| First meaningful release candidate | Differentiating baseline plus copy and set_metadata | 14 |
-| Additional candidates | append, apply_patch, changes | 3 |
-| Explicitly deferred | mkdir | 1 |
+| v0.1 — Filesystem Foundation | workspaces, stat, list, read, write, delete | 6 |
+| v1.0 — Agent Native Filesystem | Foundation plus glob, grep, search, edit, append, move, copy, set_metadata, operation_status | 15 |
+| Beyond v1.0 / deferred | apply_patch, changes, mkdir (DM-02) | 3 |
 
-The tool count does not define mode scope. Proposed initial contract boundaries:
+The v1.0 product objective is agreed in principle: an agent can use ANFS as a persistent working environment for real tasks. Exact tool/mode scope, intermediate milestone numbering and contract details remain review proposals. The v0.1 integrated system must exercise actual FileObject and immutable ContentObject persistence, namespace semantics, authorization decisions, confirmed-state correctness and conditional mutation. Development-only authentication stubs and authorization fakes can satisfy the test profile, not the production authentication integration.
 
-- File-level move, copy and delete are distinct from subtree mutations. List and glob support implicit namespace discovery. Subtree mutation remains unsupported until the observation and outcome guarantees are specified; no fabricated directory revision.
-- Read original bytes/text and bounded ranges, create and replace complete bytes, targeted text edit. Regex, derived representations, append and grouped mutation retain original priorities and require a supported contract before exposure.
-- Exact grep and ranked search remain distinct. Search normally concerns current logical content, with explicit freshness and coverage limitations; no history query.
-- Current-state user metadata may be edited only through supported operations. Identity, manifest selection, system revisions and trusted authorization/provenance attributes are not user-controlled metadata.
-- Same-Workspace copy/move remain the candidate native scope. Authorized read/write may publish across Workspaces, provided an end-to-end transfer exists. No dedicated share, grant, restore, version or garbage-collection tools.
-- Recovery is essential regardless of whether a separate operation_status tool is ultimately chosen. Retain the candidate status tool until an equivalent contract is reviewed.
+The v1.0 candidate adds literal/regex grep, ranked lexical/semantic/hybrid discovery, targeted text edits, append, metadata, native cross-Workspace file copy and explicit recovery. The existing native copy contract remains same-Workspace until MCP-D08 and the required interface/recovery semantics are refined. File move remains same-Workspace. No recursive mutation, historical retrieval, binary range mutation, general derived representation API, FUSE, Web UI or dedicated memory/orchestration tools are proposed for v1.0. Large/binary transfer remains a v1.0 dependency; bounded original-byte I/O is required in the foundation. The exact foundation delivery limits, minimal idempotency/recovery implementation and safe delete policy remain open. No automatic GC is required in the development foundation; it must never delete referenced content.
 
-This profile is a review proposal, not a promotion of P1 modes, a decision to implement every mode listed, or authorization to begin implementation.
+A03-AC01's read-only Workspace scenario remains proposed for deferral. No original requirement is deleted or claimed delivered. Detailed mode semantics, final schemas and release acceptance must still be reviewed.
 
 ## 5. Use-case disposition
 
@@ -94,7 +87,7 @@ The domain decisions do not freeze the public contract. Resolve the following to
 
 | Review package | Decisions | Outcome needed before freezing affected contract |
 |---|---|---|
-| FR-01 — First release scope | DF01, DF06, DF08 | Approve tool/mode scope, read-only scenario deferral or policy refinement, expected cross-Workspace publication and adapter scope. |
+| FR-01 — Incremental release scope | DF01, DF06, DF08 | Direction established: foundation v0.1, incremental delivery, v1.0 product target and replaceable simulated dependencies. Review exact tool/mode scope, read-only scenario deferral, native cross-Workspace copy and adapter scope. |
 | FR-02 — Namespace and resource semantics | DF02, DF07, MCP-D02, MCP-D06 | Canonical paths, case/Unicode/hidden entries/symbolic references, virtual directory descriptors, collision and same-path behavior, file vs subtree modes, overwrite semantics and references after move/recreation. |
 | FR-03 — Mutations, observations and recovery | DF05, DF07, MCP-D05, MCP-D06 | Resource/content observation semantics, conditional writes, identified operations, recovery window, result envelope, supported group/subtree guarantees. |
 | FR-04 — Content access, transfer and discovery | DF03, DF04, DF09, DF12, MCP-D03, MCP-D04, MCP-D07 | Exact searchable representation, bounded ranges, pagination, coverage/freshness, binary transfer and validation, ranked quality and declared limits. |
@@ -128,7 +121,7 @@ The reconciliation preserves the seven domain directions, the complete discovere
 
 This review checked individual story counts and criterion text, use-case behavior, tool contracts, the shared rules and decision register against the domain direction. It is not a new exhaustive link/anchor audit, one-to-one criterion-to-executable-test mapping, rendered UML validation, or functional test run. The prior [Documentation Consistency Review](ANFS-documentation-review.md) remains historical evidence and should not be read as the current release count.
 
-Next: product-owner review of FR-01, followed by the remaining functional contract decisions and formal MCP specification. Technical architecture resumes after the relevant contracts are sufficiently defined.
+Next: refine the v0.1 profile and remaining functional contracts. Initial service responsibility and C4 views may evolve in parallel in [Architecture Overview](../architecture/README.md), but they do not freeze internal protocols, persistent schemas or public API semantics.
 
 ## 9. References
 
