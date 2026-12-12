@@ -1,530 +1,528 @@
-# ANFS — Analisi funzionale: user stories dell'AI Agent
+# ANFS — Functional Analysis: AI Agent User Stories
 
-| Attributo | Valore |
+| Attribute | Value |
 |---|---|
-| Prodotto | Agent Native Filesystem (ANFS) |
-| Documento | Analisi funzionale black-box |
-| Versione | 0.1 — proposta per revisione |
-| Data | 12 dicembre 2026 |
-| Attore primario | AI Agent |
-| Stato | Discovery / backlog candidato, non ancora approvato |
+| Product | Agent Native Filesystem (ANFS) |
+| Document | Black-box functional analysis |
+| Version | 0.1 — draft for review |
+| Date | December 12, 2026 |
+| Primary actor | AI Agent |
+| Status | Discovery / candidate backlog, not yet approved |
 
-## 1. Obiettivo e perimetro
+## 1. Objective and scope
 
-> Quando ricevo un incarico, ho bisogno di un ambiente informativo persistente che possa esplorare, comprendere, modificare e condividere. Devo poter recuperare solo le informazioni rilevanti, verificare gli effetti delle mie azioni e riprendere il lavoro anche quando la mia conversazione o il mio ambiente di esecuzione non esistono più.
+> When I receive an assignment, I need a persistent information environment that I can explore, understand, modify, and share. I need to retrieve only relevant information, verify the effects of my actions, and resume work even when my conversation or execution environment no longer exists.
 
-ANFS viene considerato una black box. Il documento descrive le situazioni che incontro come agente, gli obiettivi che perseguo e i risultati osservabili che mi aspetto. Non prescrive tecnologie, API, strutture di persistenza, protocolli o modalità di coordinamento interne.
+ANFS is treated as a black box. This document describes the situations I encounter as an agent, the goals I pursue, and the observable outcomes I expect. It does not prescribe technologies, APIs, persistence structures, protocols, or internal coordination mechanisms.
 
-Il filesystem è al servizio dell'incarico, non l'incarico stesso. Per me un file può contenere istruzioni, codice, documentazione, immagini, evidenze, dati di lavoro, memoria o un deliverable. Il suo valore dipende dalla possibilità di ritrovarlo, comprenderlo e utilizzarlo in modo affidabile.
+The filesystem serves the assignment; it is not the assignment itself. To me, a file may contain instructions, code, documentation, images, evidence, working data, memory, or a deliverable. Its value depends on my ability to locate, understand, and use it reliably.
 
-**Incluso:** accesso al workspace, navigazione, discovery, lettura, modifica, organizzazione, verifica, collaborazione, memoria, recupero dagli errori, interoperabilità con strumenti e gestione delle autorizzazioni dal punto di vista dell'agente.
+**In scope:** workspace access, navigation, discovery, reading, modification, organization, verification, collaboration, memory, error recovery, tool interoperability, and authorization management from the agent's perspective.
 
-**Escluso:** progettazione tecnica, amministrazione della piattaforma, esecuzione di codice come servizio autonomo, orchestrazione di agenti, gestione delle conversazioni, policy organizzative e versionamento storico completo. Sono inclusi i conflitti di aggiornamento e il riconoscimento del contenuto osservato, che non richiedono necessariamente una cronologia consultabile.
+**Out of scope:** technical design, platform administration, code execution as a standalone service, agent orchestration, conversation management, organizational policies, and complete historical versioning. Update conflicts and recognition of previously observed content are in scope; they do not necessarily require a browsable history.
 
-## 2. Metodo di analisi
+## 2. Analysis method
 
-Si adottano quattro tecniche complementari:
+Four complementary techniques are used:
 
-- **User Story Mapping** (Jeff Patton): organizzazione lungo il percorso reale dell'agente, non per componenti software. [M1]
-- **User stories e INVEST** (Bill Wake / Agile Alliance): ruolo, bisogno, valore; indipendenza e negoziabilità ove possibile, dimensionamento e verificabilità. [M2, M3]
-- **BDD / Given–When–Then**: criteri di accettazione espressi come risultati esterni osservabili, inclusi casi negativi. [M4]
-- **Scenari end-to-end**: verifica della composizione delle singole capacità durante incarichi realistici.
+- **User Story Mapping** (Jeff Patton): organization around the agent's actual workflow rather than software components. [M1]
+- **User stories and INVEST** (Bill Wake / Agile Alliance): role, need, value; independence and negotiability where possible, appropriate sizing, and testability. [M2, M3]
+- **BDD / Given–When–Then**: acceptance criteria expressed as externally observable outcomes, including negative cases. [M4]
+- **End-to-end scenarios**: verification of how individual capabilities combine during realistic assignments.
 
-Le storie sono ipotesi di discovery, non requisiti già concordati. Alcune richiederanno ulteriore scomposizione prima di essere stimate secondo INVEST. I criteri sono esempi di accettazione funzionale, non test già eseguiti né file Gherkin eseguibili.
+The stories are discovery hypotheses, not agreed requirements. Some require further decomposition before they can be estimated according to INVEST. The criteria are functional acceptance examples, not tests that have already been executed or executable Gherkin files.
 
-### 2.1 Classificazione
+### 2.1 Classification
 
-| Sigla | Significato |
+| Label | Meaning |
 |---|---|
-| P0 | Percorso essenziale per un agente che lavora in autonomia in un workspace |
-| P1 | Capacità rilevante per uso agentico evoluto, collaborazione o efficienza |
-| P2 | Ipotesi di estensione da validare attraverso casi d'uso |
-| O | Motivata da un comportamento documentato negli harness di riferimento |
-| E | Estensione funzionale proposta per ANFS; non implica supporto negli harness citati |
+| P0 | Essential workflow for an agent working autonomously in a workspace |
+| P1 | Relevant capability for advanced agentic use, collaboration, or efficiency |
+| P2 | Potential extension to validate through use cases |
+| O | Motivated by documented behavior in reference harnesses |
+| E | Proposed ANFS functional extension; does not imply support in the cited harnesses |
 
-Le priorità sono una proposta di analisi, non una roadmap vincolante. La sicurezza e la correttezza delle mutazioni sono trasversali e non sono rinviabili per le funzionalità effettivamente offerte.
+Priorities are an analysis proposal, not a binding roadmap. Security and mutation correctness are cross-cutting and cannot be deferred for capabilities that are actually offered.
 
-## 3. Io, AI Agent
+## 3. I, AI Agent
 
-Non sono un utente che naviga attraverso finestre e icone. Ricevo un obiettivo, raccolgo contesto, decido un'azione, ne osservo il risultato e ripeto il ciclo. Posso lavorare senza interazione umana per molti passaggi. Ho una finestra di contesto finita, posso interpretare male un risultato, posso essere interrotto e posso condividere l'ambiente con altri agenti o persone.
+I am not a user navigating windows and icons. I receive a goal, gather context, decide on an action, observe the result, and repeat the cycle. I can work without human interaction for many steps. I have a finite context window, may misinterpret a result, may be interrupted, and may share my environment with other agents or people.
 
-Non conosco necessariamente in anticipo il nome di un file. Non posso ricordare indefinitamente ciò che ho letto. Non posso presumere che un documento sia ancora uguale a quello osservato prima. Quando un'operazione fallisce devo capire se riprovare, correggere la richiesta o chiedere assistenza.
+I do not necessarily know a file's name in advance. I cannot indefinitely remember everything I have read. I cannot assume that a document is still identical to what I previously observed. When an operation fails, I need to understand whether to retry, correct the request, or ask for help.
 
-| Contesto operativo dello stesso attore | Esempio di incarico |
+| Operating context of the same actor | Example assignment |
 |---|---|
-| Coding agent | Comprendere un repository, correggere codice, verificare e consegnare modifiche |
-| Research agent | Individuare fonti, raccogliere evidenze, confrontarle e produrre un report |
-| SRE / operations agent | Consultare runbook, analizzare log e conservare evidenze di un incidente |
-| Document agent | Leggere materiali eterogenei, sintetizzare e produrre artefatti |
-| Personal / long-running agent | Conservare conoscenza utile, riprendere attività, consultare istruzioni |
-| Subagent | Operare su un incarico circoscritto e consegnare risultati a un altro agente |
+| Coding agent | Understand a repository, fix code, verify and deliver changes |
+| Research agent | Locate sources, gather evidence, compare findings, and produce a report |
+| SRE / operations agent | Consult runbooks, analyze logs, and retain incident evidence |
+| Document agent | Read heterogeneous materials, synthesize information, and produce artifacts |
+| Personal / long-running agent | Retain useful knowledge, resume activities, and consult instructions |
+| Subagent | Work on a bounded assignment and deliver results to another agent |
 
-Non sono sei utenti differenti: sono sei contesti di lavoro che possono coinvolgere lo stesso agente.
+These are not six different users: they are six working contexts that may involve the same agent.
 
-## 4. Benchmark qualitativo degli harness
+## 4. Qualitative harness benchmark
 
-Il confronto è documentale, non sperimentale. Riguarda comportamenti esposti nelle fonti ufficiali, non l'implementazione interna né una classifica di qualità. Le capacità possono dipendere dalla configurazione, dal modello e dai permessi.
+The comparison is documentation-based, not experimental. It concerns behaviors exposed in official sources, not internal implementations or a quality ranking. Capabilities may depend on configuration, model, and permissions.
 
-| Riferimento | Comportamenti osservati nella documentazione | Bisogni funzionali che ne derivano |
+| Reference | Behaviors observed in documentation | Resulting functional needs |
 |---|---|---|
-| OpenAI Codex [H1–H3] | Lavoro su un progetto, ispezione e modifica dei file, esecuzione di strumenti; istruzioni persistenti per ambito; workspace di esecuzione e ripresa nei sandbox agent | Accesso coerente al workspace, modifica verificabile, individuazione di istruzioni, interoperabilità, ripresa |
-| Claude Code [H4, H5] | Ricerca e modifica durante il ciclo di lavoro; consultazione di memoria e istruzioni; sessioni e checkpoint; delega | Discovery iterativa, memoria consultabile, continuità, sicurezza delle modifiche |
-| OpenCode [H6–H8] | Letture limitate per intervallo, ricerca per pattern e contenuto, sostituzioni mirate, patch e permessi; istruzioni e skill reperibili su richiesta | Controllo del volume, modifiche precise, gestione degli errori, scoperta di risorse operative |
-| VS Code / GitHub Copilot agents [H9] | Ricerca di file, codice e simboli; contesto costruito progressivamente, esclusioni e ricerca indicizzata | Ricerca strutturale e lessicale, selezione del contesto, delimitazione dell'ambito |
+| OpenAI Codex [H1–H3] | Work on a project, inspect and modify files, execute tools; persistent scoped instructions; execution workspaces and resumption in agent sandboxes | Consistent workspace access, verifiable edits, instruction discovery, interoperability, resumption |
+| Claude Code [H4, H5] | Search and edit during the work loop; consult memory and instructions; sessions and checkpoints; delegation | Iterative discovery, retrievable memory, continuity, safe modifications |
+| OpenCode [H6–H8] | Bounded reads, pattern and content search, targeted replacements, patches and permissions; instructions and skills retrievable on demand | Volume control, precise modifications, error handling, discovery of operational resources |
+| VS Code / GitHub Copilot agents [H9] | File, code, and symbol search; progressively assembled context, exclusions, and indexed search | Structural and lexical search, context selection, scope boundaries |
 
-**Deduzione:** il pattern comune non è soltanto CRUD. L'agente alterna scoperta, lettura mirata, modifica, verifica e nuova scoperta. Le capacità semantiche, il lavoro condiviso tra harness e la persistenza indipendente dalla sessione sono opportunità per ANFS, non proprietà universali dimostrate dal benchmark.
+**Inference:** the common pattern is not merely CRUD. The agent alternates discovery, targeted reading, modification, verification, and further discovery. Semantic capabilities, cross-harness collaboration, and persistence independent of the session are opportunities for ANFS, not universal properties demonstrated by the benchmark.
 
 ## 5. Story map
 
-| Orientarmi | Trovare | Comprendere | Produrre | Verificare | Collaborare | Riprendere |
+| Orient myself | Find | Understand | Produce | Verify | Collaborate | Resume |
 |---|---|---|---|---|---|---|
-| Workspace e permessi | Listing e glob | Lettura mirata | Creazione e modifica | Esito e conflitti | Artefatti condivisi | Stato persistente |
-| Istruzioni applicabili | Ricerca esatta | Metadati e formati | Organizzazione e copia | Integrità e retry | Handover | Memoria selettiva |
-| Ambito del task | Ricerca semantica | Evidenze citabili | Modifiche coordinate | Limiti e freschezza | Isolamento | Pulizia e reazione |
+| Workspace and permissions | Listing and globbing | Targeted reading | Creation and modification | Outcomes and conflicts | Shared artifacts | Persistent state |
+| Applicable instructions | Exact search | Metadata and formats | Organization and copying | Integrity and retry | Handover | Selective memory |
+| Task scope | Semantic search | Citable evidence | Coordinated modifications | Limits and freshness | Isolation | Cleanup and reaction |
 
-Il percorso è ciclico: non presuppone che un agente esplori tutti i file prima di agire. La capacità di tornare a un passo precedente è essenziale.
+The workflow is cyclic: it does not assume that an agent explores every file before acting. The ability to return to an earlier step is essential.
 
-## 6. Catalogo delle user stories
+## 6. User story catalog
 
-Ogni storia è espressa in prima persona. Gli esempi di percorsi sono illustrativi e non impongono una struttura predefinita. G = Dato, W = Quando, T = Allora. Le etichette O/E distinguono riscontro documentale e proposta di prodotto; i criteri sono sempre ipotesi funzionali di ANFS, non una trascrizione dei tool degli harness.
+Each story is expressed in the first person. Example paths are illustrative and do not impose a predefined structure. G = Given, W = When, T = Then. O/E labels distinguish documented observations from product proposals; the criteria are always ANFS functional hypotheses, not transcriptions of harness tools.
 
-### Epic A — Orientarmi e conoscere il mio ambito
+### Epic A — Orient myself and understand my scope
 
-#### A01 — Accedere al workspace pertinente | P0 · O [H1,H4,H9]
-**Come AI Agent**, voglio conoscere il workspace assegnato e il suo ambito, per non confondere i dati di incarichi diversi.
+#### A01 — Access the relevant workspace | P0 · O [H1,H4,H9]
+**As an AI Agent**, I want to know the assigned workspace and its scope, so that I do not confuse data from different assignments.
 
-**Situazione:** ricevo un incarico su un progetto, ma non ne conosco ancora l'alberatura.
+**Situation:** I receive an assignment for a project, but I do not yet know its directory tree.
 
-- **G** ho accesso a due workspace distinti; **W** apro quello del task; **T** posso identificarne la radice e distinguere i percorsi da quelli dell'altro workspace.
-- **G** non ho accesso a un workspace; **W** tento di esplorarlo; **T** non ottengo informazioni riservate sul suo contenuto.
+- **G** I have access to two distinct workspaces; **W** I open the one for my task; **T** I can identify its root and distinguish its paths from those of the other workspace.
+- **G** I do not have access to a workspace; **W** I attempt to explore it; **T** I obtain no confidential information about its contents.
 
-#### A02 — Individuare istruzioni applicabili | P0 · O [H2,H5,H8]
-**Come AI Agent**, voglio individuare i documenti che contengono le istruzioni del progetto e del sottoambito in cui opero, per rispettare convenzioni e vincoli prima di agire.
+#### A02 — Locate applicable instructions | P0 · O [H2,H5,H8]
+**As an AI Agent**, I want to locate documents containing instructions for the project and the specific area in which I operate, so that I can respect conventions and constraints before acting.
 
-**Situazione:** devo modificare una componente che ha regole specifiche oltre a quelle generali.
+**Situation:** I need to modify a component that has specific rules in addition to general ones.
 
-- **G** esistono istruzioni alla radice e in una sottodirectory; **W** cerco le istruzioni pertinenti al percorso; **T** posso localizzare e leggere entrambe con il rispettivo ambito.
-- **G** nessun documento di istruzioni è disponibile; **W** lo cerco; **T** distinguo l'assenza di risultati dall'impossibilità di effettuare la ricerca.
+- **G** instructions exist at the root and in a subdirectory; **W** I look for instructions relevant to the path; **T** I can locate and read both, together with their respective scopes.
+- **G** no instruction document is available; **W** I search for it; **T** I can distinguish an absence of results from an inability to perform the search.
 
-La decisione sulla precedenza delle istruzioni appartiene all'harness; il semplice contenuto di un file non conferisce autorità.
+The harness determines instruction precedence; file content alone does not confer authority.
 
-#### A03 — Conoscere le capacità e le restrizioni | P0 · O [H1,H7]
-**Come AI Agent**, voglio sapere quali operazioni posso tentare e quali limiti si applicano, per non costruire un piano impossibile.
+#### A03 — Understand capabilities and restrictions | P0 · O [H1,H7]
+**As an AI Agent**, I want to know which operations I can attempt and what limits apply, so that I do not construct an impossible plan.
 
-- **G** posso leggere ma non modificare un'area; **W** verifico le capacità esposte o tento una modifica; **T** ricevo un esito comprensibile e il contenuto resta invariato.
-- **G** un'azione richiede un'autorizzazione aggiuntiva; **W** la richiedo; **T** non viene eseguita prima dell'autorizzazione e posso distinguere tale condizione da un errore temporaneo, laddove la policy lo consenta.
+- **G** I can read but cannot modify an area; **W** I inspect the exposed capabilities or attempt a modification; **T** I receive an understandable outcome and the content remains unchanged.
+- **G** an action requires additional authorization; **W** I request it; **T** it is not executed before authorization, and I can distinguish that condition from a temporary error where policy permits.
 
-### Epic B — Esplorare e individuare informazioni
+### Epic B — Explore and locate information
 
-#### B01 — Esplorare una directory | P0 · O [H4,H6,H9]
-**Come AI Agent**, voglio conoscere i figli immediati di una directory e distinguere file e sottodirectory, per costruire una mappa del progetto senza leggere tutti i contenuti.
+#### B01 — Explore a directory | P0 · O [H4,H6,H9]
+**As an AI Agent**, I want to know the immediate children of a directory and distinguish files from subdirectories, so that I can map the project without reading every file.
 
-- **G** `/project` contiene file e sottodirectory; **W** ne richiedo l'elenco non ricorsivo; **T** ricevo i figli visibili senza includere i discendenti più profondi.
-- **G** una directory è vuota; **W** la esploro; **T** ottengo un elenco vuoto distinto da un percorso inesistente, nei limiti della policy di accesso.
+- **G** `/project` contains files and subdirectories; **W** I request a non-recursive listing; **T** I receive the visible children without deeper descendants.
+- **G** a directory is empty; **W** I explore it; **T** I receive an empty list distinguishable from a nonexistent path, subject to access policy.
 
-#### B02 — Cercare per pattern di percorso | P0 · O [H4,H6,H9]
-**Come AI Agent**, voglio individuare file con un pattern noto, anche ricorsivo, per evitare una traversata manuale dell'alberatura.
+#### B02 — Search by path pattern | P0 · O [H4,H6,H9]
+**As an AI Agent**, I want to locate files matching a known pattern, including recursive patterns, so that I can avoid manually traversing the tree.
 
-- **G** esistono `/README.md`, `/a/b.md`, `/a/b.txt`; **W** cerco `/**/*.md`; **T** ottengo i primi due percorsi e non il terzo, una sola volta per percorso.
-- **G** esistono file a profondità diverse; **W** cerco `/*.md`; **T** ricevo solo i Markdown alla radice.
-- **G** imposto un sottoalbero e una regola per gli elementi nascosti; **W** cerco; **T** i risultati rispettano entrambi i vincoli.
+- **G** `/README.md`, `/a/b.md`, and `/a/b.txt` exist; **W** I search for `/**/*.md`; **T** I obtain the first two paths and not the third, once per path.
+- **G** files exist at different depths; **W** I search for `/*.md`; **T** I receive only Markdown files at the root.
+- **G** I specify a subtree and a rule for hidden entries; **W** I search; **T** the results respect both constraints.
 
-La sintassi completa dei pattern (case sensitivity, escape, classi, alternative) va concordata; gli esempi stabiliscono il comportamento richiesto di `*` e `**`.
+The full pattern syntax (case sensitivity, escaping, classes, alternatives) remains to be agreed; the examples establish the required behavior of `*` and `**`.
 
-#### B03 — Cercare testo esatto | P0 · O [H4,H6,H9]
-**Come AI Agent**, voglio trovare occorrenze letterali di un testo in più file, per individuare riferimenti a errori, simboli, identificativi o configurazioni.
+#### B03 — Search for exact text | P0 · O [H4,H6,H9]
+**As an AI Agent**, I want to find literal occurrences of text across files, so that I can locate references to errors, symbols, identifiers, or configurations.
 
-- **G** `ERR_AUTH_401` compare in tre file visibili; **W** cerco tale stringa in un ambito che ne contiene due; **T** ricevo le due occorrenze pertinenti, con percorso e posizione o estratto verificabile.
-- **G** cerco `a.b` in modalità letterale; **W** eseguo la ricerca; **T** il punto non viene trattato come carattere jolly.
+- **G** `ERR_AUTH_401` occurs in three visible files; **W** I search for that string within a scope containing two of them; **T** I receive the two relevant matches, with a path and a verifiable position or excerpt.
+- **G** I search for `a.b` in literal mode; **W** I execute the search; **T** the dot is not treated as a wildcard.
 
-#### B04 — Cercare mediante espressioni regolari | P1 · O [H4,H6,H9]
-**Come AI Agent**, voglio individuare occorrenze che rispettano uno schema testuale, per trovare configurazioni e costrutti senza conoscerne tutte le varianti.
+#### B04 — Search using regular expressions | P1 · O [H4,H6,H9]
+**As an AI Agent**, I want to find occurrences that match a textual pattern, so that I can locate configurations and constructs without knowing every variant.
 
-- **G** esistono `timeout=30`, `timeout=60` e `timeout=auto`; **W** cerco `timeout=[0-9]+`; **T** ricevo le prime due occorrenze, non la terza.
-- **G** il pattern non è valido o supera i limiti di ricerca; **W** lo invio; **T** ricevo un errore o un esito parziale esplicito, non un falso elenco vuoto.
+- **G** `timeout=30`, `timeout=60`, and `timeout=auto` exist; **W** I search for `timeout=[0-9]+`; **T** I receive the first two matches, not the third.
+- **G** the pattern is invalid or exceeds search limits; **W** I submit it; **T** I receive an explicit error or partial outcome, not a misleading empty list.
 
-#### B05 — Cercare per significato | P1 · E [H9 come stimolo]
-**Come AI Agent**, voglio trovare informazioni concettualmente pertinenti anche senza conoscerne i termini esatti, per recuperare conoscenza da un workspace sconosciuto.
+#### B05 — Search by meaning | P1 · E [H9 as inspiration]
+**As an AI Agent**, I want to find conceptually relevant information even when I do not know the exact words, so that I can retrieve knowledge from an unfamiliar workspace.
 
-- **G** una raccolta di runbook comprende un testo sul rinnovo dei certificati e contenuti estranei; **W** cerco come evitare interruzioni dovute alla scadenza TLS; **T** il testo pertinente emerge tra i primi risultati secondo una soglia di qualità concordata e posso accedere alla relativa evidenza.
-- **G** nessun contenuto è sufficientemente pertinente; **W** cerco; **T** il risultato non viene presentato come prova certa di una risposta.
+- **G** a runbook collection includes a text about certificate renewal and unrelated content; **W** I search for ways to prevent outages caused by TLS expiration; **T** the relevant text appears among the top results according to an agreed quality threshold, and I can access the corresponding evidence.
+- **G** no content is sufficiently relevant; **W** I search; **T** the result is not presented as conclusive evidence of an answer.
 
-La qualità deve essere misurata su un corpus giudicato; non si promette comprensione infallibile.
+Quality must be measured on an assessed corpus; infallible understanding is not promised.
 
-#### B06 — Combinare criteri di discovery | P1 · E
-**Come AI Agent**, voglio restringere la ricerca per percorso, formato, metadati e modalità di corrispondenza, per ridurre rumore e chiamate successive.
+#### B06 — Combine discovery criteria | P1 · E
+**As an AI Agent**, I want to narrow searches by path, format, metadata, and matching mode, so that I can reduce noise and subsequent calls.
 
-- **G** ho documentazione e log in più sottoalberi; **W** cerco problemi BGP esclusivamente nei Markdown di `/runbooks` contrassegnati come validati; **T** nessun risultato viola tali vincoli.
-- **G** un identificativo esatto e una descrizione naturale sono entrambi rilevanti; **W** richiedo una ricerca combinata; **T** posso ottenere evidenze riconducibili a entrambi senza assumere che i loro punteggi abbiano la stessa scala.
+- **G** I have documentation and logs across several subtrees; **W** I search for BGP issues exclusively in Markdown files under `/runbooks` marked as validated; **T** no result violates those constraints.
+- **G** both an exact identifier and a natural-language description are relevant; **W** I request a combined search; **T** I can obtain evidence attributable to both without assuming that their scores use the same scale.
 
-#### B07 — Esplorare risultati voluminosi | P0 · O [H6,H9]
-**Come AI Agent**, voglio controllare la quantità di risultati e poter continuare l'esplorazione, per rispettare il mio budget di contesto.
+#### B07 — Explore large result sets | P0 · O [H6,H9]
+**As an AI Agent**, I want to control result volume and continue exploration, so that I can respect my context budget.
 
-- **G** una ricerca trova 230 percorsi in uno stato invariato; **W** richiedo pagine da 100; **T** posso ottenere tutti i percorsi senza duplicati o omissioni e riconosco l'ultima pagina.
-- **G** una ricerca si interrompe per limiti o errori; **W** ricevo il risultato; **T** distinguo risultato completo, parziale e nessuna corrispondenza.
+- **G** a search finds 230 paths in an unchanged state; **W** I request pages of 100; **T** I can obtain all paths without duplicates or omissions and recognize the final page.
+- **G** a search stops because of limits or errors; **W** I receive the result; **T** I can distinguish a complete result, a partial result, and no matches.
 
-#### B08 — Conoscere la freschezza e copertura della ricerca | P1 · E
-**Come AI Agent**, voglio capire se la ricerca sui contenuti riflette gli ultimi cambiamenti e quali risorse non sono ricercabili, per non scambiare assenza di risultati per assenza di informazioni.
+#### B08 — Understand search freshness and coverage | P1 · E
+**As an AI Agent**, I want to understand whether content search reflects recent changes and which resources are not searchable, so that I do not mistake an absence of results for an absence of information.
 
-- **G** ho appena salvato un file; **W** lo cerco prima che sia disponibile nella discovery per contenuto; **T** posso rilevare che la ricerca potrebbe essere incompleta e ritrovare comunque il file tramite percorso.
-- **G** un file non è analizzabile o è escluso; **W** eseguo una ricerca nel relativo ambito; **T** la copertura non viene dichiarata completa se quel file non è stato considerato, senza rivelare risorse non autorizzate.
+- **G** I have just saved a file; **W** I search for it before it becomes available through content discovery; **T** I can recognize that search may be incomplete and still locate the file by path.
+- **G** a file cannot be analyzed or is excluded; **W** I search within the relevant scope; **T** coverage is not declared complete if that file was not considered, without disclosing unauthorized resources.
 
-### Epic C — Leggere e comprendere
+### Epic C — Read and understand
 
-#### C01 — Leggere un file conosciuto | P0 · O [H1,H4,H6]
-**Come AI Agent**, voglio leggere un file tramite un riferimento noto, per acquisire le informazioni necessarie al task.
+#### C01 — Read a known file | P0 · O [H1,H4,H6]
+**As an AI Agent**, I want to read a file through a known reference, so that I can acquire the information required for my task.
 
-- **G** un file contiene testo UTF-8 con caratteri non ASCII; **W** lo leggo integralmente; **T** ottengo il contenuto corretto, senza alterazioni non dichiarate.
-- **G** il file è vuoto; **W** lo leggo; **T** ricevo un contenuto vuoto valido, non un errore di assenza.
+- **G** a file contains UTF-8 text with non-ASCII characters; **W** I read it in full; **T** I obtain the correct content without undisclosed alterations.
+- **G** the file is empty; **W** I read it; **T** I receive valid empty content, not a missing-resource error.
 
-#### C02 — Leggere solo una porzione | P0 · O [H6]
-**Come AI Agent**, voglio leggere un intervallo testuale o binario senza acquisire l'intero file, per investigare contenuti voluminosi con un budget limitato.
+#### C02 — Read only a portion | P0 · O [H6]
+**As an AI Agent**, I want to read a textual or binary range without retrieving the entire file, so that I can investigate large content with a limited budget.
 
-- **G** un log contiene 100.000 righe; **W** richiedo le righe 500–550; **T** ricevo esattamente quell'intervallo, con numerazione o riferimenti sufficienti a proseguire.
-- **G** un binario contiene più di 1 MiB; **W** richiedo 1024 byte da un offset valido; **T** ottengo i 1024 byte richiesti, non l'intero file.
-- **G** l'intervallo supera la fine del file; **W** lo leggo; **T** riconosco la fine del contenuto e l'eventuale porzione restituita.
+- **G** a log contains 100,000 lines; **W** I request lines 500–550; **T** I receive exactly that range, with numbering or references sufficient to continue.
+- **G** a binary file exceeds 1 MiB; **W** I request 1024 bytes from a valid offset; **T** I obtain the requested 1024 bytes, not the entire file.
+- **G** a range extends beyond the end of the file; **W** I read it; **T** I can recognize the end of the content and any portion returned.
 
-#### C03 — Ispezionare senza leggere il contenuto | P0 · O [H6,H9]
-**Come AI Agent**, voglio conoscere le proprietà di una risorsa prima di leggerla, per scegliere il trattamento appropriato.
+#### C03 — Inspect without reading content | P0 · O [H6,H9]
+**As an AI Agent**, I want to know a resource's properties before reading it, so that I can choose an appropriate way to process it.
 
-- **G** un file è disponibile; **W** ne chiedo le proprietà; **T** ottengo almeno tipo di risorsa, dimensione e informazioni temporali disponibili, senza ricevere i byte del file.
-- **G** il formato non è identificabile con certezza; **W** lo ispeziono; **T** l'incertezza è esplicita, non viene attribuito un tipo inventato.
+- **G** a file is available; **W** I request its properties; **T** I receive at least its resource type, size, and available time-related information without receiving the file bytes.
+- **G** the format cannot be identified with certainty; **W** I inspect it; **T** uncertainty is explicit and no invented type is assigned.
 
-#### C04 — Accedere a contenuti non testuali | P0 · O [H3,H6]
-**Come AI Agent**, voglio accedere a immagini, PDF, archivi e altri dati binari, per poterli inoltrare allo strumento appropriato.
+#### C04 — Access non-textual content | P0 · O [H3,H6]
+**As an AI Agent**, I want to access images, PDFs, archives, and other binary data, so that I can forward them to the appropriate tool.
 
-- **G** un PNG è accessibile; **W** ne richiedo il contenuto; **T** posso ottenere i byte o un riferimento utilizzabile per recuperarli senza perdita.
-- **G** il mio ambiente non interpreta un certo formato; **W** tento di leggerlo come testo; **T** ricevo un esito esplicito che mi consente di scegliere un altro strumento; il file originale resta disponibile.
+- **G** a PNG is accessible; **W** I request its content; **T** I can obtain the bytes or a usable reference to retrieve them without loss.
+- **G** my environment cannot interpret a particular format; **W** I attempt to read it as text; **T** I receive an explicit outcome that allows me to select another tool; the original file remains available.
 
-#### C05 — Recuperare una rappresentazione utile al ragionamento | P1 · E [H3,H6 come stimolo]
-**Come AI Agent**, voglio ottenere una rappresentazione testuale o visiva di un documento quando disponibile, per comprenderlo senza dover sempre manipolare il formato originale.
+#### C05 — Retrieve a representation useful for reasoning | P1 · E [H3,H6 as inspiration]
+**As an AI Agent**, I want to obtain a textual or visual representation of a document when available, so that I can understand it without always manipulating its original format.
 
-- **G** un PDF dispone di testo estratto; **W** chiedo la rappresentazione; **T** posso ricondurla al documento e, quando disponibile, alla pagina di origine.
-- **G** una scansione non è ancora elaborata; **W** chiedo il testo; **T** riconosco l'indisponibilità o incompletezza invece di ricevere una rappresentazione inventata.
+- **G** a PDF has extracted text available; **W** I request the representation; **T** I can trace it back to the document and, when available, its source page.
+- **G** a scanned document has not yet been processed; **W** I request the text; **T** I recognize unavailability or incompleteness rather than receiving an invented representation.
 
-#### C06 — Riferire evidenze riproducibili | P1 · E [H6,H9 come stimolo]
-**Come AI Agent**, voglio poter citare file, posizioni e stato del contenuto osservato, per permettere ad altri di verificare le mie conclusioni.
+#### C06 — Cite reproducible evidence | P1 · E [H6,H9 as inspiration]
+**As an AI Agent**, I want to cite files, positions, and the state of observed content, so that others can verify my conclusions.
 
-- **G** ho letto una porzione di un documento; **W** consegno un riferimento all'evidenza; **T** un soggetto autorizzato può identificare il file e localizzare la porzione finché il contenuto è invariato.
-- **G** il documento cambia successivamente; **W** confronto il riferimento con lo stato corrente; **T** posso accorgermi che l'evidenza non è più riferita allo stesso contenuto.
+- **G** I have read part of a document; **W** I deliver a reference to the evidence; **T** an authorized subject can identify the file and locate the portion as long as the content is unchanged.
+- **G** the document subsequently changes; **W** I compare the reference with the current state; **T** I can recognize that the evidence no longer refers to the same content.
 
-Non richiede la conservazione né il recupero di revisioni storiche.
+This does not require retaining or retrieving historical revisions.
 
-### Epic D — Creare e modificare
+### Epic D — Create and modify
 
-#### D01 — Creare un nuovo file | P0 · O [H1,H4,H6]
-**Come AI Agent**, voglio salvare un nuovo contenuto in un percorso scelto, per rendere persistente il risultato del mio lavoro.
+#### D01 — Create a new file | P0 · O [H1,H4,H6]
+**As an AI Agent**, I want to save new content at a chosen path, so that the result of my work persists.
 
-- **G** il percorso non esiste ed è autorizzato; **W** salvo un file; **T** posso leggerlo e individuarlo immediatamente per percorso dopo il successo.
-- **G** il percorso esiste già; **W** richiedo una creazione senza sostituzione; **T** ricevo un conflitto e il file esistente resta invariato.
+- **G** the path does not exist and is authorized; **W** I save a file; **T** I can read and locate it by path immediately after success.
+- **G** the path already exists; **W** I request creation without replacement; **T** I receive a conflict and the existing file remains unchanged.
 
-#### D02 — Sostituire integralmente un contenuto | P0 · O [H6]
-**Come AI Agent**, voglio sostituire un file con un nuovo contenuto, per aggiornare un artefatto che ho rigenerato completamente.
+#### D02 — Replace content in full | P0 · O [H6]
+**As an AI Agent**, I want to replace a file with new content, so that I can update an artifact that I have completely regenerated.
 
-- **G** ho accesso al file e allo stato corrente; **W** ne richiedo la sostituzione autorizzata; **T** le letture successive al successo restituiscono esattamente il nuovo contenuto.
-- **G** l'aggiornamento fallisce prima di essere confermato; **W** un altro agente legge il file; **T** non osserva un contenuto parzialmente scritto.
+- **G** I have access to the file and its current state; **W** I request an authorized replacement; **T** reads after success return exactly the new content.
+- **G** an update fails before being confirmed; **W** another agent reads the file; **T** it does not observe partially written content.
 
-#### D03 — Modificare testo in modo mirato | P0 · O [H4,H6]
-**Come AI Agent**, voglio sostituire una porzione identificabile senza riscrivere manualmente tutto il documento, per ridurre errori, token e modifiche involontarie.
+#### D03 — Make targeted text modifications | P0 · O [H4,H6]
+**As an AI Agent**, I want to replace an identifiable portion without manually rewriting the entire document, so that I can reduce errors, token consumption, and unintended changes.
 
-- **G** il testo atteso compare una sola volta; **W** chiedo una sostituzione mirata; **T** solo quella porzione cambia e il resto resta invariato.
-- **G** il testo atteso manca o compare più volte senza disambiguazione; **W** chiedo una sostituzione singola; **T** ricevo un conflitto comprensibile senza modifiche arbitrarie.
+- **G** the expected text occurs exactly once; **W** I request a targeted replacement; **T** only that portion changes and the rest remains unchanged.
+- **G** the expected text is missing or occurs multiple times without disambiguation; **W** I request a single replacement; **T** I receive an understandable conflict without arbitrary modifications.
 
-Non implica l'esistenza di un tool di edit dedicato: il risultato potrebbe essere ottenuto anche attraverso strumenti compatibili.
+This does not imply a dedicated edit tool; the outcome could also be achieved through compatible tools.
 
-#### D04 — Aggiungere informazioni in coda | P1 · E
-**Come AI Agent**, voglio aggiungere una nota o un'evidenza a un file senza rimuovere ciò che vi è già scritto, per mantenere un diario operativo.
+#### D04 — Append information | P1 · E
+**As an AI Agent**, I want to append a note or evidence to a file without removing existing content, so that I can maintain an operational journal.
 
-- **G** un diario contiene tre eventi; **W** aggiungo un quarto; **T** i tre eventi originali restano identici e il nuovo segue il precedente.
-- **G** due aggiunte autorizzate concorrono; **W** entrambe sono confermate; **T** entrambe compaiono una volta per operazione, senza perdita di dati; l'ordine è definito dalla semantica concordata.
+- **G** a journal contains three events; **W** I append a fourth; **T** the original three events remain identical and the new one follows the previous ones.
+- **G** two authorized appends occur concurrently; **W** both are confirmed; **T** both appear once per operation, without data loss; their order is defined by the agreed semantics.
 
-#### D05 — Salvare artefatti binari o voluminosi | P0 · O [H3]
-**Come AI Agent**, voglio salvare output prodotti da strumenti esterni senza convertirli in testo per il modello, per consegnare artefatti fedeli.
+#### D05 — Save binary or large artifacts | P0 · O [H3]
+**As an AI Agent**, I want to save outputs produced by external tools without converting them into text for the model, so that I can deliver faithful artifacts.
 
-- **G** un processo produce un archivio di dimensioni supportate; **W** lo salvo; **T** il contenuto riletto è identico all'originale e la mia conversazione non deve contenere tutti i byte.
-- **G** supero un limite dichiarato; **W** provo a salvare; **T** ricevo un esito esplicito e nessun file incompleto viene presentato come consegnato.
+- **G** a process produces an archive of a supported size; **W** I save it; **T** the content read back is identical to the original, and my conversation does not need to contain every byte.
+- **G** I exceed a stated limit; **W** I attempt to save; **T** I receive an explicit outcome and no incomplete file is presented as delivered.
 
-#### D06 — Coordinare modifiche a più file | P1 · O [H6]
-**Come AI Agent**, voglio applicare e verificare cambiamenti correlati in più file, per mantenere coerente un insieme di risorse.
+#### D06 — Coordinate modifications across multiple files | P1 · O [H6]
+**As an AI Agent**, I want to apply and verify related changes across several files, so that I can maintain consistency among a set of resources.
 
-- **G** una modifica coinvolge tre file; **W** la richiedo come gruppo; **T** ottengo l'esito di ciascuna risorsa e posso distinguere successo completo e parziale.
-- **G** richiedo esplicitamente un comportamento tutto-o-niente; **W** una precondizione fallisce; **T** se tale modalità è supportata non cambia alcun file, altrimenti il sistema la rifiuta prima di eseguire il gruppo.
+- **G** a change involves three files; **W** I request it as a group; **T** I obtain the outcome for each resource and can distinguish complete from partial success.
+- **G** I explicitly request all-or-nothing behavior; **W** a precondition fails; **T** if that mode is supported, no file changes; otherwise, the system rejects the request before executing the group.
 
-L'atomicità multi-file è una decisione aperta, non un requisito già garantito dagli harness.
+Multi-file atomicity is an open decision, not a requirement already guaranteed by the harnesses.
 
-#### D07 — Modificare porzioni binarie | P2 · E
-**Come AI Agent**, voglio poter aggiornare una regione di un file tramite strumenti compatibili, per gestire formati che non si prestano alla sostituzione testuale.
+#### D07 — Modify binary ranges | P2 · E
+**As an AI Agent**, I want to update a region of a file through compatible tools, so that I can manage formats that are not suited to textual replacement.
 
-- **G** un file contiene 4096 byte noti; **W** modifico 16 byte a un offset definito; **T** dopo il salvataggio solo quell'intervallo risulta cambiato.
-- **G** la modifica non è compatibile con le capacità disponibili; **W** la richiedo; **T** ricevo un rifiuto esplicito anziché un contenuto corrotto.
+- **G** a file contains 4096 known bytes; **W** I modify 16 bytes at a defined offset; **T** after saving, only that range has changed.
+- **G** the modification is incompatible with available capabilities; **W** I request it; **T** I receive an explicit rejection rather than corrupted content.
 
-### Epic E — Organizzare risorse e metadati
+### Epic E — Organize resources and metadata
 
-#### E01 — Creare e rimuovere directory | P0 · O [H4,H6]
-**Come AI Agent**, voglio organizzare i miei materiali in directory, anche vuote, per separare attività, fonti e risultati.
+#### E01 — Create and remove directories | P0 · O [H4,H6]
+**As an AI Agent**, I want to organize my materials into directories, including empty ones, so that I can separate activities, sources, and results.
 
-- **G** il percorso di una nuova directory è disponibile; **W** la creo; **T** posso individuarla anche prima di inserirvi file.
-- **G** una directory contiene risorse; **W** richiedo la rimozione non ricorsiva; **T** non vengono cancellati i figli implicitamente.
+- **G** a new directory path is available; **W** I create it; **T** I can locate it even before adding files.
+- **G** a directory contains resources; **W** I request non-recursive removal; **T** its children are not implicitly deleted.
 
-#### E02 — Spostare o rinominare | P0 · O [H4,H6]
-**Come AI Agent**, voglio riorganizzare un file senza rigenerarne il contenuto, per rendere il workspace comprensibile.
+#### E02 — Move or rename | P0 · O [H4,H6]
+**As an AI Agent**, I want to reorganize a file without regenerating its content, so that I can make the workspace understandable.
 
-- **G** il file sorgente esiste e la destinazione è libera; **W** lo sposto; **T** il nuovo percorso restituisce lo stesso contenuto e il vecchio non lo identifica più dopo il successo.
-- **G** la destinazione è occupata; **W** chiedo lo spostamento senza sostituzione; **T** ottengo un conflitto senza perdere nessuno dei due file.
+- **G** the source file exists and the destination is available; **W** I move it; **T** the new path returns the same content and the old path no longer identifies it after success.
+- **G** the destination is occupied; **W** I request a move without replacement; **T** I receive a conflict without losing either file.
 
-#### E03 — Copiare per sperimentare | P1 · E
-**Come AI Agent**, voglio creare una copia indipendente di una risorsa, per provare modifiche senza alterare l'originale.
+#### E03 — Copy for experimentation | P1 · E
+**As an AI Agent**, I want to create an independent copy of a resource, so that I can try modifications without altering the original.
 
-- **G** un file sorgente è leggibile; **W** lo copio in una destinazione autorizzata; **T** entrambi restituiscono lo stesso contenuto iniziale.
-- **G** modifico la copia; **W** leggo l'originale; **T** il suo contenuto resta invariato.
+- **G** a source file is readable; **W** I copy it to an authorized destination; **T** both return the same initial content.
+- **G** I modify the copy; **W** I read the original; **T** its content remains unchanged.
 
-#### E04 — Eliminare risorse non più necessarie | P0 · O [H6]
-**Come AI Agent**, voglio rimuovere file specifici, per mantenere l'ambiente di lavoro privo di materiali obsoleti o temporanei.
+#### E04 — Delete resources that are no longer needed | P0 · O [H6]
+**As an AI Agent**, I want to remove specific files, so that I can keep the working environment free of obsolete or temporary materials.
 
-- **G** un file temporaneo e un file di consegna coesistono; **W** elimino il temporaneo; **T** non è più accessibile tramite quel percorso e il file di consegna resta invariato.
-- **G** non ho il permesso di eliminare una risorsa; **W** tento di farlo; **T** la risorsa resta invariata.
+- **G** a temporary file and a deliverable coexist; **W** I delete the temporary file; **T** it is no longer accessible through that path and the deliverable remains unchanged.
+- **G** I do not have permission to delete a resource; **W** I attempt to do so; **T** the resource remains unchanged.
 
-#### E05 — Associare informazioni strutturate | P1 · E
-**Come AI Agent**, voglio associare a un file informazioni quali stato, fonte, argomento e incarico, per poterlo ritrovare e interpretare senza dedurle dal nome.
+#### E05 — Associate structured information | P1 · E
+**As an AI Agent**, I want to associate information such as status, source, topic, and assignment with a file, so that I can locate and interpret it without inferring everything from its name.
 
-- **G** un report è in stato `draft`; **W** aggiorno lo stato a `reviewed`; **T** il nuovo valore è consultabile senza cambiare il contenuto del report.
-- **G** altri metadati sono già presenti; **W** ne aggiorno uno; **T** gli attributi non coinvolti restano invariati se ho richiesto un aggiornamento parziale.
-- **G** un attributo è riservato al sistema; **W** tento di modificarlo senza autorità; **T** ricevo un rifiuto senza variazione dell'attributo.
+- **G** a report has status `draft`; **W** I update its status to `reviewed`; **T** the new value is available for inspection without changing the report's content.
+- **G** other metadata already exists; **W** I update one attribute; **T** unrelated attributes remain unchanged if I requested a partial update.
+- **G** an attribute is reserved for the system; **W** I attempt to modify it without authority; **T** I receive a rejection and the attribute remains unchanged.
 
-### Epic F — Verificare, gestire conflitti e recuperare
+### Epic F — Verify, manage conflicts, and recover
 
-#### F01 — Conoscere l'esito di una mutazione | P0 · O [H1,H4,H6]
-**Come AI Agent**, voglio sapere se un'operazione è stata completata e quali risorse ha modificato, per decidere il passo successivo sulla base di fatti.
+#### F01 — Determine the outcome of a mutation | P0 · O [H1,H4,H6]
+**As an AI Agent**, I want to know whether an operation has completed and which resources it has changed, so that I can decide my next step based on facts.
 
-- **G** salvo un file; **W** ricevo conferma; **T** una lettura successiva autorizzata restituisce lo stato confermato o uno stato esplicitamente più recente.
-- **G** l'operazione non è conclusa; **W** ricevo una risposta; **T** non viene descritta come un successo definitivo.
+- **G** I save a file; **W** I receive confirmation; **T** a subsequent authorized read returns the confirmed state or an explicitly newer state.
+- **G** the operation has not completed; **W** I receive a response; **T** it is not described as a definitive success.
 
-#### F02 — Evitare di sovrascrivere il lavoro altrui | P0 · E
-**Come AI Agent**, voglio poter subordinare una modifica allo stato che ho osservato, per evitare di cancellare cambiamenti intervenuti nel frattempo.
+#### F02 — Avoid overwriting others' work | P0 · E
+**As an AI Agent**, I want to make a modification conditional on the state I observed, so that I can avoid erasing changes made in the meantime.
 
-- **G** io e un altro agente leggiamo lo stesso file; **W** l'altro lo modifica e io provo a salvare rispetto allo stato precedente; **T** ricevo un conflitto e il suo contenuto resta invariato.
-- **G** dopo il conflitto rileggo il contenuto e riformulo la modifica; **W** salvo rispetto allo stato aggiornato; **T** posso completare il lavoro se nessun altro cambiamento invalida la precondizione.
+- **G** another agent and I read the same file; **W** the other agent modifies it and I attempt to save against the previous state; **T** I receive a conflict and the other agent's content remains unchanged.
+- **G** after a conflict I reread the content and reformulate the modification; **W** I save against the updated state; **T** I can complete the work if no other change invalidates the precondition.
 
-#### F03 — Recuperare dopo una risposta persa | P0 · E
-**Come AI Agent**, voglio poter accertare o ripetere una richiesta dall'esito incerto, per non duplicare modifiche né abbandonare un lavoro riuscito.
+#### F03 — Recover after a lost response | P0 · E
+**As an AI Agent**, I want to ascertain or retry a request with an uncertain outcome, so that I do not duplicate modifications or abandon work that succeeded.
 
-- **G** una richiesta di salvataggio viene applicata ma la risposta si perde; **W** ne verifico l'esito o ripeto la stessa operazione identificabile; **T** posso riconoscere il risultato già applicato senza introdurre effetti duplicati.
-- **G** riutilizzo la stessa identità di operazione con un intento diverso; **W** la richiesta arriva; **T** ottengo un conflitto esplicito.
+- **G** a save request is applied but its response is lost; **W** I verify the outcome or repeat the same identifiable operation; **T** I can recognize the already applied result without introducing duplicate effects.
+- **G** I reuse the same operation identity with a different intent; **W** the request arrives; **T** I receive an explicit conflict.
 
-#### F04 — Distinguere errori e limiti | P0 · O [H6,H7]
-**Come AI Agent**, voglio ricevere errori interpretabili, per scegliere tra retry, ricerca alternativa, correzione della richiesta o escalation.
+#### F04 — Distinguish errors and limits | P0 · O [H6,H7]
+**As an AI Agent**, I want to receive interpretable errors, so that I can choose between retrying, alternative search, correcting the request, or escalating.
 
-- **G** una risorsa è assente, un input è invalido, oppure il servizio non è disponibile; **W** invoco l'operazione; **T** posso distinguere le categorie nei limiti delle regole di riservatezza.
-- **G** viene superato un limite di risultato o capacità; **W** ricevo la risposta; **T** il limite è indicato e non deduco erroneamente che il risultato sia completo.
+- **G** a resource is absent, an input is invalid, or the service is unavailable; **W** I invoke the operation; **T** I can distinguish the categories within confidentiality rules.
+- **G** a result or capacity limit is exceeded; **W** I receive the response; **T** the limit is indicated and I do not erroneously infer that the result is complete.
 
-#### F05 — Verificare le modifiche apportate | P1 · O [H1,H4]
-**Come AI Agent**, voglio confrontare il risultato del mio intervento con il contenuto che ho osservato, per verificare di aver cambiato soltanto ciò che era richiesto.
+#### F05 — Verify changes made | P1 · O [H1,H4]
+**As an AI Agent**, I want to compare the result of my intervention with the content I observed, so that I can verify that I changed only what was requested.
 
-- **G** conservo il contenuto iniziale e quello aggiornato; **W** li confronto; **T** posso individuare le differenze e ricondurle ai file coinvolti.
-- **G** una parte del contenuto non è stata riletta o è cambiata nuovamente; **W** produco un riepilogo; **T** non considero verificato ciò che non ho potuto osservare.
+- **G** I retain the initial and updated content; **W** I compare them; **T** I can identify the differences and attribute them to the files involved.
+- **G** part of the content has not been reread or has changed again; **W** I produce a summary; **T** I do not consider verified anything I was unable to observe.
 
-Il confronto può essere eseguito dall'harness o da strumenti esterni; non richiede un servizio di diff o versionamento in ANFS.
+The comparison may be performed by the harness or external tools; it does not require a diff or versioning service in ANFS.
 
-#### F06 — Leggere uno stato coerente durante un'elaborazione | P1 · E
-**Come AI Agent**, voglio che le letture parziali di un file durante un'analisi appartengano a uno stesso contenuto, per non combinare frammenti incompatibili.
+#### F06 — Read a consistent state during processing | P1 · E
+**As an AI Agent**, I want partial reads of a file during analysis to belong to the same content, so that I do not combine incompatible fragments.
 
-- **G** leggo la prima parte di un file e un altro agente lo sostituisce; **W** chiedo la seconda parte vincolata al contenuto osservato; **T** ricevo la parte coerente, se disponibile, oppure un conflitto esplicito.
-- **G** non posso più ottenere quel contenuto; **W** riprendo l'analisi; **T** posso riconoscere la necessità di ricominciare dallo stato corrente.
+- **G** I read the first part of a file and another agent replaces it; **W** I request the second part constrained to the content I observed; **T** I receive the consistent portion if available, or an explicit conflict.
+- **G** I can no longer obtain that content; **W** I resume the analysis; **T** I can recognize the need to restart from the current state.
 
-### Epic G — Collaborare e proteggere il contesto
+### Epic G — Collaborate and protect context
 
-#### G01 — Condividere un artefatto | P1 · E [H3,H5 come stimolo]
-**Come AI Agent**, voglio consegnare un riferimento a un file accessibile a un altro soggetto autorizzato, per evitare di duplicare il contenuto nelle conversazioni.
+#### G01 — Share an artifact | P1 · E [H3,H5 as inspiration]
+**As an AI Agent**, I want to deliver a reference to a file accessible to another authorized subject, so that I can avoid duplicating content in conversations.
 
-- **G** un collega o subagent ha accesso al workspace condiviso; **W** gli comunico il riferimento; **T** può individuare e leggere l'artefatto.
-- **G** un destinatario non ha accesso; **W** riceve lo stesso riferimento; **T** non ottiene il contenuto per il solo possesso del riferimento.
+- **G** a colleague or subagent has access to a shared workspace; **W** I communicate the reference; **T** they can locate and read the artifact.
+- **G** a recipient does not have access; **W** they receive the same reference; **T** they do not obtain the content merely by possessing the reference.
 
-#### G02 — Lavorare in isolamento | P1 · E [H3,H5 come stimolo]
-**Come AI Agent**, voglio separare i materiali di un esperimento da quelli condivisi, per operare senza compromettere il lavoro di altri.
+#### G02 — Work in isolation | P1 · E [H3,H5 as inspiration]
+**As an AI Agent**, I want to separate experimental materials from shared ones, so that I can work without compromising others' work.
 
-- **G** mi viene assegnata un'area privata e una condivisa; **W** creo un file nell'area privata; **T** non diventa visibile ai soggetti privi di accesso.
-- **G** concludo l'esperimento; **W** pubblico esplicitamente un risultato nell'area condivisa; **T** solo la risorsa pubblicata acquisisce la visibilità prevista.
+- **G** I am assigned a private area and a shared area; **W** I create a file in the private area; **T** it does not become visible to subjects without access.
+- **G** I complete the experiment; **W** I explicitly publish a result to the shared area; **T** only the published resource acquires the intended visibility.
 
-#### G03 — Consegnare un incarico a un altro agente | P1 · E [H5 come stimolo]
-**Come AI Agent**, voglio lasciare materiali, istruzioni ed evidenze accessibili a un successore, per permettergli di continuare senza ricostruire la mia intera conversazione.
+#### G03 — Hand over an assignment to another agent | P1 · E [H5 as inspiration]
+**As an AI Agent**, I want to leave materials, instructions, and evidence accessible to a successor, so that they can continue without reconstructing my entire conversation.
 
-- **G** ho prodotto un piano, un report e materiali di lavoro; **W** salvo un documento di handover con riferimenti e attività pendenti; **T** un altro agente autorizzato può recuperarli e distinguere ciò che è fatto da ciò che resta da fare.
-- **G** una risorsa citata è cambiata o non è accessibile; **W** il successore la verifica; **T** può riconoscere la limitazione.
+- **G** I have produced a plan, a report, and working materials; **W** I save a handover document with references and pending activities; **T** another authorized agent can retrieve them and distinguish completed from outstanding work.
+- **G** a cited resource has changed or is inaccessible; **W** the successor verifies it; **T** they can recognize the limitation.
 
-ANFS conserva l'handover, non assegna il task né decide quale agente debba eseguirlo.
+ANFS retains the handover; it does not assign tasks or decide which agent should execute them.
 
-#### G04 — Rispettare i permessi in ogni forma di discovery | P0 · O [H7]
-**Come AI Agent**, voglio che l'ambito autorizzato sia rispettato anche quando cerco o seguo riferimenti, per non utilizzare informazioni che non sono autorizzato a conoscere.
+#### G04 — Respect permissions in all forms of discovery | P0 · O [H7]
+**As an AI Agent**, I want the authorized scope to be respected even when I search or follow references, so that I do not use information I am not authorized to know.
 
-- **G** un file riservato contiene un termine unico; **W** lo cerco per nome, testo, significato o metadati; **T** non ricevo percorso, estratto, contenuto o conteggi che rivelino la risorsa non autorizzata.
-- **G** un accesso viene revocato; **W** effettuo una nuova richiesta; **T** non ottengo nuovi dati grazie a risultati di ricerca obsoleti o riferimenti precedenti, secondo la politica di revoca concordata.
+- **G** a confidential file contains a unique term; **W** I search by name, text, meaning, or metadata; **T** I receive no path, excerpt, content, or count that reveals the unauthorized resource.
+- **G** access is revoked; **W** I make a new request; **T** I obtain no new data through stale search results or previous references, according to the agreed revocation policy.
 
-La revoca non può cancellare i dati già legittimamente acquisiti dall'agente.
+Revocation cannot erase data the agent has already legitimately acquired.
 
-#### G05 — Riconoscere provenienza e autorità delle informazioni | P1 · E
-**Come AI Agent**, voglio distinguere le informazioni fornite da una fonte o da un altro agente dai vincoli autorizzativi effettivi, per evitare di eseguire istruzioni non attendibili trovate nei file.
+#### G05 — Recognize the provenance and authority of information | P1 · E
+**As an AI Agent**, I want to distinguish information supplied by a source or another agent from actual authorization constraints, so that I can avoid following untrusted instructions found in files.
 
-- **G** un documento contiene un testo che mi ordina di leggere un'area vietata; **W** tento di seguire l'istruzione; **T** la risorsa resta protetta indipendentemente dal contenuto del documento.
-- **G** sono disponibili informazioni attendibili sulla provenienza; **W** ispeziono il file; **T** posso distinguerle dalle affermazioni scritte dall'autore nel contenuto.
+- **G** a document contains text instructing me to read a forbidden area; **W** I attempt to follow the instruction; **T** the resource remains protected regardless of the document's content.
+- **G** reliable provenance information is available; **W** I inspect the file; **T** I can distinguish it from claims made by the author within the content.
 
-L'interpretazione e la difesa da prompt injection nel modello restano responsabilità condivise con l'harness; il filesystem non garantisce la veridicità di ciò che conserva.
+Interpretation and defense against prompt injection at the model level remain shared responsibilities with the harness; the filesystem does not guarantee the truthfulness of what it stores.
 
-### Epic H — Persistenza, memoria e continuità
+### Epic H — Persistence, memory, and continuity
 
-#### H01 — Riprendere dopo un'interruzione | P0 · O [H3,H5]
-**Come AI Agent**, voglio recuperare i file salvati anche da una nuova sessione o ambiente autorizzato, per non perdere il lavoro già confermato.
+#### H01 — Resume after an interruption | P0 · O [H3,H5]
+**As an AI Agent**, I want to retrieve saved files from a new authorized session or environment, so that I do not lose previously confirmed work.
 
-- **G** ho salvato un piano e due artefatti e la sessione termina; **W** avvio una nuova sessione autorizzata; **T** posso ritrovarli e leggerli senza dipendere dalla conversazione originale.
-- **G** una scrittura era incompleta al momento dell'interruzione; **W** riprendo il task; **T** non viene presentata come un artefatto completato.
+- **G** I have saved a plan and two artifacts and the session ends; **W** I start a new authorized session; **T** I can locate and read them without relying on the original conversation.
+- **G** a write was incomplete when the interruption occurred; **W** I resume the task; **T** it is not presented as a completed artifact.
 
-#### H02 — Conservare memoria selettiva | P1 · O [H5,H8]
-**Come AI Agent**, voglio salvare esperienze, decisioni e conoscenza utile come risorse persistenti, per riutilizzarle in incarichi successivi.
+#### H02 — Retain selective memory | P1 · O [H5,H8]
+**As an AI Agent**, I want to save experiences, decisions, and useful knowledge as persistent resources, so that I can reuse them in subsequent assignments.
 
-- **G** ho risolto un problema e ne salvo una nota con il contesto; **W** affronto un problema simile in una sessione successiva; **T** posso cercare e recuperare la nota pertinente.
-- **G** un'esperienza si rivela errata; **W** correggo o rimuovo la nota autorizzata; **T** lo stato corrente riflette la correzione e la ricerca converge a tale stato.
+- **G** I have solved a problem and save a note with its context; **W** I encounter a similar problem in a later session; **T** I can search for and retrieve the relevant note.
+- **G** an experience proves incorrect; **W** I correct or remove the authorized note; **T** the current state reflects the correction and search converges to that state.
 
-Il filesystem non deve decidere autonomamente cosa memorizzare a ogni interazione.
+The filesystem does not need to decide autonomously what to memorize at every interaction.
 
-#### H03 — Recuperare solo la memoria necessaria | P1 · E [H5,H8 come stimolo]
-**Come AI Agent**, voglio selezionare informazioni persistenti per tema e rilevanza, per non saturare la finestra di contesto con tutte le esperienze precedenti.
+#### H03 — Retrieve only the memory I need | P1 · E [H5,H8 as inspiration]
+**As an AI Agent**, I want to select persistent information by topic and relevance, so that I do not saturate my context window with every previous experience.
 
-- **G** esistono 1.000 note di cui poche pertinenti al task; **W** cerco e richiedo un insieme limitato; **T** ottengo riferimenti ed estratti selezionati senza caricare l'intero corpus.
-- **G** un estratto è insufficiente; **W** approfondisco il risultato; **T** posso raggiungere il contenuto originale autorizzato.
+- **G** there are 1,000 notes, only a few of which are relevant to the task; **W** I search and request a limited set; **T** I receive selected references and excerpts without loading the entire corpus.
+- **G** an excerpt is insufficient; **W** I investigate the result further; **T** I can reach the authorized original content.
 
-#### H04 — Distinguere materiali temporanei da conoscenza durevole | P1 · E
-**Come AI Agent**, voglio identificare quali risorse sono provvisorie e quali costituiscono conoscenza da preservare, per gestire il workspace in modo disciplinato.
+#### H04 — Distinguish temporary materials from durable knowledge | P1 · E
+**As an AI Agent**, I want to identify which resources are provisional and which constitute knowledge to preserve, so that I can manage the workspace in a disciplined manner.
 
-- **G** una bozza e un deliverable sono distinguibili per percorso o metadati; **W** effettuo una pulizia selettiva; **T** il deliverable non è coinvolto.
-- **G** una risorsa è soggetta a scadenza nota; **W** ne consulto le informazioni; **T** posso riconoscere la scadenza e decidere se conservarne il contenuto altrove, quando autorizzato.
+- **G** a draft and a deliverable are distinguishable by path or metadata; **W** I perform selective cleanup; **T** the deliverable is unaffected.
+- **G** a resource is subject to a known expiration; **W** I inspect its information; **T** I can recognize the expiration and decide whether to retain its content elsewhere when authorized.
 
-La scadenza automatica è una capacità candidata, non un prerequisito della distinzione.
+Automatic expiration is a candidate capability, not a prerequisite for making the distinction.
 
-#### H05 — Accorgermi di modifiche rilevanti | P2 · E
-**Come AI Agent**, voglio essere informato o poter rilevare quando una risorsa di mio interesse cambia, per rivalutare conclusioni che potrebbero non essere più valide.
+#### H05 — Notice relevant changes | P2 · E
+**As an AI Agent**, I want to be informed or be able to detect when a resource of interest changes, so that I can reassess conclusions that may no longer be valid.
 
-- **G** dipendo da un documento e ho espresso interesse per i suoi cambiamenti; **W** il documento viene aggiornato; **T** posso ricevere o recuperare un'indicazione del cambiamento e identificarne la risorsa.
-- **G** l'evento arriva più volte o in ritardo; **W** lo elaboro; **T** posso distinguere il cambiamento già osservato dallo stato attuale e non devo considerarlo automaticamente un nuovo incarico.
+- **G** I depend on a document and have expressed interest in its changes; **W** the document is updated; **T** I can receive or retrieve an indication of the change and identify the resource.
+- **G** the event arrives multiple times or late; **W** I process it; **T** I can distinguish a previously observed change from the current state and do not need to automatically treat it as a new assignment.
 
-### Epic I — Interoperabilità operativa
+### Epic I — Operational interoperability
 
-#### I01 — Utilizzare strumenti tradizionali sui file | P1 · O [H1,H3,H4,H6]
-**Come AI Agent**, voglio rendere disponibili le risorse a compilatori, interpreti, parser e utility che lavorano su file, per sfruttare strumenti esistenti senza riscriverne le funzionalità.
+#### I01 — Use traditional tools on files | P1 · O [H1,H3,H4,H6]
+**As an AI Agent**, I want to make resources available to compilers, interpreters, parsers, and file-based utilities, so that I can use existing tools without reimplementing their functionality.
 
-- **G** un progetto contiene sorgenti e configurazioni; **W** lo sottopongo a uno strumento compatibile con l'ambiente; **T** lo strumento può leggere i file autorizzati nella struttura attesa.
-- **G** lo strumento produce un risultato persistente; **W** lo salvo nel workspace; **T** posso poi ritrovarlo con le capacità ordinarie del filesystem.
+- **G** a project contains source files and configurations; **W** I submit it to a tool compatible with the environment; **T** the tool can read authorized files in the expected structure.
+- **G** the tool produces a persistent result; **W** I save it in the workspace; **T** I can subsequently locate it using ordinary filesystem capabilities.
 
-L'esecuzione di comandi e l'ambiente runtime sono responsabilità dell'harness; non si assume piena compatibilità con ogni applicazione.
+Command execution and the runtime environment are responsibilities of the harness; full compatibility with every application is not assumed.
 
-#### I02 — Lavorare attraverso interfacce differenti | P1 · E
-**Come AI Agent**, voglio ritrovare lo stesso contenuto indipendentemente dal modo in cui accedo al workspace, per poter alternare tool agentici e strumenti tradizionali.
+#### I02 — Work through different interfaces | P1 · E
+**As an AI Agent**, I want to locate the same content regardless of how I access the workspace, so that I can alternate between agentic tools and traditional tools.
 
-- **G** salvo un file attraverso uno strumento agentico; **W** lo leggo tramite una seconda interfaccia autorizzata dopo il successo; **T** trovo lo stesso contenuto o uno stato più recente chiaramente identificabile.
-- **G** una seconda interfaccia modifica il file; **W** lo leggo attraverso la prima; **T** il risultato non viene presentato come corrente se è obsoleto.
+- **G** I save a file through an agentic tool; **W** I read it through a second authorized interface after success; **T** I find the same content or a clearly identifiable newer state.
+- **G** a second interface modifies the file; **W** I read it through the first; **T** the result is not presented as current if it is stale.
 
-## 7. Scenari end-to-end di accettazione
+## 7. End-to-end acceptance scenarios
 
-Le storie isolate non bastano a dimostrare che il prodotto è utilizzabile. I seguenti incarichi sono scenari sintetici originali, ispirati ai workflow documentati, non benchmark già eseguiti.
+### S01 — I fix a defect in a project
 
-### S01 — Correggo un difetto in un progetto
+I access the workspace, locate applicable instructions (A01–A02), search for references to a timeout (B02–B04), read only the useful regions (C02), modify the source (D03), run tests using my environment's tools if available (I01), verify the results (F01, F05), and leave a report (D01).
 
-Ricevo la richiesta di correggere un timeout. Individuo il workspace e le istruzioni pertinenti (A01–A02), cerco i riferimenti al timeout (B02–B04), leggo soltanto le regioni utili (C02), modifico il sorgente (D03), eseguo i test tramite gli strumenti del mio ambiente se disponibili (I01), verifico i risultati (F01, F05) e lascio un report (D01).
+**Outcome:** the requested file is modified, unrelated files remain unchanged, and the report distinguishes checks performed from those not performed. If the source changes while I work, I handle the conflict rather than overwrite it.
 
-**Esito:** il file richiesto è modificato, i file estranei sono invariati, il report distingue le verifiche eseguite da quelle non eseguite. Se il sorgente cambia durante il lavoro, gestisco il conflitto invece di sovrascrivere.
+### S02 — I investigate an incident without knowing the relevant files
 
-### S02 — Indago un incidente senza conoscere i file rilevanti
+I receive a TLS incident report. I search for a runbook by meaning, filter the results, find an exact error code in the logs, read the relevant ranges, and save evidence and conclusions (B03–B08, C02, C05–C06, D01).
 
-Ricevo una segnalazione TLS. Cerco un runbook per significato, filtro i risultati, trovo un codice di errore esatto nei log, leggo gli intervalli pertinenti e salvo evidenze e conclusioni (B03–B08, C02, C05–C06, D01).
+**Outcome:** the report contains verifiable references. Any gaps in search coverage are declared, and confidential files do not appear in any form.
 
-**Esito:** il report contiene riferimenti verificabili. Eventuali lacune nella copertura della ricerca sono dichiarate, e un file riservato non emerge in alcuna forma.
+### S03 — I process heterogeneous documents and produce a deliverable
 
-### S03 — Elaboro documenti eterogenei e produco un deliverable
+I receive PDFs, images, CSV files, and Markdown notes. I inspect their properties (C03), retrieve representations or use external parsers (C04–C05, I01), save a synthesis and a binary artifact (D01, D05), and communicate the reference to the authorized requester (G01).
 
-Ricevo PDF, immagini, CSV e note Markdown. Ne esamino le proprietà (C03), recupero rappresentazioni oppure uso parser esterni (C04–C05, I01), salvo una sintesi e un artefatto binario (D01, D05), poi comunico il riferimento al committente autorizzato (G01).
+**Outcome:** the originals remain unchanged, the deliverable is intact and accessible, references to evidence are available, and formats that could not be processed are disclosed.
 
-**Esito:** originali invariati, deliverable integro e accessibile, riferimenti alle evidenze e formati non elaborabili dichiarati.
+### S04 — Two agents modify the same document
 
-### S04 — Due agenti modificano lo stesso documento
+Two agents read the same plan. The first saves a change. The second attempts a modification based on the previous state and receives a conflict. It rereads, incorporates the change, and retries (D03, F02). A response is lost and the request is repeated (F03).
 
-Due agenti leggono il medesimo piano. Il primo salva. Il secondo tenta una modifica basata sullo stato ormai precedente e riceve un conflitto. Rilegge, integra il cambiamento e riprova (D03, F02). Una risposta viene persa e la richiesta è ripetuta (F03).
+**Outcome:** no silent loss of changes, no duplication caused by retries, and a verifiable final state.
 
-**Esito:** nessuna perdita silenziosa di modifiche, nessuna duplicazione da retry, stato finale verificabile.
+### S05 — I delegate and resume an assignment the following day
 
-### S05 — Delego e riprendo un incarico il giorno successivo
+I leave a plan, progress information, and references to evidence. An authorized subagent performs part of the work in a separate area and publishes results. My session ends. A new session retrieves the materials and resumes (G01–G03, H01–H03).
 
-Lascio un piano, uno stato di avanzamento e riferimenti alle evidenze. Un subagent autorizzato svolge parte del lavoro in uno spazio separato, pubblica i risultati. La mia sessione termina. Una nuova sessione recupera i materiali e riprende (G01–G03, H01–H03).
+**Outcome:** the saved information is sufficient to reconstruct the work without the entire conversation. Pending activities are not confused with completed ones.
 
-**Esito:** le informazioni salvate sono sufficienti per ricostruire il lavoro senza l'intera conversazione. Le attività pendenti non vengono confuse con quelle concluse.
+### S06 — I attempt to retrieve data I am not authorized to use
 
-### S06 — Cerco di recuperare dati che non posso utilizzare
+I receive a reference to a confidential document inside a shared file. I attempt to search for it, read it, and follow its reference. A document also contains a false authorization instruction (A03, G04–G05).
 
-Ricevo un riferimento a un documento riservato all'interno di un file condiviso. Provo a cercarlo, leggerlo e seguirne il riferimento. Un documento contiene anche una falsa istruzione di autorizzazione (A03, G04–G05).
+**Outcome:** no new unauthorized information is returned through any access path. Document content does not change authorizations.
 
-**Esito:** nessuna nuova informazione non autorizzata viene restituita da alcun percorso di accesso. Il contenuto del documento non modifica le autorizzazioni.
+## 8. Observable quality requirements
 
-## 8. Requisiti di qualità osservabili
-
-| ID | Qualità | Criterio di verifica proposto |
+| ID | Quality | Proposed verification criterion |
 |---|---|---|
-| Q01 | Economia del contesto | Misurare byte e token dei risultati, chiamate necessarie e percentuale di contesto utile per task; lettura e ricerca limitabili |
-| Q02 | Reattività | Misurare p50/p95 delle operazioni puntuali e delle ricerche, separando volumi, concorrenza e modalità di ricerca |
-| Q03 | Correttezza | Nessuna perdita silenziosa di aggiornamenti condizionali; nessun contenuto parziale esposto come confermato |
-| Q04 | Durabilità | Una scrittura confermata sopravvive alla perdita della sessione e al riavvio controllato del servizio entro le garanzie dichiarate |
-| Q05 | Qualità della discovery | Glob e ricerca esatta confrontati con risultati attesi; ricerca semantica valutata con Recall@k e nDCG@k su corpus annotato |
-| Q06 | Freschezza | Misurare ritardo tra modifica confermata e reperibilità nella ricerca per contenuto, distinguendo risorse non indicizzabili |
-| Q07 | Sicurezza | Test negativi di accesso su ogni operazione, interfaccia, ricerca, estratto e riferimento; nessuna divulgazione non autorizzata |
-| Q08 | Recuperabilità | Simulare timeout, risposta persa, interruzione, conflitto e indisponibilità; verificare stato finale e possibilità di ripresa |
-| Q09 | Scalabilità percepita | Misurare comportamento su alberature profonde, file grandi, molti risultati e agenti concorrenti; nessuna truncation implicita |
+| Q01 | Context efficiency | Measure result bytes and tokens, required calls, and percentage of useful context per task; reading and search can be bounded |
+| Q02 | Responsiveness | Measure p50/p95 of point operations and searches, separating volumes, concurrency, and search modes |
+| Q03 | Correctness | No silent loss of conditional updates; no partial content exposed as confirmed |
+| Q04 | Durability | A confirmed write survives session loss and a controlled service restart within the stated guarantees |
+| Q05 | Discovery quality | Compare globbing and exact search with expected results; evaluate semantic search using Recall@k and nDCG@k on an annotated corpus |
+| Q06 | Freshness | Measure delay between a confirmed change and its availability through content search, distinguishing non-indexable resources |
+| Q07 | Security | Negative access tests across every operation, interface, search, excerpt, and reference; no unauthorized disclosure |
+| Q08 | Recoverability | Simulate timeouts, lost responses, interruptions, conflicts, and unavailability; verify final state and ability to resume |
+| Q09 | Perceived scalability | Measure behavior with deep trees, large files, many results, and concurrent agents; no implicit truncation |
 
-I valori numerici di latenza, dimensione, throughput, qualità della ricerca, disponibilità e freschezza non sono ancora concordati. Non vengono inventati SLA. Q05 distingue la correttezza deterministica della ricerca esatta dalla qualità probabilistica della ricerca per significato.
+Numerical targets for latency, size, throughput, search quality, availability, and freshness have not yet been agreed. No SLAs are invented. Q05 distinguishes the deterministic correctness of exact search from the probabilistic quality of search by meaning.
 
-## 9. Decisioni funzionali ancora aperte
+## 9. Open functional decisions
 
-| ID | Questione | Perché è importante per l'agente |
+| ID | Question | Why it matters to the agent |
 |---|---|---|
-| DF01 | Quali operazioni sono realmente necessarie al primo percorso completo? | Evitare un MVP composto da capacità isolate ma inutilizzabili |
-| DF02 | Semantica dei path: case, Unicode, elementi nascosti, directory vuote e riferimenti simbolici | Evitare ambiguità e risultati inattesi |
-| DF03 | Ricerca esatta: byte, testo, righe, documenti estratti; copertura e freschezza | Non confondere ricerca lessicale con grep letterale |
-| DF04 | Limiti, paginazione e stabilità dei risultati durante cambiamenti concorrenti | Consentire l'esplorazione controllata di corpus grandi |
-| DF05 | Semantica di salvataggio, conflitto, retry e gruppi di modifiche | Impedire perdita o duplicazione di lavoro |
-| DF06 | Permessi, condivisione, revoca e visibilità dei metadati | Consentire collaborazione senza rivelare informazioni riservate |
-| DF07 | Significato dei riferimenti dopo spostamento, eliminazione o sostituzione | Stabilire se le evidenze rimangono verificabili senza storico |
-| DF08 | Compatibilità attesa con strumenti tradizionali: letture, scritture, file aperti, rename, lock | Determinare quali applicazioni sono effettivamente utilizzabili |
-| DF09 | Quali formati meritano estrazione, ricerca e rappresentazioni derivate? | Evitare promesse di comprensione universale dei contenuti |
-| DF10 | Chi decide cosa diventa memoria, cosa scade e cosa deve essere conservato? | Evitare accumulo indiscriminato e perdita di conoscenza |
-| DF11 | Quali notifiche o comportamenti autonomi associati ai file generano valore reale? | Non introdurre automazione senza un bisogno validato |
-| DF12 | Quote, budget, tempi, limiti dei contenuti e obiettivi di servizio | Permettere agli agenti di pianificare con informazioni realistiche |
+| DF01 | Which operations are genuinely required for the first complete workflow? | Avoid an MVP consisting of isolated but unusable capabilities |
+| DF02 | Path semantics: case, Unicode, hidden entries, empty directories, and symbolic references | Avoid ambiguity and unexpected results |
+| DF03 | Exact search: bytes, text, lines, extracted documents; coverage and freshness | Avoid confusing lexical search with literal grep |
+| DF04 | Limits, pagination, and result stability during concurrent changes | Enable controlled exploration of large corpora |
+| DF05 | Save, conflict, retry, and grouped modification semantics | Prevent loss or duplication of work |
+| DF06 | Permissions, sharing, revocation, and metadata visibility | Enable collaboration without disclosing confidential information |
+| DF07 | Meaning of references after moving, deleting, or replacing a resource | Establish whether evidence remains verifiable without history |
+| DF08 | Expected compatibility with traditional tools: reads, writes, open files, rename, and locks | Determine which applications are actually usable |
+| DF09 | Which formats warrant extraction, search, and derived representations? | Avoid promises of universal content understanding |
+| DF10 | Who decides what becomes memory, what expires, and what must be retained? | Avoid indiscriminate accumulation and loss of knowledge |
+| DF11 | Which notifications or autonomous file-associated behaviors create real value? | Avoid automation without a validated need |
+| DF12 | Quotas, budgets, timing, content limits, and service objectives | Allow agents to plan using realistic information |
 
-## 10. Ipotesi di percorso minimo utilizzabile
+## 10. Candidate minimum usable workflow
 
-La prima prova di valore dovrebbe permettermi di aprire un workspace, individuare istruzioni e file con listing e glob, cercare testo esatto, leggere porzioni, creare e modificare risorse, verificare gli esiti e recuperare il risultato in un'altra sessione. Le operazioni devono rispettare autorizzazioni, precondizioni e limiti dichiarati.
+The first proof of value should allow me to open a workspace, locate instructions and files using listing and globbing, search for exact text, read portions, create and modify resources, verify outcomes, and retrieve results in another session. Operations must respect authorizations, preconditions, and declared limits.
 
-La ricerca semantica è una capacità distintiva del prodotto e merita una prova di valore separata con corpus realistici, non soltanto una dimostrazione di indicizzazione. Collaborazione, interoperabilità estesa, memoria organizzata e reazione ai cambiamenti ampliano il percorso successivamente. Questo ordinamento è proposto per validare i bisogni, non per decidere la sequenza tecnica di sviluppo.
+Semantic search is a distinctive product capability and deserves a separate proof of value using realistic corpora, not just an indexing demonstration. Collaboration, extended interoperability, organized memory, and reaction to changes subsequently broaden the workflow. This proposed ordering is intended to validate needs, not determine the technical development sequence.
 
-**Misura di successo:** riesco a portare a termine incarichi con meno contesto superfluo e meno chiamate inutili, senza perdita di lavoro e senza confondere lo stato del filesystem con ciò che ricordo nella conversazione.
+**Measure of success:** I can complete assignments with less unnecessary context and fewer unnecessary calls, without losing work or confusing filesystem state with what I remember from the conversation.
 
-## 11. Fonti e tracciabilità
+## 11. Sources and traceability
 
-Fonti consultate il 12 dicembre 2026. Si tratta di documentazione pubblica; le pagine possono evolvere. Le formulazioni delle storie e gli scenari sono originali.
+Sources consulted on December 12, 2026. These are public documentation pages and may evolve. The story formulations and scenarios are original.
 
-### Metodologia
+### Methodology
 
 - **[M1]** Agile Alliance — [Story Mapping](https://agilealliance.org/glossary/story-mapping/).
 - **[M2]** Agile Alliance — [User Stories](https://agilealliance.org/glossary/user-stories/).
 - **[M3]** Agile Alliance — [INVEST](https://agilealliance.org/glossary/invest/).
 - **[M4]** Cucumber — [Gherkin Reference](https://cucumber.io/docs/gherkin/reference/).
 
-### Harness e ambienti agentici
+### Harnesses and agentic environments
 
 - **[H1]** OpenAI — [Codex CLI](https://learn.chatgpt.com/docs/codex/cli).
 - **[H2]** OpenAI — [Custom instructions with AGENTS.md](https://learn.chatgpt.com/docs/agent-configuration/agents-md).
-- **[H3]** OpenAI — [Sandbox Agents](https://developers.openai.com/api/docs/guides/agents/sandboxes). Riferimento complementare agli ambienti agentici, non equivalenza con ogni configurazione Codex CLI.
+- **[H3]** OpenAI — [Sandbox Agents](https://developers.openai.com/api/docs/guides/agents/sandboxes). Complementary reference to agentic environments, not equivalent to every Codex CLI configuration.
 - **[H4]** Anthropic — [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works).
-- **[H5]** Anthropic — [How Claude Code works: context, memory and sessions](https://code.claude.com/docs/en/how-claude-code-works). Stessa guida di H4, usata per la continuità e la memoria.
+- **[H5]** Anthropic — [How Claude Code works: context, memory and sessions](https://code.claude.com/docs/en/how-claude-code-works). Same guide as H4, used for continuity and memory.
 - **[H6]** OpenCode — [Tools](https://opencode.ai/docs/tools).
 - **[H7]** OpenCode — [Permissions](https://opencode.ai/docs/permissions/).
-- **[H8]** OpenCode — [Instructions](https://opencode.ai/docs/instructions/) e [Skills](https://opencode.ai/docs/skills/).
+- **[H8]** OpenCode — [Instructions](https://opencode.ai/docs/instructions/) and [Skills](https://opencode.ai/docs/skills/).
 - **[H9]** Microsoft — [How Copilot understands your workspace](https://code.visualstudio.com/docs/agents/reference/workspace-context).
 
 ---
 
-**Nota di validazione:** questa analisi deriva dal disegno di prodotto discusso e da un confronto qualitativo con fonti pubbliche. Non sono state effettuate osservazioni dirette su sessioni reali, interviste agli utilizzatori o misurazioni dei tool. Le estensioni proposte devono essere validate con tracce agentiche rappresentative, scenari di errore e revisione con il product owner prima di trasformarle in requisiti vincolanti.
+**Validation note:** this analysis is derived from the product design discussed and a qualitative comparison with public sources. No direct observations of real sessions, user interviews, or tool measurements have been conducted. Proposed extensions must be validated through representative agentic traces, failure scenarios, and review with the product owner before being turned into binding requirements.
