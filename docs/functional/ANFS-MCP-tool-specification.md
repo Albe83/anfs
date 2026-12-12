@@ -57,6 +57,8 @@ There are 18 candidate tools: 12 P0, 5 P1, and 1 P2. The P0 set plus `search` fo
 
 ## 4. Specification structure
 
+The candidate interface is derived from the [user stories](ANFS-user-stories-ai-agent.md), [use case catalog](ANFS-use-case-diagram.md), [textual use case specifications](use-cases/README.md), and [shared functional business rules](business-rules/README.md). The use case index records the interface review and unresolved dependencies; no tool or mode is promoted by the behavioral decomposition.
+
 The overview is the entry point to the ANFS MCP functional specification. Each tool has its own document, linked in the catalog above. The [Shared Contract](mcp/shared-contract.md) is authoritative for common parameters, resource representations, response and error semantics, consistency, idempotency, large-content delivery, and MCP exposure and annotations. Individual tool specifications inherit the shared contract; tool-specific rules and examples are maintained only in the individual documents.
 
 The catalog separates direct associations stated in the tool specifications from supporting associations in composite workflows. These roles describe the existing mapping, not independent proof of requirement satisfaction. The inverse mapping below preserves supporting conditions and validation gaps. Neither mapping implies that a single tool independently satisfies an entire use case.
