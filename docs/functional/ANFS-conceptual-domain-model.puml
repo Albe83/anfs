@@ -3,15 +3,13 @@ title ANFS - Conceptual Domain Model
 hide methods
 hide attributes
 skinparam classAttributeIconSize 0
-class Actor <<authorization subject>>
-class Grant <<authorization relationship>>
+class Principal <<authentication-supplied context>>
 class Workspace <<authorization boundary>>
 class FileObject <<logical resource>>
 class ContentManifest <<value object>>
 class ContentDescriptor <<value object>>
 class ContentObject <<immutable content>>
-Actor "1" -- "0..*" Grant : receives
-Workspace "1" -- "0..*" Grant : scopes
+Principal ..> Workspace : authorized scope
 Workspace "1" *-- "0..*" FileObject : owns
 FileObject "1" *-- "0..*" ContentManifest : embeds keyed by digest
 FileObject "0..1" --> "0..1" ContentManifest : active
@@ -44,9 +42,11 @@ note right of ContentManifest
   Empty collections: reserved semantics.
   History and multi-object layouts deferred.
 end note
-note left of Grant
-  Permitted operations within
-  one workspace.
-  Grant lifecycle and policy are open.
+note left of Principal
+  Trusted description from authentication.
+  Initial authorized Workspace identities.
+  Delegated Principal-Action-Resource policy.
+  No required persistent Grant or Principal.
+  Policy and integration details remain open.
 end note
 @enduml

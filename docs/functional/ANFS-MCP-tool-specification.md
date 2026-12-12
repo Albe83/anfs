@@ -163,7 +163,7 @@ Numerical targets remain in the functional analysis and require measurement. Thi
 | MCP-D05 | Observation-token scope, preconditions, idempotency retention, caller-side operation identity persistence, and operation-status availability. |
 | MCP-D06 | Supported grouped/recursive operations, atomicity, subtree concurrency, partial outcomes, repeated paths in a group, same-path operations, and overwrite semantics. |
 | MCP-D07 | Search ranking modes, quality thresholds, and relevance score interpretation. |
-| MCP-D08 | Cross-workspace operations, explicit sharing/permission administration, revocation, and provenance disclosure. |
+| MCP-D08 | [DM-06](ANFS-conceptual-domain-model.md#8-authorization-direction--dm-06) establishes Workspace-scoped delegated authorization and authentication-supplied Principal context. Remaining: cross-workspace operations, policy granularity, explicit permission administration, revocation, and provenance disclosure. |
 | MCP-D09 | Change checkpoint retention, notification semantics and resynchronization. |
 | MCP-D10 | Tool descriptions and annotations tested with Codex, Claude Code, OpenCode, and other target harnesses. |
 

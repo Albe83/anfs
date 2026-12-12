@@ -280,7 +280,7 @@ Numerical targets for latency, size, throughput, search quality, availability, a
 | DF03 | Exact search: bytes, text, lines, extracted documents; coverage and freshness | Avoid confusing lexical search with literal grep |
 | DF04 | Limits, pagination, and result stability during concurrent changes | Enable controlled exploration of large corpora |
 | DF05 | Save, conflict, retry, and grouped modification semantics | Prevent loss or duplication of work |
-| DF06 | Permissions, sharing, revocation, and metadata visibility | Enable collaboration without disclosing confidential information |
+| DF06 | [DM-06](ANFS-conceptual-domain-model.md#8-authorization-direction--dm-06) establishes delegated Workspace-scoped authorization and authentication-supplied Principal context. Remaining: permission granularity, sharing, revocation, administration and metadata visibility | Enable collaboration without disclosing confidential information |
 | DF07 | Reference semantics after moving, deleting or replacing a resource. [DM-01](ANFS-conceptual-domain-model.md#31-fileobject-identity--dm-01) resolves path-based identity; reference resolution, observation tokens and evidence after change remain open. | Establish whether evidence remains verifiable without history |
 | DF08 | Expected compatibility with traditional tools: reads, writes, open files, rename, and locks | Determine which applications are actually usable |
 | DF09 | Which formats warrant extraction, search, and derived representations? | Avoid promises of universal content understanding |

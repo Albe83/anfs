@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.6 — draft for review |
+| Version | 0.7 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -15,15 +15,13 @@ ANFS separates authorization scope, logical file identity and immutable content.
 
 ```mermaid
 classDiagram
-    class Actor
-    class Grant
+    class Principal
     class Workspace
     class FileObject
     class ContentManifest
     class ContentDescriptor
     class ContentObject
-    Actor "1" -- "0..*" Grant : receives
-    Workspace "1" -- "0..*" Grant : scopes
+    Principal ..> Workspace : authorized scope
     Workspace "1" *-- "0..*" FileObject : owns
     FileObject "1" *-- "0..*" ContentManifest : embeds keyed by digest
     FileObject "0..1" --> "0..1" ContentManifest : active
@@ -32,14 +30,13 @@ classDiagram
     ContentDescriptor "0..*" --> "1" ContentObject : identifies
 ```
 
-[Formal PlantUML source](ANFS-conceptual-domain-model.puml). The diagram includes candidate Grant reification and reverse ContentObject multiplicity, distinguished from the product-owner direction below. Composition expresses exclusive logical FileObject membership and embedded manifest/descriptor ownership, not a prescribed deletion transaction or physical storage relationship. Manifests are immutable embedded values identified by digest within their owning FileObject; descriptors are embedded values. Neither has a separate persistence lifecycle or public API. The active association selects a member of the owning map, not a separately stored manifest. The previous association is logical ancestry and does not guarantee retention of the predecessor. The initial regular-file profile requires one retained manifest and one descriptor.
+[Formal PlantUML source](ANFS-conceptual-domain-model.puml). The diagram includes the externally supplied Principal authorization context (DM-06) and candidate reverse ContentObject multiplicity. The Principal-to-Workspace dependency expresses authorized scope, not an ANFS-owned persistent association. Composition expresses exclusive logical FileObject membership and embedded manifest/descriptor ownership, not a prescribed deletion transaction or physical storage relationship. Manifests are immutable embedded values identified by digest within their owning FileObject; descriptors are embedded values. Neither has a separate persistence lifecycle or public API. The active association selects a member of the owning map, not a separately stored manifest. The previous association is logical ancestry and does not guarantee retention of the predecessor. The initial regular-file profile requires one retained manifest and one descriptor.
 
 ## 3. Core entities
 
 | Concept | Definition | Responsibility |
 |---|---|---|
-| Actor | Subject receiving authorization to act on a workspace. | Represents the security principal for an operation. It is not a Dapr Actor or other internal runtime component. |
-| Grant | Candidate representation of an authorization relationship between an Actor and a Workspace. | Expresses permitted operations within that workspace. Its exact permissions, inheritance, expiration, revocation and storage representation are open. |
+| Principal | Authenticated subject and its trusted authorization attributes, supplied by the authentication system. | Initially describes the authorized Workspace identities. It may represent an agent, human or application; it is not a Dapr Actor or an ANFS-owned persistent entity. |
 | Workspace | A collection of zero or more FileObjects. | Defines a logical namespace and, in the initial model, the root of authorization. |
 | FileObject | A logical filesystem resource belonging to exactly one Workspace, identified by its canonical full path within that Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; embeds a digest-keyed map of ContentManifests and selects the active manifest. |
 | ContentManifest | An immutable embedded value describing one logical content state. | Identified by a digest of its canonical value, including its predecessor reference; contains ContentDescriptors. No independent storage or public API. |
@@ -60,7 +57,7 @@ A successful directory relocation changes the full-path identity of every affect
 
 A path reference does not inherently follow a relocated FileObject. The old path no longer identifies the moved resource after success; it may later identify a different resource. Redirects, aliases and reference-resolution guarantees beyond this baseline remain open (DF07). A path identity alone cannot distinguish deletion/recreation or intervening state changes. Resource-state observation tokens remain separate and must prevent a stale conditional mutation from targeting a recreated resource (BR-004, MCP-D05). No additional stable primary identifier or version history is implied.
 
-The distinction between Actor and Grant is conceptual. Identity provider, human/service/agent identity mapping, group grants and internal authorization representation are not selected here.
+Principal denotes the security subject, independently of the AI Agent use-case actor and any internal Dapr Actor. The authentication system supplies the trusted Principal description; identity mapping, attribute acquisition and refresh remain architectural decisions (DM-06).
 
 ## 4. Relationships and multiplicities
 
@@ -75,9 +72,7 @@ The distinction between Actor and Grant is conceptual. Identity provider, human/
 | ContentDescriptor → ContentObject | Exactly 1 | Content-addressed reference, not payload ownership |
 | FileObject → ContentObject | 0..* (derived through manifests) | Initial ordinary-file profile has one active manifest with one descriptor; zero-reference semantics reserved |
 | ContentObject → FileObject | 0..* | Candidate: immutable content reuse and temporarily/unreferenced content; sharing scope remains open |
-| Actor → Grant | 0..* | Candidate representation of workspace authorization |
-| Workspace → Grant | 0..* | Candidate representation of workspace authorization |
-| Grant → Actor and Workspace | Exactly one of each | Candidate; group or composite grants may require refinement |
+| Principal → authorized Workspace identities | 0..* | Trusted authorization context provided by the authentication system (DM-06), not a persistent ANFS Grant relation |
 
 A FileObject does not belong to multiple workspaces. Sharing content does not mean sharing the same logical FileObject. The reverse ContentObject multiplicity permits, but does not require, deduplication and copy-on-write. ContentObject existence without a live reference is not an entitlement to retain it indefinitely.
 
@@ -239,20 +234,47 @@ A confirmed mutation replaces or updates the manifest map and active selection a
 
 A resource-state observation and content-state observation are distinct (see the [MCP Shared Contract](mcp/shared-contract.md)). Content immutability does not imply historical version access or indefinite retention of unreferenced content. Logical FileObject identity changes on relocation; content identity is independent.
 
-## 8. Authorization implications
+## 8. Authorization direction — DM-06
 
-The initial authorization root is Workspace. An Actor receives grants for operations on FileObjects belonging to a Workspace. Grants are evaluated for the logical operation and its scope, not merely for possession of an underlying S3 object identifier. If content is reused across FileObjects, access to one logical resource does not grant access to another logical resource's namespace or metadata.
+**Decision (approved product-owner direction):** delegate authorization decisions through a Principal–Action–Resource contract. Workspace remains the initial authorization boundary. The authentication system supplies the trusted Principal description, including the identities of Workspaces the Principal is authorized to access. ANFS does not need to own a persistent Principal or Grant entity, or maintain Workspace, directory or FileObject ACLs in the initial model. Cerbos is the preferred candidate policy decision point; the engine selection, integration and concrete policies will be refined during technical architecture.
 
-**Consistency issue to resolve:** current UC12 and G02 describe isolated private and shared areas, and the MCP contract presently assumes same-workspace copy/move and leaves cross-workspace transfer open. Workspace-only authorization cannot implement distinct visibility for two directories inside one workspace without an additional policy mechanism. Private and shared workspaces are a natural candidate alternative, but publication between them would require a separately defined authorized cross-workspace operation. Do not silently add per-file ACLs or cross-workspace tools. Reconcile DF06 and MCP-D08 before freezing those contracts.
+For a FileObject operation, Resource is a trusted projection of the target FileObject, including its Workspace identity. Action describes the requested application operation. A prospective FileObject projection can describe a creation destination before a file exists. Workspace-scoped operations may use a Workspace projection instead. No independently authorizable ContentManifest or ContentObject is introduced.
 
-The shared content pool's physical scope, per-workspace isolation or deduplication boundaries, direct transfer credentials, and revocation semantics are open. This model does not authorize direct S3 access on the basis of an object identifier.
+Illustrative authorization context (not a finalized endpoint or Cerbos request schema):
+
+```json
+{
+  "principal": {
+    "id": "agent:sre",
+    "attr": {
+      "workspaces": ["infrastructure", "shared-knowledge"]
+    }
+  },
+  "action": "read",
+  "resource": {
+    "kind": "fileobject",
+    "id": "infrastructure:/knowledge/cisco/ise.md",
+    "attr": {
+      "workspace": "infrastructure"
+    }
+  }
+}
+```
+
+The proposed initial ordinary-file policy is membership of the resource's Workspace identity in the Principal's authorized Workspace list. The equivalent Workspace-level check uses the target Workspace identity. Application actions are explicit, even if the initial policy grants the same set of supported ordinary file operations to every member. Administrative actions and any future permission granularity require separately defined policies; Workspace membership does not automatically grant administration. Absence of an applicable authorization is not permission. The examples do not select a token format, attribute schema, authentication protocol or actual Cerbos policy.
+
+Principal attributes must originate from the trusted authentication system, not unverified client-supplied values. Resource attributes must correspond to the canonical target and authoritative ANFS state or validated prospective destination. Authorization must apply to the actual operation and all affected resources, including queries, retries, status, references and transfers. Access to one FileObject does not grant access to another FileObject that happens to refer to the same immutable payload. Knowledge of a digest is not authorization.
+
+**Collaboration:** independent private and shared Workspaces are the initial isolation mechanism. Shared Workspaces are those accessible to multiple authorized Principals, not a separate entity or a special file ACL. A reference does not grant access; recipients resolve it under their own Principal context. Distinct directories within one Workspace do not provide authorization isolation. Publication from a private Workspace to a shared Workspace requires separately authorized source and destination operations. The existing MCP copy/move contracts remain same-Workspace in the initial baseline; extending them across Workspaces is a candidate refinement, not a newly approved tool or guarantee. Existing authorized read/write can support publication where the applicable transfer mechanism permits it. The details of cross-Workspace transfer and publication remain open (DF06, MCP-D08).
+
+Future policy refinement may use additional trusted Principal and Resource attributes or action-specific permissions without requiring a new primary FileObject identity. Authentication provider, membership source, attribute freshness and revocation, policy availability and enforcement, resource projections, administrative lifecycle, direct transfer credentials and physical content isolation remain open. No policy implementation or validated Cerbos configuration is delivered by this decision.
 
 ## 9. Invariants and candidate refinements
 
 ### Product-owner direction
 
 - A Workspace may contain zero or more FileObjects; every FileObject belongs to exactly one Workspace.
-- Workspace is the initial authorization root for operations on its FileObjects.
+- Workspace is the initial authorization boundary. Authorization is delegated using Principal, Action and Resource; the authentication system supplies the trusted Principal description, including authorized Workspace identities. ANFS does not require persistent Grant or Principal entities or file/directory ACLs (DM-06).
 - A FileObject is identified by its Workspace and canonical full path (or a deterministic derivation). Rename and move are the same logical relocation operation.
 - A FileObject contains the metadata needed for logical namespace and resource operations, and may reference zero or more ContentObjects.
 - A ContentObject represents immutable file content persisted on S3 and is identified by a cryptographic digest of its exact payload bytes.
@@ -262,14 +284,14 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 
 ### Candidate refinements for review
 
-- A Grant represents a subject/workspace/operation relationship.
+- Cerbos is the preferred candidate for delegated policy evaluation; concrete membership policies, authorization context schemas and integration mechanisms remain to be refined.
 - ContentObjects may be referenced by multiple FileObjects; the scope of reuse is undecided.
 - An explicit layout discriminator and descriptor fields such as digest and payload size are candidate schema refinements; zero-reference semantics and future multi-object reconstruction remain open.
 - Namespace deletion and physical content reclamation are distinct concerns.
 
 ## 10. Conceptual decision register
 
-DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. DM-04 selects the embedded manifest and initial single-descriptor profile. DM-05 approves the digest-keyed manifest map, active selection and predecessor model with history disabled in the initial phase. Remaining details are tracked below; DM-06 and DM-07 remain open.
+DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. DM-04 selects the embedded manifest and initial single-descriptor profile. DM-05 approves the digest-keyed manifest map, active selection and predecessor model with history disabled in the initial phase. DM-06 establishes the delegated authorization direction and authentication-supplied Principal context. Remaining details are tracked below; DM-07 remains open.
 
 | ID | Decision | Relationship to existing analysis |
 |---|---|---|
@@ -278,10 +300,10 @@ DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for t
 | DM-03 | **Decided:** cryptographic digest of the exact ContentObject payload determines its identity. Algorithm and encoding, integrity/collision handling, physical reuse/deduplication scope and content lifetime remain open. | E03, BR-008, DF07, MCP-D04, MCP-D08, DM-07 |
 | DM-04 | **Decided:** embedded ContentManifest value object with 0..* descriptors; initial profile limits cardinality to one, with exactly one for ordinary files including zero-byte files. Empty arrays are distinct and reserved. Layout encoding, zero-reference semantics, multi-object reconstruction and logical-content identity remain open. | C01, C02, D05, D07, BR-008, MCP-D03, MCP-D04, DM-05, DM-07 |
 | DM-05 | **Decided:** digest-keyed embedded manifest map, explicit active key and optional predecessor identity; general metadata remains current-state only. Initial profile retains one manifest, without historical retrieval. Canonicalization, retention, restore, branching and history-aware copy/delete semantics remain open. | DM-04, DM-07, DF07, F06, MCP-D05 |
-| DM-06 | Grant semantics and workspace-only authorization versus isolated/shared-area requirements and authorized workspace-to-workspace publication. | G01–G04, UC12, DF06, MCP-D08 |
+| DM-06 | **Direction approved:** delegated Principal–Action–Resource authorization, initial Workspace membership policy, trusted Principal description supplied by authentication, no required persistent Principal/Grant or file/directory ACLs. Cerbos is the preferred candidate. Policy granularity, authentication integration, revocation, administration and cross-Workspace publication remain open. | G01–G04, UC12, DF06, MCP-D04, MCP-D08 |
 | DM-07 | Unreferenced immutable content reclamation, incomplete transfers and safe reference lifetime. | D05, F01, F03, MCP-D04, MCP-D05 |
 
-Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope; DM-04 records the embedded-manifest choice; DM-05 records the approved history-ready map and initial single-manifest profile. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
+Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope; DM-04 records the embedded-manifest choice; DM-05 records the approved history-ready map and initial single-manifest profile; DM-06 records the approved authorization direction, with technical details deferred. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
 
 ## 11. Related documentation
 

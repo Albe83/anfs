@@ -27,7 +27,7 @@ quality_requirements: ["Q03","Q04","Q07","Q08"]
 
 ## 2. Preconditions
 
-- An authorized shared area and intended recipients exist under an external access policy.
+- An authorized shared Workspace and intended recipients exist under an external access policy. Under DM-06, private and shared areas requiring different authorization are separate Workspaces; directories within one Workspace are not isolation boundaries.
 - The agent has a resource or handover material to publish; granting permissions is not defined by this use case.
 
 Authorization and request validity are evaluated in the flows; these preconditions do not suppress negative acceptance cases.
@@ -48,7 +48,7 @@ Authorization and request validity are evaluated in the flows; these preconditio
 
 **At step(s):** 2–3.
 
-Keep experiments in an authorized private area; publish only explicitly selected results into the shared area.
+Keep experiments in an authorized private Workspace; publish only explicitly selected results into an authorized shared Workspace. Publication must authorize both source and destination; native cross-Workspace copy/move remains outside the initial MCP contract. Existing authorized read/write may support publication where the content transfer mechanism permits it.
 
 **Related stories:** [G02](../user-stories/G-collaboration/G02-work-in-isolation.md).
 

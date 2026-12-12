@@ -35,6 +35,10 @@ G = Given, W = When, T = Then.
 
 - **G** I complete the experiment; **W** I explicitly publish a result to the shared area; **T** only the published resource acquires the intended visibility.
 
+## Authorization direction — DM-06
+
+Private and shared areas requiring distinct visibility are separate Workspaces in the initial model, not directories with independent ACLs. The authentication system supplies the trusted Principal description, including authorized Workspace identities. Publication into a shared Workspace requires authorized source and destination operations. Native cross-Workspace copy/move remains a candidate extension; existing authorized read/write can support publication where the transfer mechanism permits it. See [DM-06](../../ANFS-conceptual-domain-model.md#8-authorization-direction--dm-06). Original story and acceptance criteria remain unchanged.
+
 ## Traceability
 
 [Epic G](README.md) · [User Stories Overview](../../ANFS-user-stories-ai-agent.md) · [Source references](../../ANFS-user-stories-ai-agent.md#11-sources-and-traceability)
