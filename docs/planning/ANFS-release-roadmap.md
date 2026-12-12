@@ -71,9 +71,9 @@ Implement interfaces and invariants early, replace simulated dependencies increm
 | Responsibility | Proposed v0.1 treatment | Target evolution |
 |---|---|---|
 | FileObject persistence and namespace | Real | Durable authoritative file state |
-| Immutable content persistence | Real S3-backed storage | Integrity, transfer and lifecycle hardening |
+| Immutable content persistence | Real S3-backed storage; ContentService governs object access and verification; client transfers bytes directly to S3 | Integrity, transfer and lifecycle hardening |
 | Authentication | Stub with controlled Principal identities | Real authentication integration |
-| Authorization | Functional membership fake, allow and deny cases | Delegated PDP, Cerbos preferred candidate |
+| Authorization | Functional membership fake, allow and deny cases; FileService enforcement and ContentService access context to be refined | Delegated PDP, Cerbos preferred candidate |
 | Workspace provisioning | Static configuration owned by FileService | Review FileService administration contract |
 | Mutation coordination | Real correctness; deployment boundary undecided | Coordination mechanism/service if justified |
 | Event publication and consumers | Optional/test double where useful; no implied guarantee | Reliable events and functional consumers when required |

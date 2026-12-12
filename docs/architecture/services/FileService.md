@@ -11,7 +11,7 @@
 
 FileService is the authoritative service for the logical filesystem. It owns Workspace definitions and FileObject state. It derives the logical namespace from canonical FileObject paths, without introducing a persistent Namespace or DirectoryObject entity. It administers current file metadata, embedded manifest maps, active selection, descriptors and resource observations. It enforces file-state and namespace invariants, conditional mutations and the delegated authorization decision for its operations.
 
-FileService does not administer ContentObject bytes, physical S3 storage or the ContentObject lifecycle. Content readiness must be established before the FileObject state is confirmed. The mechanism for establishing and preserving readiness across service boundaries remains AR-02/AR-07.
+FileService does not administer ContentObject bytes, physical S3 storage or the ContentObject lifecycle. Content readiness must be established before the FileObject state is confirmed. ContentService governs direct client/S3 transfers and may invoke FileService to commit the content association once verified. This is a candidate orchestration direction under AR-02/AR-05, not a settled call sequence. FileService retains authority to authorize and conditionally commit or reject the requested FileObject mutation. The mechanism for establishing and preserving readiness across service boundaries remains AR-02/AR-07.
 
 ## 2. Data ownership
 

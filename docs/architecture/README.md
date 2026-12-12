@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.2 — architecture working draft |
+| Version | 0.3 — architecture working draft |
 | Date | December 12, 2026 |
 | Status | Microservice direction established; service boundaries and naming under review |
 | Scope | Service vocabulary, ownership and first C4 views |
@@ -18,13 +18,13 @@ A service is a candidate independently deployable application with a coherent re
 | Name | Responsibility / data ownership | v0.1 proposal |
 |---|---|---|
 | [FileService](services/FileService.md) | Authoritative Workspace and FileObject state, current metadata, embedded manifests, active selection, revisions and committed reference mutations. Derives the logical namespace from FileObject paths. Constructs authorization context and enforces policy decisions for its operations. | Real, with replaceable authorization provider |
-| ContentService | Immutable ContentObject management: content addressing, verification, persistence coordination, transfer support and eventual physical reclamation. Does not own FileObject references or decide which logical files are authorized. | Real responsibility; independent service boundary proposed |
+| [ContentService](services/ContentService.md) | Storage control plane: ContentObject identity, physical key mapping, integrity, controlled direct S3 access and eventual physical reclamation. Does not proxy payload bytes or own FileObject references. Its own delegated authorization checks and possible orchestration of FileService commits remain to be designed. | Real service; direct S3 data path |
 | GatewayService | Candidate application entry point. Obtains the trusted Principal from authentication and propagates it to downstream services. Routes or coordinates requests; does not replace FileService's resource-level authorization enforcement, own file state or proxy payloads by default. | Real, with replaceable authentication dependency |
 | MCPService | MCP-facing adapter/BFF. Maps tool requests/results to ANFS application operations. Does not become an alternative authoritative file store or policy decision point. | Real |
 | SearchService | Derived content/metadata discovery, indexing and exact/ranked query capabilities. Search state is not authoritative logical file state. | Deferred |
 | CoordinationService | Potential mutation coordination and operation recovery boundary; may use actor-based coordination. FileService remains authoritative for committed file state. | Candidate only; correctness required even if embedded elsewhere |
 | Authentication Provider | Supplies a trusted Principal description, not necessarily an ANFS-owned service. | Controlled stub |
-| Authorization Provider | Policy Decision Point contract: Principal, Action, Resource. FileService invokes the provider and enforces its decision for FileService operations. Cerbos is preferred candidate, not final technology decision. | Functional Workspace-membership fake used by FileService |
+| Authorization Provider | Policy Decision Point contract: Principal, Action, Resource. FileService enforces decisions for its operations; ContentService is expected to enforce appropriate content-access decisions, with its precise policy context and delegation model open. Cerbos is preferred candidate, not final technology decision. | Functional authorization fake; ContentService integration to be refined |
 
 Event publication/consumers, inference integration and garbage-collection execution are subsystem responsibilities to refine later. Garbage collection uses all retained manifest references (DM-07); ContentService cannot infer liveness solely from S3 object existence or its own metadata. FileService supplies authoritative reference information; coordination of safe physical deletion is open. Do not require a separate GarbageCollectionService in the foundation.
 
@@ -32,7 +32,7 @@ Event publication/consumers, inference integration and garbage-collection execut
 
 FileService owns Workspaces, what each logical file means and which immutable payloads it references. Workspace is an entity; the namespace is a derived view, not an independently owned persistent entity. ContentService owns handling and integrity of those payloads. ContentManifest and ContentDescriptor are embedded values owned by FileService, not separately persisted ContentService entities. A confirmed ordinary file references complete, verified immutable content. Neither service may independently make a partial upload visible as a confirmed file.
 
-Separating these responsibilities does not settle the byte-transfer topology. The existing direction is control-plane/data-plane separation: ANFS authorizes and coordinates transfers, while direct authorized access to S3 by an adapter or harness is a candidate for moving bytes without proxying them through GatewayService or FileService. ContentService could manage transfer grants and verification without proxying all payload bytes. Exact credentials, transfer protocol, hashing/verification placement, trust boundaries and whether ContentService must be separately deployed in v0.1 remain open. No uncontrolled direct access by digest is allowed. A content transfer or payload operation initiated through another service must not bypass the FileService authorization required for the logical resource. The mechanism for binding authorization to transfer context and trusted inter-service requests remains open.
+**Product-owner direction:** ContentService is an autonomous storage control plane; S3 is the content data plane. The transferring client communicates directly with S3 for payload upload/download. ContentService determines physical object placement, governs scoped storage access and verifies content availability and integrity. It is not a payload proxy. Presigned URLs are the preferred candidate for scoped direct access; exact signing, checksum, backend compatibility, expiry and trust mechanics remain open. A content digest alone confers no authority. ContentService is expected to use delegated policy evaluation for its own operations, potentially with Cerbos, without bypassing FileService authorization for logical resources. Once a payload is verified, ContentService may invoke FileService to commit its association to a file; this is a candidate orchestration direction, not a selected protocol. FileService alone owns and conditionally commits the manifest and logical file state.
 
 ## 3. C4 views
 
@@ -47,12 +47,12 @@ The context view depicts the target system and its external relationships. The v
 
 | ID | Topic | Current direction |
 |---|---|---|
-| AR-01 | Service boundaries and vocabulary | FileService ownership of Workspace and logical file state, and FileService enforcement of delegated authorization, established by product-owner direction. ContentService and other service boundaries remain under review. |
-| AR-02 | File vs content interaction | Explicit authority for FileObject commit and immutable payload readiness; no selected transaction or upload protocol. |
-| AR-03 | Identity and policy integration | DM-06; trusted Principal supplied by authentication and propagated to FileService. FileService constructs Principal–Action–Resource and enforces the PDP decision for its resources. Inter-service trust, provider integration and authorization for other service responsibilities remain open. |
+| AR-01 | Service boundaries and vocabulary | FileService ownership of Workspace and logical file state, and FileService enforcement of delegated authorization, established by product-owner direction. ContentService control-plane responsibility and direct client-to-S3 data path established. Other service boundaries remain under review. |
+| AR-02 | File vs content interaction | Explicit authority for FileObject commit and immutable payload readiness. Candidate: ContentService invokes FileService after verification. Caller/orchestrator placement, commit and retry protocol remain open. |
+| AR-03 | Identity and policy integration | DM-06; trusted Principal supplied by authentication and propagated to FileService. FileService constructs Principal–Action–Resource and enforces the PDP decision for its resources. ContentService is also expected to interact with the PDP for its own operations; resource projection, delegation, trust, and integration remain open. |
 | AR-04 | Workspace ownership | Ownership direction established: FileService owns Workspace definitions and their lifecycle. Static provisioning for foundation; no independent WorkspaceService in the current architecture. Administrative operations and provisioning persistence remain open. |
 | AR-05 | Mutation coordination | Choose whether/how a coordination service or actor runtime is needed; no degradation of correctness. |
 | AR-06 | Persistence, eventing and discovery | S3-backed immutable content direction established; exact metadata store, messaging, search/index contracts and deployment remain to be formalized. |
-| AR-07 | Payload transfer and lifecycle | Control/data-plane separation candidate; authorized direct transfer, integrity and safe GC mechanics open. |
+| AR-07 | Payload transfer and lifecycle | Control/data-plane separation established: direct client/S3 byte transfers, ContentService governs access and object placement. Presigned URLs preferred; signing, integrity, backend capabilities and safe GC mechanics open. |
 
 These identifiers are architectural review topics, not approved ADRs. Keep cross-references to DM and FR/MCP decisions; do not silently override the domain model. No implementation, deployment or infrastructure has been created.

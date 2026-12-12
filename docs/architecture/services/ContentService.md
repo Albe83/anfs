@@ -1,0 +1,80 @@
+# ANFS — ContentService
+
+| Attribute | Value |
+|---|---|
+| Status | Storage control-plane responsibility established; internal operations and authorization/coordination contracts under review |
+| Architecture topics | AR-01, AR-02, AR-03, AR-05, AR-07 |
+| Initial release | v0.1 — Filesystem Foundation |
+| Domain reference | [Conceptual Domain Model](../../functional/ANFS-conceptual-domain-model.md) |
+
+## 1. Responsibility
+
+**Product-owner direction:** ContentService is the control plane responsible for the identity, integrity, controlled storage access and physical lifecycle of immutable ContentObjects. Clients that handle payload bytes upload and download directly against S3. ContentService does not proxy those transfers or own the logical filesystem state.
+
+A distinct service centralizes object placement and storage access rules and can isolate storage signing credentials from ordinary clients. Stateless operation without a dedicated content metadata database is the initial design hypothesis, not a guarantee; transfer/recovery and lifecycle requirements may justify additional state.
+
+## 2. Ownership and boundaries
+
+| Concept | Responsibility |
+|---|---|
+| ContentObject identity | Exact payload digest under DM-03; enforce identity and integrity rules |
+| Physical placement | Determine permitted bucket/object-key mapping and storage scope |
+| Immutable persistence | Govern writes and verify complete available payloads on S3 |
+| Storage access | Issue scoped, time-limited access instructions; enforce content-operation policy |
+| Physical lifecycle | Safe reclamation according to DM-07; automatic deletion may be deferred in v0.1 |
+| Workspace, FileObject, manifest and revision | Owned by FileService; ContentService may request a conditional mutation, never modify authoritative file state directly |
+| Content bytes | Stored on S3; transferred directly between S3 and the transferring client |
+
+Content identity is not authorization. A global digest does not establish a global physical deduplication scope. The object-key algorithm, storage isolation policy and hash algorithm remain open.
+
+## 3. Direct transfer and storage governance
+
+Presigned S3 URLs are the preferred candidate for delegated upload/download access. ContentService determines the storage destination and allowed operation, rather than accepting arbitrary bucket or key selections from an ordinary client. The client may supply a claimed digest; that claim must be verified before the content can be committed as complete.
+
+For initial single-part uploads, a candidate design uses a signed object key, checksum and conditional create-only write (such as SHA-256 checksum and If-None-Match: * where the selected S3 implementation supports them). These mechanisms and the exact headers/signing policy require validation against the chosen backend. The multipart integrity and finalization protocol, collision handling, access expiry and revocation semantics are open. A presigned URL is a scoped storage capability, not a persistent domain Grant. It does not imply immediate revocability.
+
+ContentService can use storage metadata, control operations and verification requests to govern S3 without becoming the ordinary payload data path. Exact verification placement and required mechanisms remain to be designed.
+
+## 4. Authorization direction
+
+FileService authorizes logical Workspace/FileObject operations and owns their state. ContentService is expected to perform delegated authorization for its own content-access and lifecycle operations, potentially using the same Cerbos PDP. The detailed Principal–Action–Resource projection, trusted proof or context of logical authorization, service identity and delegation rules are open under AR-03.
+
+A content-access request must be bound to the corresponding authorized logical operation and the specific content identity/transfer. For downloads, an arbitrary digest together with membership of some Workspace is insufficient: access must be tied to the relevant authorized FileObject/content observation. For uploads, the authorized create or replacement intent and prospective target must be established. ContentService must not disclose object existence through unauthorized digest queries. System reclamation operations need separately authorized internal scope.
+
+Development providers may be simulated behind their real contracts. The authorization fake must support denial and must not accept arbitrary client assertions as trusted identity or proof of authorization.
+
+## 5. Candidate operations
+
+These are application intentions, not frozen RPCs, HTTP endpoints or MCP tools.
+
+| Operation | Intent | Proposed scope |
+|---|---|---|
+| PrepareUpload | Resolve controlled object placement and issue authorized direct upload instructions | v0.1 |
+| VerifyContent | Establish complete verified immutable content availability | v0.1 |
+| PrepareDownload | Issue direct download instructions for the authorized content | v0.1 |
+| StatContent | Obtain physical object properties under appropriate authorization | Review |
+| ReclaimContent | Safely remove orphaned physical content | Later |
+
+No ordinary UploadContent or DownloadContent proxy operation is proposed.
+
+## 6. Candidate interaction with FileService
+
+The verified availability of a ContentObject and commitment of a FileObject are distinct outcomes. The product owner proposed exploring ContentService as the initiator of the FileService mutation after content becomes available on S3. The following illustrates that hypothesis; it does not select an orchestrator or a transfer-completion mechanism.
+
+1. Establish authorized logical create/replacement intent and the target observation/preconditions where applicable.
+2. ContentService prepares a scoped storage transfer; the client uploads directly to S3.
+3. ContentService establishes that the complete immutable content is available and verified.
+4. Candidate: ContentService requests the corresponding conditional FileService mutation using trusted original intent, Principal/delegation context and verified content reference.
+5. FileService authorizes and validates the mutation and commits its own manifest/active selection or rejects the request. A successful content upload alone is not successful logical file mutation.
+
+A failed conditional commit leaves the prior FileObject unchanged; the uploaded content may be orphaned, subject to all retained references and in-flight protection. Duplicate completion, lost responses and concurrent updates must respect the eventual identified-operation/recovery contract. The exact initiator, callback or event mechanism, preconditions, trust, durable coordination and protection between content verification and commit remain AR-02/AR-05/AR-07 decisions. Do not automatically create a FileObject merely because an object appears in S3.
+
+## 7. Physical lifecycle
+
+FileService owns authoritative retained manifest references; ContentService owns physical reclamation. An orphan is eligible for consideration only when no retained manifest references its content (DM-07). Reclamation must protect valid in-flight operations and concurrent reference creation. A stale zero-reference observation is insufficient. No automated collector, algorithm or retention period is selected for v0.1.
+
+## 8. Next architectural work
+
+The service boundary and non-proxy data path are established. Internal component design, presigning and integrity protocol, Cerbos integration, authorization context propagation, completion handling, commit initiation and safe reclamation are not finalized. No implementation or tests have been delivered.
+
+[Architecture Overview](../README.md) · [FileService](FileService.md) · [v0.1 Container View](../c4/ANFS-v0.1-containers.md)

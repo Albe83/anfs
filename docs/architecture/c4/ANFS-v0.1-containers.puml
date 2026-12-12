@@ -21,7 +21,7 @@ rectangle "ANFS - System boundary (v0.1 candidate)" {
   rectangle "MCPService\n[Application / MCP adapter]" as MCP <<Application>>
   rectangle "GatewayService\n[Application / access and coordination]\nDev authentication stub" as Gateway <<Application>>
   rectangle "FileService\n[Application / Workspace and logical file state]\nDev authorization fake" as File <<Application>>
-  rectangle "ContentService\n[Application / immutable content management]" as Content <<Application>>
+  rectangle "ContentService\n[Application / storage control plane]\nAuthorization integration TBD" as Content <<Application>>
   database "File State Store\n[Data store / technology TBD]" as State
   database "Content Store\n[Data store / S3]" as S3
 }
@@ -29,16 +29,17 @@ Harness --> MCP : MCP tools
 MCP --> Gateway : invokes application operations
 Gateway --> File : passes trusted Principal\nand file operation
 Gateway --> Content : coordinates content operations
-File --> Content : validates content readiness\n(candidate contract)
+File ..> Content : candidate readiness / access coordination
+Content ..> File : candidate conditional file commit request
 File --> State : reads and commits Workspace / FileObject state
-Content --> S3 : coordinates and verifies immutable payloads
-MCP ..> S3 : candidate authorized direct payload transfer
+Content --> S3 : governs object access and verifies readiness
+MCP --> S3 : authorized direct payload transfer
 legend bottom
 Blue rectangles = proposed ANFS applications
 Blue cylinders = logical data stores
 Grey = external software system
-Solid arrows = candidate control/dependency
-Dashed arrow = optional direct data plane
+Solid arrows = control/dependency and direct data plane
+Dashed arrows = candidate inter-service coordination
 Internal transport and deployment topology TBD
 endlegend
 @enduml

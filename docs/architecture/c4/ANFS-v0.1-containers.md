@@ -11,16 +11,17 @@ flowchart TD
       MCP["MCPService<br/>Application / MCP adapter"]
       GW["GatewayService<br/>Application / access and coordination<br/>Dev authentication stub"]
       F["FileService<br/>Application / Workspace and logical file state<br/>Dev authorization fake"]
-      C["ContentService<br/>Application / immutable content management"]
+      C["ContentService<br/>Application / storage control plane<br/>Authorization integration TBD"]
       DB[("File State Store<br/>Data store / technology TBD")]
       S3[("Content Store<br/>Data store / S3")]
       MCP -->|Invokes application operations| GW
       GW -->|Passes trusted Principal and file operation| F
       GW -->|Coordinates content operations| C
-      F -->|Validates content readiness via candidate contract| C
+      F -.->|Candidate readiness / access coordination| C
+      C -.->|Candidate conditional file commit request| F
       F -->|Reads and commits Workspace / FileObject state| DB
-      C -->|Coordinates and verifies immutable payloads| S3
-      MCP -.->|Candidate authorized direct payload transfer| S3
+      C -->|Governs object access and verifies readiness| S3
+      MCP -->|Authorized direct payload transfer| S3
     end
     H -->|MCP tools| MCP
     classDef app fill:#438dd5,color:white,stroke:#2872b8
@@ -31,8 +32,8 @@ flowchart TD
     class H external
 ```
 
-**Key:** blue rectangles = proposed ANFS applications; blue cylinders = ANFS-owned logical data stores; grey = external software system; solid arrows = candidate control/dependency relationships; dashed arrow = optional direct data-plane relationship, not an approved transfer protocol. Actual store hosting and deployment are separate concerns. Internal transport is TBD unless identified (MCP/S3).
+**Key:** blue rectangles = proposed ANFS applications; blue cylinders = ANFS-owned logical data stores; grey = external software system; solid arrows = control/dependency relationships and the direct payload path; dashed arrows = candidate inter-service coordination relationships. Exact operation protocols are not selected. Actual store hosting and deployment are separate concerns. Internal transport is TBD unless identified (MCP/S3).
 
-GatewayService uses the development authentication stub; FileService uses the functional authorization fake. These are internal dependencies, not separate C4 containers. The target external authentication and policy systems in Level 1 are replaced in this development profile; they are not required runtime integrations. GatewayService propagates a trusted Principal. FileService constructs the authorization context and enforces policy decisions for operations on its resources. FileService owns Workspace and FileObject state; the foundation may provision Workspace definitions statically. Namespace is derived from FileObject paths. ContentService is responsible for immutable content storage and verification; no extra content metadata database is assumed. The FileService-to-ContentService readiness dependency is a candidate control-plane contract, not a selected distributed transaction or synchronous call. The direct payload transfer is authorized and optional; it does not grant unrestricted object-store access. GatewayService-to-ContentService coordination and direct transfer are candidate relationships: neither may bypass the required FileService decision for the logical resource. The binding mechanism is open. Byte routing, service invocation ordering and deployment independence remain open.
+GatewayService uses the development authentication stub; FileService uses the functional authorization fake. These are internal dependencies, not separate C4 containers. The target external authentication and policy systems in Level 1 are replaced in this development profile; they are not required runtime integrations. GatewayService propagates a trusted Principal. FileService constructs the authorization context and enforces policy decisions for operations on its resources. FileService owns Workspace and FileObject state; the foundation may provision Workspace definitions statically. Namespace is derived from FileObject paths. ContentService is the storage control plane and is expected to use delegated authorization for its own operations; its development provider and logical authorization context require refinement. No extra content metadata database is assumed. The direct client-to-S3 data path is established; MCPService is the candidate transferring client for the first interface. ContentService is not a payload proxy. Presigned URLs are a preferred candidate, not a finalized protocol. Both FileService-to-ContentService readiness coordination and ContentService-to-FileService commit initiation are candidate relationships, not selected synchronous calls or an obligation to implement bidirectional dependencies. FileService owns the conditional logical commit. No transfer or content operation may bypass the required logical authorization. The trust/delegation mechanism and ordering remain open.
 
 WorkspaceService is removed from the current service proposal: Workspace belongs to FileService. SearchService, CoordinationService, external inference, event broker and automated reclamation are not mandatory separate containers in this foundation. Later C4 views will introduce them where justified. All domain correctness requirements remain applicable, even when coordination is embedded and dependencies are simulated.
