@@ -12,7 +12,7 @@
 
 **Description:** Inspect a known resource without reading its contents. Use this to obtain its type, size, metadata, provenance, and current observation tokens before reading or modifying it.
 
-**Priority:** P0. **Use cases:** UC04, UC10, UC11. **Stories:** C03, C06, E05, F01, F05, G05.
+**Priority:** P0. **Use cases:** UC04, UC10, UC11. **Stories:** [C03](../../user-stories/C-reading/C03-inspect-without-reading-content.md), [C06](../../user-stories/C-reading/C06-cite-reproducible-evidence.md), [E05](../../user-stories/E-resource-management/E05-associate-structured-information.md), [F01](../../user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md), [F05](../../user-stories/F-verification-recovery/F05-verify-changes-made.md), [G05](../../user-stories/G-collaboration/G05-recognize-the-provenance-and-authority-of-information.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -29,11 +29,11 @@ Example: `{"workspace":"sre","path":"/knowledge/runbook.md"}`.
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC04 | Inspect a resource |
-| UC10 | Manage metadata |
-| UC11 | Verify or recover an operation |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC04 | Inspect a resource | Direct |
+| UC10 | Manage metadata | Direct |
+| UC11 | Verify or recover an operation | Direct |
 
 ## 3. References
 

@@ -12,7 +12,7 @@
 
 **Description:** Create an independent copy of a resource. Changes to the copy do not alter the original.
 
-**Priority:** P1, proposed for initial release. **Use cases:** UC09, UC12. **Stories:** E03, G01, G02.
+**Priority:** P1, proposed for initial release. **Use cases:** UC09, UC12. **Stories:** [E03](../../user-stories/E-resource-management/E03-copy-for-experimentation.md), [G01](../../user-stories/G-collaboration/G01-share-an-artifact.md), [G02](../../user-stories/G-collaboration/G02-work-in-isolation.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -29,16 +29,16 @@ Example: `{"workspace":"sre","source":"/knowledge/runbook.md","destination":"/ex
 
 **Returns:** destination descriptor and source observation used for copying.
 
-**Acceptance:** initial file bytes are identical and subsequent modifications are independent; source remains unchanged; destination authorization is enforced. Destination ACLs must be determined by destination policy, not accidentally inherited from a source grant. Which custom metadata is copied remains open. Recursive copying is conditional on advertised support and defined subtree semantics.
+**Acceptance:** initial file bytes are identical and subsequent modifications are independent; source remains unchanged; destination authorization is enforced. Destination ACLs must be determined by destination policy, not accidentally inherited from a source grant. Which custom metadata is copied remains open. A request to copy onto the same canonical path cannot produce an independent resource and must not be reported as a successful independent copy. Recursive copying is conditional on advertised support and defined subtree semantics.
 
 ## 2. Use case traceability
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC09 | Organize the namespace |
-| UC12 | Share artifacts |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC09 | Organize the namespace | Direct |
+| UC12 | Share artifacts | Direct |
 
 ## 3. References
 

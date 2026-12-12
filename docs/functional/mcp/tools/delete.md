@@ -12,7 +12,7 @@
 
 **Description:** Remove a file or directory from the logical namespace. Recursive removal must be explicitly requested and supported.
 
-**Priority:** P0. **Use case:** UC09. **Stories:** E01, E04, F01–F03, H04.
+**Priority:** P0. **Use case:** UC09. **Stories:** [E01](../../user-stories/E-resource-management/E01-create-and-remove-directories.md), [E04](../../user-stories/E-resource-management/E04-delete-resources-that-are-no-longer-needed.md), [F01](../../user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md), [F02](../../user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md), [F03](../../user-stories/F-verification-recovery/F03-recover-after-a-lost-response.md), [H04](../../user-stories/H-memory-continuity/H04-distinguish-temporary-materials-from-durable-knowledge.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -32,10 +32,10 @@ Example: `{"workspace":"sre","path":"/tmp/draft.md","expected_revision":"r_22","
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC09 | Organize the namespace |
-| UC14 | Store and retrieve memory |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC09 | Organize the namespace | Direct |
+| UC14 | Store and retrieve memory | Supporting |
 
 ## 3. References
 

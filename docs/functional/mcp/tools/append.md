@@ -12,7 +12,7 @@
 
 **Description:** Add content at the end of an existing file without replacing existing bytes. Use this for journals, notes, and additive evidence.
 
-**Priority:** P1. **Use cases:** UC07, UC14. **Stories:** D04, F03, H02.
+**Priority:** P1. **Use cases:** UC07, UC14. **Stories:** [D04](../../user-stories/D-content-mutation/D04-append-information.md), [F03](../../user-stories/F-verification-recovery/F03-recover-after-a-lost-response.md), [H02](../../user-stories/H-memory-continuity/H02-retain-selective-memory.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -22,9 +22,9 @@
 | expected_revision | string | O | Optional observed-state constraint. |
 | operation_id | string | R | Mutation identity. |
 
-Example: `{"workspace":"sre","path":"/memory/operations.md","content":{"kind":"text","text":"\\n- Certificate renewal completed."},"operation_id":"op_agent_003"}`.
+Example: `{"workspace":"sre","path":"/memory/operations.md","content":{"kind":"text","text":"\n- Certificate renewal completed."},"operation_id":"op_agent_003"}`.
 
-**Returns:** resulting revision, appended byte count, operation outcome.
+**Returns:** resulting resource and content revisions, appended byte count, operation outcome.
 
 **Acceptance:** existing bytes remain unchanged; no implicit separator is inserted; two confirmed concurrent appends are both present once per operation within the recovery guarantee. Their ordering follows the actual committed sequence; no caller-time ordering is promised. Create-on-missing is not implicit.
 
@@ -32,10 +32,10 @@ Example: `{"workspace":"sre","path":"/memory/operations.md","content":{"kind":"t
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC07 | Modify content |
-| UC14 | Store and retrieve memory |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC07 | Modify content | Direct |
+| UC14 | Store and retrieve memory | Direct |
 
 ## 3. References
 

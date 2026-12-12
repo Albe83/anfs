@@ -12,7 +12,7 @@
 
 **Description:** Modify selected portions of an existing file without resending the complete content. Supply the exact expected text and its replacement; ambiguous matches are rejected.
 
-**Priority:** P0 for targeted text edits; binary range updates P2. **Use case:** UC07. **Stories:** D03, D07, F02, F05.
+**Priority:** P0 for targeted text edits; binary range updates P2. **Use case:** UC07. **Stories:** [D03](../../user-stories/D-content-mutation/D03-make-targeted-text-modifications.md), [D07](../../user-stories/D-content-mutation/D07-modify-binary-ranges.md), [F02](../../user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md), [F05](../../user-stories/F-verification-recovery/F05-verify-changes-made.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -36,10 +36,10 @@ A text edit contains `old_text` (nonempty string), `new_text` (string, may be em
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC07 | Modify content |
-| UC14 | Store and retrieve memory |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC07 | Modify content | Direct |
+| UC14 | Store and retrieve memory | Supporting |
 
 ## 3. References
 

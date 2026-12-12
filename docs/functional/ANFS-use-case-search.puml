@@ -1,0 +1,18 @@
+@startuml
+left to right direction
+actor "AI Agent" as A
+rectangle "ANFS — Discovery" {
+  usecase "UC03 — Search content" as S
+  usecase "Search for exact text" as L
+  usecase "Search with regex" as R
+  usecase "Search by meaning" as V
+  usecase "Combine criteria and filters" as F
+  usecase "Explore more results" as P
+}
+A -- S
+S <|-- L
+S <|-- R
+S <|-- V
+F ..> S : <<extend>>
+P ..> S : <<extend>>
+@enduml

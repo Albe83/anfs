@@ -12,7 +12,7 @@
 
 **Description:** Move or rename a resource within a workspace without changing its content. A destination is never replaced unless explicitly requested.
 
-**Priority:** P0. **Use case:** UC09. **Stories:** E02, F01, F02.
+**Priority:** P0. **Use case:** UC09. **Stories:** [E02](../../user-stories/E-resource-management/E02-move-or-rename.md), [F01](../../user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md), [F02](../../user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -28,15 +28,15 @@ Example: `{"workspace":"sre","source":"/drafts/report.md","destination":"/report
 
 **Returns:** previous and new paths, affected resource outcomes, and new observation tokens.
 
-**Acceptance:** after a successful file move the destination exposes identical content and the source no longer identifies that resource. Conflict does not silently delete either resource. Destination parents must exist. Moving a directory into its descendant is invalid. Directory move atomicity and subtree concurrency remain open; unsupported directory semantics must be rejected explicitly. No separate rename tool is needed.
+**Acceptance:** after a successful file move the destination exposes identical content and the source no longer identifies that resource. Conflict does not silently delete either resource. Destination parents must exist. Moving a directory into its descendant is invalid. Directory move atomicity, subtree concurrency, and behavior when source and destination resolve to the same canonical path remain open (MCP-D06); unsupported directory semantics must be rejected explicitly. No separate rename tool is needed.
 
 ## 2. Use case traceability
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC09 | Organize the namespace |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC09 | Organize the namespace | Direct |
 
 ## 3. References
 

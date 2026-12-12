@@ -1,2 +1,20 @@
-# anfs
-Agent Native Filesystem
+# ANFS — Agent Native Filesystem
+
+ANFS is a proposed agent-oriented virtual filesystem. The current repository documents a black-box functional analysis and a candidate MCP interface. It does not yet contain an implemented server or an approved API.
+
+## Documentation
+
+| Document | Purpose |
+|---|---|
+| [AI Agent User Stories Overview](docs/functional/ANFS-user-stories-ai-agent.md) | Product scope, story map, nine epic indexes, 47 user stories, acceptance scenarios and quality requirements. |
+| [Use Case Diagram and Catalog](docs/functional/ANFS-use-case-diagram.md) | 15 agent-facing use cases, formal PlantUML sources and story traceability. |
+| [MCP Tool Overview](docs/functional/ANFS-MCP-tool-specification.md) | 18 candidate tools, priorities, bidirectional use-case mapping and open decisions. |
+| [MCP Shared Contract](docs/functional/mcp/shared-contract.md) | Common interface semantics, error handling, consistency and recovery. |
+| [Individual Tool Specifications](docs/functional/mcp/tools/) | Tool-specific functional contracts. |
+| [Documentation Review](docs/functional/ANFS-documentation-review.md) | Consistency review, corrections and remaining design/validation gaps. |
+
+## Documentation governance
+
+All formal documentation is maintained in English. Individual user stories are authoritative for functional requirements and their acceptance criteria. The use-case catalog is authoritative for the derived use-case mapping. The shared MCP contract and individual tool specifications describe the candidate interface; a tool must not redefine a functional requirement silently. The overviews and epic indexes are navigation and traceability views. PlantUML files are the authoritative formal diagram sources; Mermaid and SVG are readable representations.
+
+Status remains **draft for review**. Mapping coverage is not implementation or test coverage. Open decisions require review before the affected contracts are frozen. Preserve identifiers when revising documents, and update the related mappings together.

@@ -12,7 +12,7 @@
 
 **Description:** Find resources whose paths match a glob pattern, including recursive patterns. This searches resource names and paths, not file contents.
 
-**Priority:** P0. **Use case:** UC02. **Stories:** A02, B02, B06, B07.
+**Priority:** P0. **Use case:** UC02. **Stories:** [A02](../../user-stories/A-orientation/A02-locate-applicable-instructions.md), [B02](../../user-stories/B-discovery/B02-search-by-path-pattern.md), [B06](../../user-stories/B-discovery/B06-combine-discovery-criteria.md), [B07](../../user-stories/B-discovery/B07-explore-large-result-sets.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -34,11 +34,11 @@ Example: `{"workspace":"sre","pattern":"/knowledge/**/*.md","type":"file","limit
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC02 | Explore the filesystem |
-| UC03 | Search content |
-| UC13 | Resume work |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC02 | Explore the filesystem | Direct |
+| UC03 | Search content | Supporting |
+| UC13 | Resume work | Supporting |
 
 ## 3. References
 

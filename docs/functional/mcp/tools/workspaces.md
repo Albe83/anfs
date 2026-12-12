@@ -12,7 +12,7 @@
 
 **Description:** Discover workspaces you can access, their logical roots, supported capabilities, and applicable limits. Use this when beginning or resuming work or when the operating scope is unknown.
 
-**Priority:** P0. **Use cases:** UC01, UC13. **Stories:** A01, A03, H01.
+**Priority:** P0. **Use cases:** UC01, UC13. **Stories:** [A01](../../user-stories/A-orientation/A01-access-the-relevant-workspace.md), [A03](../../user-stories/A-orientation/A03-understand-capabilities-and-restrictions.md), [H01](../../user-stories/H-memory-continuity/H01-resume-after-an-interruption.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -29,10 +29,10 @@ Example: `{"limit":50}`.
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC01 | Access the workspace |
-| UC13 | Resume work |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC01 | Access the workspace | Direct |
+| UC13 | Resume work | Direct |
 
 ## 3. References
 

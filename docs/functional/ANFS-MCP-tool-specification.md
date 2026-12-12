@@ -32,26 +32,26 @@ This document defines candidate functional semantics, logical parameters, respon
 
 ## 3. Tool catalog
 
-| Tool | Agent-facing description | Domain | Priority | Use cases (direct and supporting) |
-|---|---|---|---|---|
-| [`workspaces`](mcp/tools/workspaces.md) | Discover accessible workspaces and their capabilities. | Orientation | P0 | UC01, UC13 |
-| [`stat`](mcp/tools/stat.md) | Inspect resource properties and metadata without retrieving content. | Orientation | P0 | UC04, UC10, UC11 |
-| [`list`](mcp/tools/list.md) | List directory entries. | Discovery | P0 | UC02, UC13 |
-| [`glob`](mcp/tools/glob.md) | Find resources matching a path pattern. | Discovery | P0 | UC02, UC03, UC13 |
-| [`grep`](mcp/tools/grep.md) | Find exact or regular-expression matches in file content. | Discovery | P0 | UC03 |
-| [`search`](mcp/tools/search.md) | Retrieve relevant content using lexical, semantic, or hybrid search. | Discovery | P1 | UC03, UC13, UC14 |
-| [`read`](mcp/tools/read.md) | Retrieve complete or partial resource content. | Content access | P0 | UC05, UC11, UC12, UC13, UC14 |
-| [`write`](mcp/tools/write.md) | Create a file or replace its entire content. | Content mutation | P0 | UC06, UC07, UC12, UC14 |
-| [`edit`](mcp/tools/edit.md) | Apply targeted changes to existing content. | Content mutation | P0 | UC07, UC14 |
-| [`append`](mcp/tools/append.md) | Add content without replacing existing data. | Content mutation | P1 | UC07, UC14 |
-| [`apply_patch`](mcp/tools/apply_patch.md) | Apply coordinated changes across multiple resources. | Content mutation | P1 | UC08 |
-| [`mkdir`](mcp/tools/mkdir.md) | Create a directory. | Namespace | P0 | UC09 |
-| [`move`](mcp/tools/move.md) | Move or rename a resource. | Namespace | P0 | UC09 |
-| [`copy`](mcp/tools/copy.md) | Create an independent copy of a resource. | Namespace | P1 | UC09, UC12 |
-| [`delete`](mcp/tools/delete.md) | Remove a resource from the namespace. | Namespace | P0 | UC09, UC14 |
-| [`set_metadata`](mcp/tools/set_metadata.md) | Update structured resource metadata. | Metadata | P1 | UC10, UC14 |
-| [`operation_status`](mcp/tools/operation_status.md) | Determine the outcome of an uncertain or pending operation. | Recovery | P0 | UC11, UC13 |
-| [`changes`](mcp/tools/changes.md) | Discover relevant resource changes since a known observation. | Awareness | P2 | UC15 |
+| Tool | Agent-facing description | Domain | Priority | Direct use cases | Supporting use cases |
+|---|---|---|---|---|---|
+| [`workspaces`](mcp/tools/workspaces.md) | Discover accessible workspaces and their capabilities. | Orientation | P0 | UC01, UC13 | — |
+| [`stat`](mcp/tools/stat.md) | Inspect resource properties and metadata without retrieving content. | Orientation | P0 | UC04, UC10, UC11 | — |
+| [`list`](mcp/tools/list.md) | List directory entries. | Discovery | P0 | UC02 | UC13 |
+| [`glob`](mcp/tools/glob.md) | Find resources matching a path pattern. | Discovery | P0 | UC02 | UC03, UC13 |
+| [`grep`](mcp/tools/grep.md) | Find exact or regular-expression matches in file content. | Discovery | P0 | UC03 | — |
+| [`search`](mcp/tools/search.md) | Retrieve relevant content using lexical, semantic, or hybrid search. | Discovery | P1 | UC03 | UC13, UC14 |
+| [`read`](mcp/tools/read.md) | Retrieve complete or partial resource content. | Content access | P0 | UC05 | UC11, UC12, UC13, UC14 |
+| [`write`](mcp/tools/write.md) | Create a file or replace its entire content. | Content mutation | P0 | UC06, UC07 | UC12, UC14 |
+| [`edit`](mcp/tools/edit.md) | Apply targeted changes to existing content. | Content mutation | P0 | UC07 | UC14 |
+| [`append`](mcp/tools/append.md) | Add content without replacing existing data. | Content mutation | P1 | UC07, UC14 | — |
+| [`apply_patch`](mcp/tools/apply_patch.md) | Apply coordinated changes across multiple resources. | Content mutation | P1 | UC08 | — |
+| [`mkdir`](mcp/tools/mkdir.md) | Create a directory. | Namespace | P0 | UC09 | — |
+| [`move`](mcp/tools/move.md) | Move or rename a resource. | Namespace | P0 | UC09 | — |
+| [`copy`](mcp/tools/copy.md) | Create an independent copy of a resource. | Namespace | P1 | UC09, UC12 | — |
+| [`delete`](mcp/tools/delete.md) | Remove a resource from the namespace. | Namespace | P0 | UC09 | UC14 |
+| [`set_metadata`](mcp/tools/set_metadata.md) | Update structured resource metadata. | Metadata | P1 | UC10 | UC14 |
+| [`operation_status`](mcp/tools/operation_status.md) | Determine the outcome of an uncertain or pending operation. | Recovery | P0 | UC11 | UC13 |
+| [`changes`](mcp/tools/changes.md) | Discover relevant resource changes since a known observation. | Awareness | P2 | UC15 | — |
 
 There are 18 candidate tools: 12 P0, 5 P1, and 1 P2. The P0 set plus `search` forms a proposed 13-tool initial functional baseline. Adding `copy` and `set_metadata` produces the proposed 15-tool first meaningful release. This is a prioritization hypothesis, not a binding roadmap. Priority applies to tools as a whole; individual modes can have different priorities (for example, exact grep is P0, regex is P1, and binary range editing is P2).
 
@@ -59,7 +59,7 @@ There are 18 candidate tools: 12 P0, 5 P1, and 1 P2. The P0 set plus `search` fo
 
 The overview is the entry point to the ANFS MCP functional specification. Each tool has its own document, linked in the catalog above. The [Shared Contract](mcp/shared-contract.md) is authoritative for common parameters, resource representations, response and error semantics, consistency, idempotency, large-content delivery, and MCP exposure and annotations. Individual tool specifications inherit the shared contract; tool-specific rules and examples are maintained only in the individual documents.
 
-The tool-to-use-case mapping in the catalog includes both primary capabilities and tools reused in composite workflows. The inverse mapping below preserves supporting conditions and validation gaps. Neither mapping implies that a single tool independently satisfies an entire use case.
+The catalog separates direct associations stated in the tool specifications from supporting associations in composite workflows. These roles describe the existing mapping, not independent proof of requirement satisfaction. The inverse mapping below preserves supporting conditions and validation gaps. Neither mapping implies that a single tool independently satisfies an entire use case.
 
 ## 5. Tool selection guide
 
@@ -71,7 +71,7 @@ The tool-to-use-case mapping in the catalog includes both primary capabilities a
 | Where does this exact error occur? | grep |
 | What do we know about this issue? | search |
 | How large is this file and has it changed? | stat |
-| What is in lines 100–150? | read |
+| What is in lines 100–149? | read |
 | Save this new artifact. | write |
 | Replace one known configuration value. | edit |
 | Add one journal entry. | append |
@@ -113,7 +113,7 @@ These are illustrative compositions, not mandatory sequences.
 | UC12 — Share artifacts | [`write`](mcp/tools/write.md), [`copy`](mcp/tools/copy.md), [`read`](mcp/tools/read.md); preexisting authorized areas and externally communicated references |
 | UC13 — Resume work | [`workspaces`](mcp/tools/workspaces.md), [`list`](mcp/tools/list.md), [`glob`](mcp/tools/glob.md), [`search`](mcp/tools/search.md), [`read`](mcp/tools/read.md), [`operation_status`](mcp/tools/operation_status.md) |
 | UC14 — Store and retrieve memory | [`write`](mcp/tools/write.md), [`edit`](mcp/tools/edit.md), [`append`](mcp/tools/append.md), [`set_metadata`](mcp/tools/set_metadata.md), [`search`](mcp/tools/search.md), [`read`](mcp/tools/read.md), [`delete`](mcp/tools/delete.md) |
-| UC15 — Detect [`changes`](mcp/tools/changes.md) | [`changes`](mcp/tools/changes.md) |
+| UC15 — Detect changes | [`changes`](mcp/tools/changes.md) |
 
 Cross-cutting stories: G04 applies to all tools; F01–F04 apply to mutations and relevant failures; I01/I02 require integration with harnesses and additional interfaces. The tool catalog alone does not establish traditional-tool compatibility, grant creation, durable notification delivery, or end-to-end large binary transfer. These are explicit validation gaps, not silently satisfied requirements.
 
@@ -156,10 +156,10 @@ Numerical targets remain in the functional analysis and require measurement. Thi
 |---|---|
 | MCP-D01 | Final tool names, descriptions, JSON Schemas, schema version and negotiated MCP compatibility. |
 | MCP-D02 | Canonical path rules, filter grammar, glob and regex dialect, metadata typing and reserved keys. |
-| MCP-D03 | Result budgets, pagination stability, supported text/derived representations, and precise coverage/freshness indicators. |
-| MCP-D04 | Large and binary content transfer protocol, acquisition of authorized upload/download references, integrity and completion semantics. |
-| MCP-D05 | Observation-token scope, preconditions, idempotency retention, and operation-status availability. |
-| MCP-D06 | Supported grouped/recursive operations, atomicity, subtree concurrency, and overwrite semantics. |
+| MCP-D03 | Result budgets, pagination stability, supported text/derived representations, representation identity across re-extraction, and precise coverage/freshness indicators. |
+| MCP-D04 | Large and binary content transfer protocol, acquisition and revocation of authorized upload/download references, integrity and completion semantics. |
+| MCP-D05 | Observation-token scope, preconditions, idempotency retention, caller-side operation identity persistence, and operation-status availability. |
+| MCP-D06 | Supported grouped/recursive operations, atomicity, subtree concurrency, partial outcomes, repeated paths in a group, same-path operations, and overwrite semantics. |
 | MCP-D07 | Search ranking modes, quality thresholds, and relevance score interpretation. |
 | MCP-D08 | Cross-workspace operations, explicit sharing/permission administration, revocation, and provenance disclosure. |
 | MCP-D09 | Change checkpoint retention, notification semantics and resynchronization. |

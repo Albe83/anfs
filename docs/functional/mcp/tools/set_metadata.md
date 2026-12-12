@@ -12,7 +12,7 @@
 
 **Description:** Set or remove structured user metadata without replacing file content. Use this to classify resources and support subsequent discovery.
 
-**Priority:** P1, proposed for initial release. **Use case:** UC10. **Stories:** E05, B06, G05, H02, H04.
+**Priority:** P1, proposed for initial release. **Use case:** UC10. **Stories:** [E05](../../user-stories/E-resource-management/E05-associate-structured-information.md), [B06](../../user-stories/B-discovery/B06-combine-discovery-criteria.md), [G05](../../user-stories/G-collaboration/G05-recognize-the-provenance-and-authority-of-information.md), [H02](../../user-stories/H-memory-continuity/H02-retain-selective-memory.md), [H04](../../user-stories/H-memory-continuity/H04-distinguish-temporary-materials-from-durable-knowledge.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -37,10 +37,10 @@ At least one change is required. The initial candidate uses top-level key assign
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC10 | Manage metadata |
-| UC14 | Store and retrieve memory |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC10 | Manage metadata | Direct |
+| UC14 | Store and retrieve memory | Supporting |
 
 ## 3. References
 

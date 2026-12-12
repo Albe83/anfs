@@ -12,7 +12,7 @@
 
 **Description:** Create a directory so that resources can be organized, including before files exist.
 
-**Priority:** P0. **Use case:** UC09. **Stories:** E01, G02.
+**Priority:** P0. **Use case:** UC09. **Stories:** [E01](../../user-stories/E-resource-management/E01-create-and-remove-directories.md), [G02](../../user-stories/G-collaboration/G02-work-in-isolation.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|
@@ -25,15 +25,15 @@ Example: `{"workspace":"sre","path":"/reports/2026","parents":true,"operation_id
 
 **Returns:** created directory and any created ancestor references.
 
-**Acceptance:** the new empty directory can be listed; existing incompatible resources cause a conflict; with parents false, missing parents cause an error. Parent creation behavior and rollback guarantees must be explicit. Repeating the same identified operation is not a new creation.
+**Acceptance:** the new empty directory can be listed; existing incompatible resources cause a conflict; with parents false, missing parents cause an error. Parent creation behavior, existing-directory behavior for a new operation identity, and rollback or partial-outcome guarantees must be explicit (MCP-D06). Repeating the same identified operation is not a new creation.
 
 ## 2. Use case traceability
 
 The tool contributes to the following use cases directly or as a supporting capability in a composite workflow. See the [complete tool/use-case mapping](../../ANFS-MCP-tool-specification.md#6-use-case-traceability) for supporting conditions and coverage limitations.
 
-| Use case | Agent goal |
-|---|---|
-| UC09 | Organize the namespace |
+| Use case | Agent goal | Role |
+|---|---|---|
+| UC09 | Organize the namespace | Direct |
 
 ## 3. References
 

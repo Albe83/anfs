@@ -10,7 +10,7 @@
 
 ## 1. Method
 
-The use cases are derived from the 47 user stories in the source document (original Italian source blob `cf66017145cf56e3c748f5c6156c6dc008a9db1aaacc5bcdbb818992da1859a7`). They are grouped by observable agent goals, not by APIs, internal components, or technologies. Associations do not represent a chronological sequence.
+The use cases are derived from the 47 user stories in the source document (original Italian source blob `cf66017145cf56e3c748f5c6156c6dc008a9db1aaacc5bcdbb818992da1859a7`). The current English individual story documents linked in the catalog below are authoritative; the original blob is retained as historical provenance only. Use cases are grouped by observable agent goals, not by APIs, internal components, or technologies. Associations do not represent a chronological sequence.
 
 Coding agents, research agents, SRE agents, document agents, and subagents are operating contexts of the same role. A second authorized agent may participate in collaboration use cases as another instance of that role. Human users and administrators are not yet modeled. The File Actors in the technical architecture are not external UML actors.
 
@@ -54,75 +54,27 @@ Mermaid provides a readable representation on GitHub, not native UML use case no
 
 To regenerate an export with PlantUML, run `plantuml -charset UTF-8 -tsvg ANFS-use-case-diagram.puml` from this directory with PlantUML installed.
 
-<details>
-<summary>PlantUML source</summary>
-
-```plantuml
-@startuml
-left to right direction
-actor "AI Agent" as A
-rectangle "Agent Native Filesystem" {
-  package "Access and discovery" {
-    usecase "UC01 — Access the workspace" as U01
-    usecase "UC02 — Explore the filesystem" as U02
-    usecase "UC03 — Search content" as U03
-    usecase "UC04 — Inspect a resource" as U04
-    usecase "UC05 — Read content" as U05
-  }
-  package "Resource management" {
-    usecase "UC06 — Create files" as U06
-    usecase "UC07 — Modify content" as U07
-    usecase "UC08 — Modify multiple files" as U08
-    usecase "UC09 — Organize the namespace" as U09
-    usecase "UC10 — Manage metadata" as U10
-    usecase "UC11 — Verify or recover an operation" as U11
-  }
-  package "Collaboration and continuity" {
-    usecase "UC12 — Share artifacts" as U12
-    usecase "UC13 — Resume work" as U13
-    usecase "UC14 — Store and retrieve memory" as U14
-    usecase "UC15 — Detect changes" as U15
-  }
-}
-A -- U01
-A -- U02
-A -- U03
-A -- U04
-A -- U05
-A -- U06
-A -- U07
-A -- U08
-A -- U09
-A -- U10
-A -- U11
-A -- U12
-A -- U13
-A -- U14
-A -- U15
-@enduml
-```
-
-</details>
+The standalone `.puml` file is the single maintained formal source; this document does not duplicate its contents.
 
 ## 3. Catalog and traceability
 
 | ID | Agent goal | Observable outcome | User stories |
 |---|---|---|---|
-| UC01 | Access the workspace | I know the scope, capabilities, and restrictions | A01, A03 |
-| UC02 | Explore the filesystem | I locate directories and paths using listing and globbing, including applicable instructions | A02, B01, B02, B07 |
-| UC03 | Search content | I find exact matches, regex matches, or semantic results, with stated filters, limits, and coverage | A02, B03, B04, B05, B06, B07, B08 |
-| UC04 | Inspect a resource | I know its properties, references, provenance, and available information without reading everything | C03, C06, G05 |
-| UC05 | Read content | I obtain all or part of the content, including non-textual content or derived representations, with verifiable consistency | A02, C01, C02, C04, C05, C06, F06 |
-| UC06 | Create files | I save new textual, binary, or large content | D01, D05 |
-| UC07 | Modify content | I replace, edit, append, or update portions of content | D02, D03, D04, D07, F02 |
-| UC08 | Modify multiple files | I coordinate a group of changes and know their outcome according to the stated guarantees | D06, F01, F02 |
-| UC09 | Organize the namespace | I create/remove directories, move, rename, copy, or delete resources | E01, E02, E03, E04 |
-| UC10 | Manage metadata | I associate and update structured information that can be used for discovery | E05, B06, C03 |
-| UC11 | Verify or recover an operation | I determine the outcome, recover from uncertain results, and compare observed states | F01, F02, F03, F04, F05 |
-| UC12 | Share artifacts | I publish references accessible to authorized recipients, with isolation and handover materials | G01, G02, G03 |
-| UC13 | Resume work | A new session retrieves confirmed materials and understands the state of the task | H01, G03 |
-| UC14 | Store and retrieve memory | I record selected knowledge, retrieve it by relevance, and distinguish temporary from durable resources | H02, H03, H04 |
-| UC15 | Detect changes | I can observe relevant changes and distinguish them from previously observed events | H05 |
+| UC01 | Access the workspace | I know the scope, capabilities, and restrictions | [A01](user-stories/A-orientation/A01-access-the-relevant-workspace.md), [A03](user-stories/A-orientation/A03-understand-capabilities-and-restrictions.md) |
+| UC02 | Explore the filesystem | I locate directories and paths using listing and globbing, including applicable instructions | [A02](user-stories/A-orientation/A02-locate-applicable-instructions.md), [B01](user-stories/B-discovery/B01-explore-a-directory.md), [B02](user-stories/B-discovery/B02-search-by-path-pattern.md), [B07](user-stories/B-discovery/B07-explore-large-result-sets.md) |
+| UC03 | Search content | I find exact matches, regex matches, or semantic results, with stated filters, limits, and coverage | [A02](user-stories/A-orientation/A02-locate-applicable-instructions.md), [B03](user-stories/B-discovery/B03-search-for-exact-text.md), [B04](user-stories/B-discovery/B04-search-using-regular-expressions.md), [B05](user-stories/B-discovery/B05-search-by-meaning.md), [B06](user-stories/B-discovery/B06-combine-discovery-criteria.md), [B07](user-stories/B-discovery/B07-explore-large-result-sets.md), [B08](user-stories/B-discovery/B08-understand-search-freshness-and-coverage.md) |
+| UC04 | Inspect a resource | I know its properties, references, provenance, and available information without reading everything | [C03](user-stories/C-reading/C03-inspect-without-reading-content.md), [C06](user-stories/C-reading/C06-cite-reproducible-evidence.md), [G05](user-stories/G-collaboration/G05-recognize-the-provenance-and-authority-of-information.md) |
+| UC05 | Read content | I obtain all or part of the content, including non-textual content or derived representations, with verifiable consistency | [A02](user-stories/A-orientation/A02-locate-applicable-instructions.md), [C01](user-stories/C-reading/C01-read-a-known-file.md), [C02](user-stories/C-reading/C02-read-only-a-portion.md), [C04](user-stories/C-reading/C04-access-non-textual-content.md), [C05](user-stories/C-reading/C05-retrieve-a-representation-useful-for-reasoning.md), [C06](user-stories/C-reading/C06-cite-reproducible-evidence.md), [F06](user-stories/F-verification-recovery/F06-read-a-consistent-state-during-processing.md) |
+| UC06 | Create files | I save new textual, binary, or large content | [D01](user-stories/D-content-mutation/D01-create-a-new-file.md), [D05](user-stories/D-content-mutation/D05-save-binary-or-large-artifacts.md) |
+| UC07 | Modify content | I replace, edit, append, or update portions of content | [D02](user-stories/D-content-mutation/D02-replace-content-in-full.md), [D03](user-stories/D-content-mutation/D03-make-targeted-text-modifications.md), [D04](user-stories/D-content-mutation/D04-append-information.md), [D07](user-stories/D-content-mutation/D07-modify-binary-ranges.md), [F02](user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md) |
+| UC08 | Modify multiple files | I coordinate a group of changes and know their outcome according to the stated guarantees | [D06](user-stories/D-content-mutation/D06-coordinate-modifications-across-multiple-files.md), [F01](user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md), [F02](user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md) |
+| UC09 | Organize the namespace | I create/remove directories, move, rename, copy, or delete resources | [E01](user-stories/E-resource-management/E01-create-and-remove-directories.md), [E02](user-stories/E-resource-management/E02-move-or-rename.md), [E03](user-stories/E-resource-management/E03-copy-for-experimentation.md), [E04](user-stories/E-resource-management/E04-delete-resources-that-are-no-longer-needed.md) |
+| UC10 | Manage metadata | I associate and update structured information that can be used for discovery | [E05](user-stories/E-resource-management/E05-associate-structured-information.md), [B06](user-stories/B-discovery/B06-combine-discovery-criteria.md), [C03](user-stories/C-reading/C03-inspect-without-reading-content.md) |
+| UC11 | Verify or recover an operation | I determine the outcome, recover from uncertain results, and compare observed states | [F01](user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md), [F02](user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md), [F03](user-stories/F-verification-recovery/F03-recover-after-a-lost-response.md), [F04](user-stories/F-verification-recovery/F04-distinguish-errors-and-limits.md), [F05](user-stories/F-verification-recovery/F05-verify-changes-made.md) |
+| UC12 | Share artifacts | I publish references accessible to authorized recipients, with isolation and handover materials | [G01](user-stories/G-collaboration/G01-share-an-artifact.md), [G02](user-stories/G-collaboration/G02-work-in-isolation.md), [G03](user-stories/G-collaboration/G03-hand-over-an-assignment-to-another-agent.md) |
+| UC13 | Resume work | A new session retrieves confirmed materials and understands the state of the task | [H01](user-stories/H-memory-continuity/H01-resume-after-an-interruption.md), [G03](user-stories/G-collaboration/G03-hand-over-an-assignment-to-another-agent.md) |
+| UC14 | Store and retrieve memory | I record selected knowledge, retrieve it by relevance, and distinguish temporary from durable resources | [H02](user-stories/H-memory-continuity/H02-retain-selective-memory.md), [H03](user-stories/H-memory-continuity/H03-retrieve-only-the-memory-i-need.md), [H04](user-stories/H-memory-continuity/H04-distinguish-temporary-materials-from-durable-knowledge.md) |
+| UC15 | Detect changes | I can observe relevant changes and distinguish them from previously observed events | [H05](user-stories/H-memory-continuity/H05-notice-relevant-changes.md) |
 
 UC13 and UC14 are composite use cases focused on agent value: they reuse creation, modification, search, reading, and metadata capabilities. They do not imply session management, agent orchestration, or a standalone memory subsystem. UC15 remains a P2 hypothesis and does not assume a particular notification mechanism.
 
@@ -130,14 +82,14 @@ UC13 and UC14 are composite use cases focused on agent value: they reuse creatio
 
 | Story | Application |
 |---|---|
-| G04 | All operations, including search, listing, and reference resolution, respect the authorized scope. |
-| F01 | Mutations make their outcomes observable. |
-| F02 | Conditional mutations prevent silent loss of updates. |
-| F03 | Mutations with uncertain outcomes can be verified or retried according to stated guarantees. |
-| F04 | Errors, unavailability, and limits are distinguishable within security rules. |
-| I01, I02 | Resources can be used through different tools and interfaces with stated consistency guarantees; these are not new persistence goals. |
+| [G04](user-stories/G-collaboration/G04-respect-permissions-in-all-forms-of-discovery.md) | All operations, including search, listing, and reference resolution, respect the authorized scope. |
+| [F01](user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md) | Mutations make their outcomes observable. |
+| [F02](user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md) | Conditional mutations prevent silent loss of updates. |
+| [F03](user-stories/F-verification-recovery/F03-recover-after-a-lost-response.md) | Mutations with uncertain outcomes can be verified or retried according to stated guarantees. |
+| [F04](user-stories/F-verification-recovery/F04-distinguish-errors-and-limits.md) | Errors, unavailability, and limits are distinguishable within security rules. |
+| [I01](user-stories/I-interoperability/I01-use-traditional-tools-on-files.md), [I02](user-stories/I-interoperability/I02-work-through-different-interfaces.md) | Resources can be used through different tools and interfaces with stated consistency guarantees; these are not new persistence goals. |
 
-**Coverage:** all 47 stories are represented in the catalog or cross-cutting requirements. Repeated stories indicate reuse or applicability across multiple use cases, not new requirements.
+**Traceability coverage:** all 47 stories are represented in the catalog or cross-cutting requirements. This is document mapping coverage, not implementation or acceptance-test coverage. Repeated stories indicate reuse or applicability across multiple use cases, not new requirements.
 
 ## 5. Functional detail of UC03 — Search content
 
@@ -160,7 +112,7 @@ flowchart LR
     P -.->|«extend»| S
 ```
 
-The first three are specializations of the search use case. Additional filters and subsequent pages are conditional extensions when requested. Coverage and freshness are observable search guarantees, not necessarily separate operations. Globbing belongs to UC02: it searches paths, not content. Hybrid search is one possible combination of criteria, not an implementation requirement.
+The [formal PlantUML source for this detail](ANFS-use-case-search.puml) represents the same relationships. The first three are specializations of the search use case. Additional filters and subsequent pages are conditional extensions when requested. Coverage and freshness are observable search guarantees, not necessarily separate operations. Globbing belongs to UC02: it searches paths, not content. Hybrid search is one possible combination of criteria, not an implementation requirement.
 
 ## 6. End-to-end scenarios
 
