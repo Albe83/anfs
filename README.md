@@ -10,6 +10,7 @@ ANFS is a proposed agent-oriented virtual filesystem. The current repository doc
 | [Use Case Diagram and Catalog](docs/functional/ANFS-use-case-diagram.md) | 15 agent-facing use cases, formal PlantUML sources and story traceability. |
 | [Use Case Specifications](docs/functional/use-cases/README.md) | 15 textual black-box behavior specifications, flows, acceptance traceability and interface review. |
 | [Business Rules](docs/functional/business-rules/README.md) | 15 derived shared functional rules linked to source criteria. |
+| [Conceptual Domain Model](docs/functional/ANFS-conceptual-domain-model.md) | Core entities, relationships, invariants and unresolved content-layout/authorization decisions. |
 | [MCP Tool Overview](docs/functional/ANFS-MCP-tool-specification.md) | 18 candidate tools, priorities, bidirectional use-case mapping and open decisions. |
 | [MCP Shared Contract](docs/functional/mcp/shared-contract.md) | Common interface semantics, error handling, consistency and recovery. |
 | [Individual Tool Specifications](docs/functional/mcp/tools/) | Tool-specific functional contracts. |

@@ -1,0 +1,31 @@
+@startuml
+title ANFS - Conceptual Domain Model
+hide methods
+hide attributes
+skinparam classAttributeIconSize 0
+class Actor <<authorization subject>>
+class Grant <<authorization relationship>>
+class Workspace <<authorization boundary>>
+class FileObject <<logical resource>>
+class ContentObject <<immutable content>>
+Actor "1" -- "0..*" Grant : receives
+Workspace "1" -- "0..*" Grant : scopes
+Workspace "1" *-- "0..*" FileObject : owns
+FileObject "0..*" -- "0..*" ContentObject : references
+note right of ContentObject
+  Immutable payload on S3.
+  Reverse multiplicity allows proposed
+  sharing and reuse; scope is open.
+end note
+note right of FileObject
+  Zero content references may represent
+  a directory marker (candidate).
+  Multiple references: layout and/or
+  history semantics remain open.
+end note
+note left of Grant
+  Permitted operations within
+  one workspace.
+  Grant lifecycle and policy are open.
+end note
+@enduml
