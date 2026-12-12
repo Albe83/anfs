@@ -1,0 +1,42 @@
+@startuml
+left to right direction
+actor "AI Agent" as A
+rectangle "Agent Native Filesystem" {
+  package "Accesso e discovery" {
+    usecase "UC01 — Accedere al workspace" as U01
+    usecase "UC02 — Esplorare il filesystem" as U02
+    usecase "UC03 — Cercare contenuti" as U03
+    usecase "UC04 — Ispezionare una risorsa" as U04
+    usecase "UC05 — Leggere contenuti" as U05
+  }
+  package "Gestione delle risorse" {
+    usecase "UC06 — Creare file" as U06
+    usecase "UC07 — Modificare contenuti" as U07
+    usecase "UC08 — Modificare più file" as U08
+    usecase "UC09 — Organizzare il namespace" as U09
+    usecase "UC10 — Gestire metadati" as U10
+    usecase "UC11 — Verificare o recuperare un'operazione" as U11
+  }
+  package "Collaborazione e continuità" {
+    usecase "UC12 — Condividere artefatti" as U12
+    usecase "UC13 — Riprendere il lavoro" as U13
+    usecase "UC14 — Conservare e recuperare memoria" as U14
+    usecase "UC15 — Rilevare modifiche" as U15
+  }
+}
+A -- U01
+A -- U02
+A -- U03
+A -- U04
+A -- U05
+A -- U06
+A -- U07
+A -- U08
+A -- U09
+A -- U10
+A -- U11
+A -- U12
+A -- U13
+A -- U14
+A -- U15
+@enduml
