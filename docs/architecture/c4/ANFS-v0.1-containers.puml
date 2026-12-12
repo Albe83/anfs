@@ -21,7 +21,7 @@ rectangle "ANFS - System boundary (v0.1 candidate)" {
   rectangle "MCPServer\n[Application / MCP BFF]\nOrchestration; dev authentication stub" as MCP <<Application>>
   rectangle "FileService\n[Application / Workspace and logical file state]\nDev authorization fake" as File <<Application>>
   rectangle "ContentService\n[Application / storage control plane]\nInternal ContentActor; authorization TBD" as Content <<Application>>
-  database "File State Store\n[Data store / technology TBD]" as State
+  database "File State Store\n[Data store / PostgreSQL v1 via Dapr]" as State
   database "Content Store\n[Data store / S3 (Ceph RGW candidate)]" as S3
 }
 Harness --> MCP : MCP tools
@@ -38,6 +38,6 @@ Blue cylinders = logical data stores
 Grey = external software system
 Solid arrows = control/dependency and direct data plane
 Dashed arrows = candidate inter-service coordination
-Internal transport and deployment topology TBD
+Dapr Service Invocation direction; application protocol and deployment TBD
 endlegend
 @enduml

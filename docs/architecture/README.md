@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.8 — architecture working draft |
+| Version | 0.9 — architecture working draft |
 | Date | December 12, 2026 |
 | Status | Microservice direction established; service boundaries and naming under review |
 | Scope | Service vocabulary, ownership, C4 context/container views and first component view |
@@ -41,6 +41,10 @@ Each BFF knows the ANFS services required for its client-facing operations, invo
 
 Hexagonal Architecture is the established internal design direction, first applied to MCPServer. The application core depends on ports and contains client-facing use-case orchestration; inbound protocol adapters invoke it and outbound adapters implement external dependency contracts. Service-owned domain rules and authorization remain outside the BFF. Derive boundaries from concrete operations, avoiding speculative interfaces and mandatory class-per-component mappings. Other services should use this pattern as a reference when their internal designs are refined; no existing actor component design is silently frozen or rewritten. See [MCPServer](services/MCPServer.md).
 
+### Dapr integration and persistence direction
+
+Use Dapr building blocks for suitable infrastructure integrations, especially Service Invocation, State Management, Actors and Bindings; retain application orchestration, Principal propagation and resource invariants in ANFS. PostgreSQL v1 (`state.postgresql`, version `v1`) is the FileService state-store direction for authoritative FileObjects and candidate Workspace persistence. A separately scoped transactional actor state store for ContentService is required when hosting ContentActor; PostgreSQL v1 is an initial candidate. MCPServer has no dedicated durable state store by default. S3 remains the authoritative payload store; direct scoped reads and signed create-only PUTs do not traverse Dapr bindings. See [Dapr integration and state-store architecture](dapr-integration.md) and [implementation notes](implementation/dapr-integration-implementation.md). Exact component names, runtime version, query adapter, transaction/concurrency protocol and event transport remain open.
+
 ## 3. C4 views
 
 C4 describes architecture at progressively finer levels of detail. Level 1 is system context; Level 2 zooms into applications and stores inside the system boundary. Levels 3 (components), 4 (code) and deployment/dynamic views will be added when useful. See the [official C4 model](https://c4model.com/) and its [context](https://c4model.com/diagrams/system-context) and [container](https://c4model.com/diagrams/container) guidance. C4 containers are logical deployable applications/data stores, not necessarily OCI containers or Kubernetes pods.
@@ -61,7 +65,7 @@ The context view depicts the target system and its external relationships. The v
 | AR-03 | Identity and policy integration | DM-06; trusted Principal supplied by authentication and propagated by BFFs to the invoked services. FileService constructs Principal–Action–Resource and enforces the PDP decision for its resources. ContentService is also expected to interact with the PDP for its own operations; resource projection, delegation, trust, and integration remain open. |
 | AR-04 | Workspace ownership | Ownership direction established: FileService owns Workspace definitions and their lifecycle. Static provisioning for foundation; no independent WorkspaceService in the current architecture. Administrative operations and provisioning persistence remain open. |
 | AR-05 | Mutation coordination | ContentActor is the per-content governance candidate within ContentService (Dapr virtual actors). FileActor and a separate CoordinationService remain open. Cross-service commit, operation recovery and reference/reclamation coordination are not yet selected. |
-| AR-06 | Persistence, eventing and discovery | S3-backed immutable content direction established; exact metadata store, messaging, search/index contracts and deployment remain to be formalized. |
+| AR-06 | Persistence, eventing and discovery | FileService: Dapr PostgreSQL v1 state store direction; separate actor state store candidate for ContentService. Dapr Service Invocation and appropriate bindings are the integration direction. SQL query adapter, concurrency, event transport, search/index contracts and deployment remain to be formalized. |
 | AR-07 | Payload transfer and lifecycle | Direct scoped service GET; signed create-only PUT preferred; digest-as-key; asynchronous RGW event adapter invokes ContentActor. Ceph Tentacle 20.2.5 is the validation baseline candidate; combined protocol must pass conformance. Safe GC and future processing remain open. See [Ceph RGW validation spike](validation/ceph-rgw-validation.md) and [implementation notes](implementation/ceph-rgw-content-implementation.md). |
 
 These identifiers are architectural review topics, not approved ADRs. Keep cross-references to DM and FR/MCP decisions; do not silently override the domain model. No implementation, deployment or infrastructure has been created.

@@ -61,7 +61,11 @@ These names describe intentions, not frozen RPCs, HTTP endpoints, implementation
 
 GetFile/ListFiles must support the relevant stat/list/read resolution behavior, including the distinction between real files and virtual directory prefixes. The table does not require distinct RPCs for these intents or a separate public operation to manipulate manifests. Exact response projections, revision/operation identity, pagination and state transitions are not decided here.
 
-## 5. Boundaries to refine
+## 5. Persistence direction
+
+FileService owns authoritative FileObjects as JSON documents persisted through Dapr State Management using the PostgreSQL v1 component (`state.postgresql`, version `v1`). Workspace persistence in the same service-owned store is a candidate; static provisioning remains sufficient initially. Use Dapr point reads and conditional state transactions where appropriate. Dapr state ETags are storage concurrency tokens, not automatically the public resource revision. A separate read-only query adapter within FileService is a candidate for prefix listing, glob, reference liveness and other queries beyond the alpha Dapr Query API. A PostgreSQL output binding or native driver may implement that adapter; never expose arbitrary SQL or let another service read FileService tables. Namespace collision protection and create-only semantics across multiple keys require a reviewed concurrency contract, not just per-key ETags. See [Dapr integration](../dapr-integration.md) and [implementation notes](../implementation/dapr-integration-implementation.md).
+
+## 6. Boundaries to refine
 
 - Content readiness evidence and reference commit: BFF drives ordinary logical mutation; establish trusted evidence and preserve readiness (AR-02/AR-07).
 - Trust and Principal propagation: request authentication between services, PDP integration, revocation and denial behavior (AR-03).
@@ -70,6 +74,6 @@ GetFile/ListFiles must support the relevant stat/list/read resolution behavior, 
 - Authoritative metadata persistence, query mechanism and event production (AR-06).
 - Internal liveness information and safe payload reclamation across the FileService/ContentService boundary (AR-07).
 
-No persistence technology, transport, internal component design, transaction algorithm or implementation is selected in this document. The C4 container view records the ownership direction; a component-level view can follow once internal responsibilities have been refined.
+PostgreSQL v1 is the state-store direction and Dapr Service Invocation the integration direction. Exact persistence layout, API transport, internal component design, transaction algorithm and implementation remain open. The C4 container view records the ownership direction; a component-level view can follow once internal responsibilities have been refined.
 
 [Architecture Overview](../README.md) · [v0.1 Container View](../c4/ANFS-v0.1-containers.md)

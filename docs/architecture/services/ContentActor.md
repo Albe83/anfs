@@ -45,7 +45,7 @@ ContentService is responsible for delegated authorization for its operations; th
 | Durable authorized write intent and recovery state | Ownership and persistence to be decided |
 | Scheduled governance | Candidate Dapr actor reminders |
 
-Prefer minimal actor application state. The Dapr actor runtime requires its supporting state infrastructure; this is distinct from a new authoritative content catalog. Durable correlation or recovery may need application state even if most object properties reside on S3. Neither an in-memory actor nor an S3 object tag is sufficient evidence of a committed file operation. An existing object can be reused by multiple independent write intents, so one pending tag or one object-created event cannot represent all operations.
+Prefer minimal actor application state. Configure a service-scoped transactional actor state store (`actorStateStore: true`); PostgreSQL v1 is the initial candidate, independent of FileService logical state. Dapr's actor runtime permits only one actor state store per application; this does not require a separate physical PostgreSQL cluster. Exact operational state and runtime configuration remain open. The Dapr actor runtime requires its supporting state infrastructure; this is distinct from a new authoritative content catalog. Durable correlation or recovery may need application state even if most object properties reside on S3. Neither an in-memory actor nor an S3 object tag is sufficient evidence of a committed file operation. An existing object can be reused by multiple independent write intents, so one pending tag or one object-created event cannot represent all operations.
 
 ## 5. Lifecycle coordination
 

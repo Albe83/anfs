@@ -72,13 +72,13 @@ Implement interfaces and invariants early, replace simulated dependencies increm
 
 | Responsibility | Proposed v0.1 treatment | Target evolution |
 |---|---|---|
-| FileObject persistence and namespace | Real | Durable authoritative file state |
+| FileObject persistence and namespace | Real Dapr PostgreSQL v1 state store direction | Durable authoritative file state; query and concurrency contracts to qualify |
 | Immutable content persistence | Real S3-backed storage (Ceph RGW candidate, subject to validation); ContentService governs access and verification; direct client/S3 transfers | Integrity, transfer and lifecycle hardening |
 | Authentication | Stub with controlled Principal identities used by MCPServer | Real authentication integration through a common BFF contract |
 | Authorization | Functional membership fake, allow and deny cases; FileService enforcement and ContentService access context to be refined | Delegated PDP, Cerbos preferred candidate |
 | Workspace provisioning | Static configuration owned by FileService | Review FileService administration contract |
 | Mutation coordination | Real correctness; ContentActor within ContentService is a foundation candidate; minimal actor state and completion/commit contract under review | Extend per-resource governance where justified; separate coordination service not assumed |
-| Event publication and consumers | Optional/test double where useful; no implied guarantee | Reliable events and functional consumers when required |
+| Event publication and consumers | Optional/test double where useful; evaluate RGW notification input binding or Pub/Sub | Reliable events and functional consumers when required |
 | Search and inference | Absent | Supported discovery and inference integration |
 | Content reclamation | Automated deletion deferred; retain payloads; tags may represent observed lifecycle status | Safe reclamation according to DM-07; per-content reminders/reconciliation are candidates |
 
