@@ -48,7 +48,11 @@ flowchart LR
     A --- U12 & U13 & U14 & U15
 ```
 
-Mermaid fornisce una rappresentazione leggibile su GitHub, non una notazione UML nativa per i casi d'uso. La seguente sorgente PlantUML esprime lo stesso modello con la notazione UML dedicata.
+Mermaid fornisce una rappresentazione leggibile su GitHub, non una notazione UML nativa per i casi d'uso. Il modello formale è mantenuto nel [sorgente PlantUML autonomo](ANFS-use-case-diagram.puml). La rappresentazione SVG sottostante è derivata dagli stessi 15 casi d'uso e associazioni; non è un export del renderer PlantUML. In caso di divergenza, fa riferimento il sorgente `.puml`.
+
+![Diagramma UML formale — AI Agent](ANFS-use-case-diagram.svg)
+
+Per rigenerare un export tramite PlantUML, da questa directory eseguire `plantuml -charset UTF-8 -tsvg ANFS-use-case-diagram.puml` con PlantUML installato.
 
 <details>
 <summary>Sorgente PlantUML</summary>
