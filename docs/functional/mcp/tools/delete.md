@@ -26,7 +26,7 @@ Example: `{"workspace":"sre","path":"/tmp/draft.md","expected_revision":"r_22","
 
 **Returns:** removed path(s) or bounded affected-resource summary and operation outcome.
 
-**Acceptance:** a deleted resource is no longer reachable through that path after success; unrelated resources remain unchanged. Under DM-02 removing the last descendant makes its unused non-root prefixes disappear. No persistent empty non-root directory exists to delete separately. A virtual directory with descendants is not implicitly removed recursively. Recursive deletion requires authorization over the affected resources and agreed subtree/precondition semantics. Logical deletion is not a promise of immediate physical erasure, secure wiping, or historical recovery.
+**Acceptance:** a deleted resource is no longer reachable through that path after success; unrelated resources remain unchanged. Under DM-02 removing the last descendant makes its unused non-root prefixes disappear. No persistent empty non-root directory exists to delete separately. A virtual directory with descendants is not implicitly removed recursively. Recursive deletion requires authorization over the affected resources and agreed subtree/precondition semantics. `expected_revision` is a FileObject observation for ordinary file removal; a virtual directory has no persisted FileObject revision. Do not expose recursive deletion until its subtree observation contract is defined. File deletion removes the FileObject's retained manifest references; DM-07 permits physical reclamation only after orphaning and safe-reclamation checks. Logical deletion is not a promise of immediate physical erasure, secure wiping, or historical recovery.
 
 ## 2. Use case traceability
 

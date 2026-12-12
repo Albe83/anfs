@@ -35,6 +35,10 @@ G = Given, W = When, T = Then.
 
 - **G** an action requires additional authorization; **W** I request it; **T** it is not executed before authorization, and I can distinguish that condition from a temporary error where policy permits.
 
+## Initial phase applicability — DM-06
+
+The initial Workspace membership policy does not distinguish read-only from writable membership. A03-AC01's specific read-only scenario requires action-specific authorization and is proposed for deferral pending DF01/DF06 review. A03-AC02 and authorization-denial behavior for supported operations remain applicable. The original P0 priority and criteria are retained. See [Functional Requirements Consolidation](../../ANFS-functional-requirements-consolidation.md).
+
 ## Traceability
 
 [Epic A](README.md) · [User Stories Overview](../../ANFS-user-stories-ai-agent.md) · [Source references](../../ANFS-user-stories-ai-agent.md#11-sources-and-traceability)

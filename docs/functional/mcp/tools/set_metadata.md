@@ -33,7 +33,7 @@ At least one change is required. The initial candidate uses top-level key assign
 
 **Returns:** updated resource revision and authorized resulting metadata; content revision remains unchanged for a metadata-only modification.
 
-**Acceptance:** unrelated metadata remains unchanged; original bytes remain unchanged; reserved or unauthorized attributes cannot be altered; stale resource revisions produce conflicts. Metadata claiming authority does not confer permissions.
+**Acceptance:** unrelated metadata remains unchanged; original bytes remain unchanged; reserved or unauthorized attributes cannot be altered; stale resource revisions produce conflicts. Metadata claiming authority does not confer permissions. Under DM-05, general metadata-only changes preserve the manifest map, active manifest and logical content revision. Workspace/path identity, manifest selection and contents, system revisions and trusted authorization attributes cannot be changed through this user metadata operation.
 
 ## 2. Use case traceability
 

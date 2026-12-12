@@ -55,7 +55,7 @@ Return distinguishable identities and roots. The agent selects the assigned work
 
 **At step(s):** 3.
 
-Expose applicable read-only or additional authorization restrictions where permitted. Resource-level authorization is still enforced on use.
+Expose applicable capabilities and additional authorization restrictions where permitted. Under DM-06, the initial membership-only policy does not promise read-only Workspace membership; the specific A03-AC01 scenario requires finer policy and is proposed for deferral. Actual authorization is enforced on use; capability information is advisory.
 
 **Related stories:** [A03](../user-stories/A-orientation/A03-understand-capabilities-and-restrictions.md).
 

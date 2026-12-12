@@ -35,7 +35,7 @@ Authorization and request validity are evaluated in the flows; these preconditio
 ## 3. Main success scenario (M)
 
 1. The agent identifies materials to share and intended authorized shared scope.
-2. The agent creates or copies selected artifact into that scope using relevant filesystem capability, or identifies an already accessible artifact.
+2. The agent creates a selected artifact in the shared Workspace, transfers it using authorized read/write if supported, or identifies an already accessible artifact. Native copy is currently same-Workspace only; cross-Workspace copy/move is an open extension. Do not imply that a same-Workspace copy changes visibility.
 3. ANFS confirms the artifact/reference and enforces destination access policy.
 4. The agent communicates the reference through its environment; ANFS need not provide messaging or task assignment.
 5. The recipient resolves the reference through its own authorized access and retrieves the artifact.
@@ -133,7 +133,7 @@ Additional rule-level traceability, including interoperability requirements, is 
 
 ## 9. Candidate interface mapping
 
-**Direct MCP tools:** [`copy`](../mcp/tools/copy.md)
+**Direct MCP tools:** [`copy`](../mcp/tools/copy.md) for same-Workspace duplication only; native cross-Workspace publication remains open. The supported read/write workflow may publish an artifact into a different authorized Workspace without a new tool.
 
 **Supporting MCP tools:** [`read`](../mcp/tools/read.md), [`write`](../mcp/tools/write.md)
 

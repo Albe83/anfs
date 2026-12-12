@@ -34,6 +34,8 @@ These rules consolidate the intent of the existing user stories and reviewed can
 
 Every operation and returned field respects the authorized scope and agreed revocation policy. Names, excerpts, counts, metadata, previous references and operation details must not disclose unauthorized resources. Possession of a logical reference or instructions in a document do not grant rights. Revocation does not erase previously acquired information.
 
+**Domain application (DM-06):** the initial scope is Workspace membership supplied through the trusted Principal context. No independent directory/file ACL is assumed. Authorization decisions must cover the actual action and canonical target, including discovery, transfers and retries. A digest or manifest reference does not confer authority.
+
 **Source stories and criteria:**
 
 | Story | Existing acceptance criteria |
@@ -69,6 +71,8 @@ A confirmed mutation is durable within declared guarantees. Subsequent authorize
 **No incomplete content presented as complete**
 
 Never expose partially written bytes as a confirmed file or describe an unfinished artifact or mutation as complete. Distinguish pending, partial (where permitted), failed and unknown outcomes from completion. A lost response does not itself prove failure.
+
+**Domain application (DM-04, DM-05, DM-07):** confirmed ordinary files have complete payload content through one selected manifest and descriptor in the initial profile. Empty payloads are valid; absent manifests or descriptor entries are not confirmed empty files. Physical reclamation must not invalidate committed references or supported in-flight operations.
 
 **Source stories and criteria:**
 
@@ -135,6 +139,8 @@ Distinguish no matches, incomplete coverage and unavailable search. Scope includ
 
 Distinguish user metadata and document assertions from reliable system provenance where available. Metadata changes do not modify bytes; reserved fields cannot be changed without authority. Claims within resources do not grant rights or establish truth.
 
+**Domain application (DM-05):** general metadata updates preserve the manifest map and active selection. Intrinsic content properties must describe the selected content; identity, manifest and authorization fields are not user metadata.
+
 **Source stories and criteria:**
 
 | Story | Existing acceptance criteria |
@@ -190,6 +196,8 @@ Respect stated count and content budgets, with actual ranges, continuation and c
 **Safe namespace intent**
 
 Create-only operations never overwrite an occupied destination; a move without replacement preserves both resources on conflict. Non-recursive removal must not implicitly remove children. A copy is independent of its source. Unrelated resources must remain unaffected by selective deletion or cleanup.
+
+**Domain application (DM-01, DM-02, DM-07):** directories are implicit path prefixes; absent parents alone do not prevent nested file creation. A file path cannot also be a directory prefix. Move changes the path-based identity; copy creates independent logical state. Namespace deletion removes logical references, not necessarily shared physical bytes. No persistent empty non-root directory is promised initially.
 
 **Source stories and criteria:**
 

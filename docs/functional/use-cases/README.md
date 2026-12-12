@@ -51,7 +51,7 @@ The new use case flows were compared with the existing candidate tool catalog an
 | Continuity and memory | UC12–UC14 | No mandatory remember, recall, handover or task-management tools. Existing authorized primitives compose workflows; validate actual harness integration. | DF08, DF10, MCP-D08, MCP-D10 |
 | Change awareness | UC15 | P2: choose supported observation/checkpoint semantics, retention, deduplication and recovery; no assumed live event channel. | DF11, MCP-D09 |
 
-The existing 18-tool catalog and original priorities are retained; DM-02 defers mkdir from initial exposure. The UCS portion of GAP-08 in the historical [Documentation Consistency Review](../ANFS-documentation-review.md#4-remaining-design-and-validation-gaps) has now been drafted; review, decision closure, JSON Schema and harness validation remain open. No P0/P1/P2 mode is promoted by this document.
+The existing 18-tool catalog and original priorities are retained; DM-02 defers mkdir from initial exposure. The [Functional Requirements Consolidation](../ANFS-functional-requirements-consolidation.md) records DM-01–DM-07 impacts, mode-level scope limits and the remaining product/contract decisions. It does not claim delivery or approve a release. The UCS portion of GAP-08 in the historical [Documentation Consistency Review](../ANFS-documentation-review.md#4-remaining-design-and-validation-gaps) has now been drafted; review, decision closure, JSON Schema and harness validation remain open. No P0/P1/P2 mode is promoted by this document.
 
 ## Next review gate
 
