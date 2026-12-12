@@ -20,8 +20,10 @@ note right of ContentObject
   Immutable payload on S3.
   Identity: cryptographic digest of bytes.
   Algorithm and physical key remain open.
-  Reverse multiplicity allows proposed
-  sharing and reuse; scope is open.
+  All retained manifest references count.
+  Zero references: logical orphan (DM-07).
+  Safe physical reclamation is separate.
+  Storage scope and GC mechanics are open.
 end note
 note right of FileObject
   Identity: Workspace + canonical full path

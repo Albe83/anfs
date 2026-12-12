@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.7 — draft for review |
+| Version | 0.8 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -30,7 +30,7 @@ classDiagram
     ContentDescriptor "0..*" --> "1" ContentObject : identifies
 ```
 
-[Formal PlantUML source](ANFS-conceptual-domain-model.puml). The diagram includes the externally supplied Principal authorization context (DM-06) and candidate reverse ContentObject multiplicity. The Principal-to-Workspace dependency expresses authorized scope, not an ANFS-owned persistent association. Composition expresses exclusive logical FileObject membership and embedded manifest/descriptor ownership, not a prescribed deletion transaction or physical storage relationship. Manifests are immutable embedded values identified by digest within their owning FileObject; descriptors are embedded values. Neither has a separate persistence lifecycle or public API. The active association selects a member of the owning map, not a separately stored manifest. The previous association is logical ancestry and does not guarantee retention of the predecessor. The initial regular-file profile requires one retained manifest and one descriptor.
+[Formal PlantUML source](ANFS-conceptual-domain-model.puml). The diagram includes the externally supplied Principal authorization context (DM-06) and the ContentObject reachability relationship (DM-07). The Principal-to-Workspace dependency expresses authorized scope, not an ANFS-owned persistent association. Composition expresses exclusive logical FileObject membership and embedded manifest/descriptor ownership, not a prescribed deletion transaction or physical storage relationship. Manifests are immutable embedded values identified by digest within their owning FileObject; descriptors are embedded values. Neither has a separate persistence lifecycle or public API. The active association selects a member of the owning map, not a separately stored manifest. The previous association is logical ancestry and does not guarantee retention of the predecessor. The initial regular-file profile requires one retained manifest and one descriptor.
 
 ## 3. Core entities
 
@@ -71,7 +71,7 @@ Principal denotes the security subject, independently of the AI Agent use-case a
 | ContentManifest → ContentDescriptor | 0..* | General model; initial regular-file profile requires exactly one descriptor |
 | ContentDescriptor → ContentObject | Exactly 1 | Content-addressed reference, not payload ownership |
 | FileObject → ContentObject | 0..* (derived through manifests) | Initial ordinary-file profile has one active manifest with one descriptor; zero-reference semantics reserved |
-| ContentObject → FileObject | 0..* | Candidate: immutable content reuse and temporarily/unreferenced content; sharing scope remains open |
+| ContentObject → FileObject | 0..* | Derived from all retained manifest descriptors; zero references identifies a logical orphan (DM-07). Physical reuse scope remains open. |
 | Principal → authorized Workspace identities | 0..* | Trusted authorization context provided by the authentication system (DM-06), not a persistent ANFS Grant relation |
 
 A FileObject does not belong to multiple workspaces. Sharing content does not mean sharing the same logical FileObject. The reverse ContentObject multiplicity permits, but does not require, deduplication and copy-on-write. ContentObject existence without a live reference is not an entitlement to retain it indefinitely.
@@ -234,6 +234,30 @@ A confirmed mutation replaces or updates the manifest map and active selection a
 
 A resource-state observation and content-state observation are distinct (see the [MCP Shared Contract](mcp/shared-contract.md)). Content immutability does not imply historical version access or indefinite retention of unreferenced content. Logical FileObject identity changes on relocation; content identity is independent.
 
+### 7.1 Content lifecycle and reclamation — DM-07
+
+**Decision (product-owner direction):** a ContentObject is logically orphaned when no ContentDescriptor in any retained ContentManifest of any FileObject references its identity. All retained manifests count, irrespective of active selection, predecessor-chain reachability, Workspace membership or the caller's authorization scope. A retained historical manifest therefore keeps its referenced content live. Removing the active selection alone does not remove a reference.
+
+The conceptual liveness predicate is:
+
+```text
+Live(content_id) =
+  exists file in FileObjects,
+         manifest in file.manifests.values(),
+         descriptor in manifest.objects:
+    descriptor.content_identity == content_id
+
+Orphan(content_id) = not Live(content_id)
+```
+
+This predicate describes logical reachability, not an implementation query or a requirement to maintain reference counts. In a physically shared content pool, all FileObjects whose descriptors resolve to that pool must be considered, including those in different Workspaces. If the same digest is represented in independently isolated storage domains, reclamation of a particular physical representation must be evaluated against the references that depend on that representation. Physical reuse and isolation policy remain open under DM-03.
+
+Copy may add references to the same immutable payload; a move preserves its content references. Replacing content in the initial single-manifest profile removes references no longer retained. Metadata-only changes do not affect reachability. Deleting a FileObject removes its manifest references, and a future retention policy removes the references of the discarded manifests. A repeated descriptor or a reference in any other retained manifest prevents orphaning.
+
+Logical orphaning establishes eligibility for garbage collection, not an instruction to delete immediately. A newly uploaded payload awaiting association may have no committed FileObject reference. An orphan may become live again before reclamation. The physical deletion mechanism must therefore protect valid in-flight uploads, reads, transfers and reference commits, and ensure that deletion cannot invalidate a concurrently established committed reference. A stale observation of zero references is insufficient to guarantee safe deletion. These are implementation correctness requirements; no additional persistent domain entity, lease mechanism, reference counter, retention interval, scan strategy, execution cadence or transaction protocol is selected by this decision.
+
+Physical deletion is distinct from namespace deletion and is not a promise of immediate secure erasure. ANFS does not expose a separate user operation for deleting a ContentObject by digest. Future history retention determines which manifests remain part of the live set; garbage collection does not independently select which versions to retain.
+
 ## 8. Authorization direction — DM-06
 
 **Decision (approved product-owner direction):** delegate authorization decisions through a Principal–Action–Resource contract. Workspace remains the initial authorization boundary. The authentication system supplies the trusted Principal description, including the identities of Workspaces the Principal is authorized to access. ANFS does not need to own a persistent Principal or Grant entity, or maintain Workspace, directory or FileObject ACLs in the initial model. Cerbos is the preferred candidate policy decision point; the engine selection, integration and concrete policies will be refined during technical architecture.
@@ -282,16 +306,18 @@ Future policy refinement may use additional trusted Principal and Resource attri
 - The initial ordinary-file profile requires one retained, active manifest and one descriptor. General metadata is not versioned; historical content and multi-object layouts are not initially exposed. Empty collections are reserved and distinct from a zero-byte payload.
 - Initial directories are virtual path prefixes; the Workspace root always exists. No persistent empty non-root directory or directory-marker FileObject is required (DM-02).
 
+- A ContentObject is logically orphaned only when no descriptor in any retained manifest of any FileObject references it. Orphan status permits consideration for reclamation, not immediate physical deletion (DM-07).
+
 ### Candidate refinements for review
 
 - Cerbos is the preferred candidate for delegated policy evaluation; concrete membership policies, authorization context schemas and integration mechanisms remain to be refined.
 - ContentObjects may be referenced by multiple FileObjects; the scope of reuse is undecided.
 - An explicit layout discriminator and descriptor fields such as digest and payload size are candidate schema refinements; zero-reference semantics and future multi-object reconstruction remain open.
-- Namespace deletion and physical content reclamation are distinct concerns.
+- Garbage collection strategy, transient-reference protection and physical deletion scheduling remain technical decisions.
 
 ## 10. Conceptual decision register
 
-DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. DM-04 selects the embedded manifest and initial single-descriptor profile. DM-05 approves the digest-keyed manifest map, active selection and predecessor model with history disabled in the initial phase. DM-06 establishes the delegated authorization direction and authentication-supplied Principal context. Remaining details are tracked below; DM-07 remains open.
+DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. DM-04 selects the embedded manifest and initial single-descriptor profile. DM-05 approves the digest-keyed manifest map, active selection and predecessor model with history disabled in the initial phase. DM-06 establishes the delegated authorization direction and authentication-supplied Principal context. DM-07 establishes the reachability criterion for logical orphaning. All seven conceptual decisions have an established direction; remaining details are tracked below.
 
 | ID | Decision | Relationship to existing analysis |
 |---|---|---|
@@ -301,9 +327,9 @@ DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for t
 | DM-04 | **Decided:** embedded ContentManifest value object with 0..* descriptors; initial profile limits cardinality to one, with exactly one for ordinary files including zero-byte files. Empty arrays are distinct and reserved. Layout encoding, zero-reference semantics, multi-object reconstruction and logical-content identity remain open. | C01, C02, D05, D07, BR-008, MCP-D03, MCP-D04, DM-05, DM-07 |
 | DM-05 | **Decided:** digest-keyed embedded manifest map, explicit active key and optional predecessor identity; general metadata remains current-state only. Initial profile retains one manifest, without historical retrieval. Canonicalization, retention, restore, branching and history-aware copy/delete semantics remain open. | DM-04, DM-07, DF07, F06, MCP-D05 |
 | DM-06 | **Direction approved:** delegated Principal–Action–Resource authorization, initial Workspace membership policy, trusted Principal description supplied by authentication, no required persistent Principal/Grant or file/directory ACLs. Cerbos is the preferred candidate. Policy granularity, authentication integration, revocation, administration and cross-Workspace publication remain open. | G01–G04, UC12, DF06, MCP-D04, MCP-D08 |
-| DM-07 | Unreferenced immutable content reclamation, incomplete transfers and safe reference lifetime. | D05, F01, F03, MCP-D04, MCP-D05 |
+| DM-07 | **Decided:** logical orphaning occurs only when no descriptor in any retained manifest of any FileObject references the ContentObject. Orphaning is distinct from safe physical deletion. Physical storage scope, garbage collection mechanism, in-flight protection and retention/scheduling remain open. | D05, F01, F03, MCP-D04, MCP-D05 |
 
-Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope; DM-04 records the embedded-manifest choice; DM-05 records the approved history-ready map and initial single-manifest profile; DM-06 records the approved authorization direction, with technical details deferred. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
+Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope; DM-04 records the embedded-manifest choice; DM-05 records the approved history-ready map and initial single-manifest profile; DM-06 records the approved authorization direction, with technical details deferred; DM-07 records the logical orphaning criterion, with safe reclamation mechanics deferred. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
 
 ## 11. Related documentation
 
