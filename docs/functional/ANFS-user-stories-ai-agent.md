@@ -88,338 +88,132 @@ The workflow is cyclic: it does not assume that an agent explores every file bef
 
 Each story is expressed in the first person. Example paths are illustrative and do not impose a predefined structure. G = Given, W = When, T = Then. O/E labels distinguish documented observations from product proposals; the criteria are always ANFS functional hypotheses, not transcriptions of harness tools.
 
+The catalog is organized into nine epics. Each story has its own Markdown document with machine-readable YAML front matter, original wording, stable acceptance-criterion identifiers, and traceability. The epic indexes and the tables below provide navigation; the individual stories are authoritative. Use-case and tool mappings reflect the existing candidate specifications, not implementation prescriptions. Cross-cutting requirements are marked explicitly.
+
+### Epic overview
+
+| Epic | Objective | Stories | Acceptance criteria |
+|---|---|---:|---:|
+| [A](user-stories/A-orientation/README.md) | Orient myself and understand my scope | 3 | 6 |
+| [B](user-stories/B-discovery/README.md) | Explore and locate information | 8 | 17 |
+| [C](user-stories/C-reading/README.md) | Read and understand | 6 | 13 |
+| [D](user-stories/D-content-mutation/README.md) | Create and modify | 7 | 14 |
+| [E](user-stories/E-resource-management/README.md) | Organize resources and metadata | 5 | 11 |
+| [F](user-stories/F-verification-recovery/README.md) | Verify, manage conflicts, and recover | 6 | 12 |
+| [G](user-stories/G-collaboration/README.md) | Collaborate and protect context | 5 | 10 |
+| [H](user-stories/H-memory-continuity/README.md) | Persistence, memory, and continuity | 5 | 10 |
+| [I](user-stories/I-interoperability/README.md) | Operational interoperability | 2 | 4 |
+| **Total** | | **47** | **97** |
+
 ### Epic A — Orient myself and understand my scope
 
-#### A01 — Access the relevant workspace | P0 · O [H1,H4,H9]
-**As an AI Agent**, I want to know the assigned workspace and its scope, so that I do not confuse data from different assignments.
+[Epic index](user-stories/A-orientation/README.md)
 
-**Situation:** I receive an assignment for a project, but I do not yet know its directory tree.
-
-- **G** I have access to two distinct workspaces; **W** I open the one for my task; **T** I can identify its root and distinguish its paths from those of the other workspace.
-- **G** I do not have access to a workspace; **W** I attempt to explore it; **T** I obtain no confidential information about its contents.
-
-#### A02 — Locate applicable instructions | P0 · O [H2,H5,H8]
-**As an AI Agent**, I want to locate documents containing instructions for the project and the specific area in which I operate, so that I can respect conventions and constraints before acting.
-
-**Situation:** I need to modify a component that has specific rules in addition to general ones.
-
-- **G** instructions exist at the root and in a subdirectory; **W** I look for instructions relevant to the path; **T** I can locate and read both, together with their respective scopes.
-- **G** no instruction document is available; **W** I search for it; **T** I can distinguish an absence of results from an inability to perform the search.
-
-The harness determines instruction precedence; file content alone does not confer authority.
-
-#### A03 — Understand capabilities and restrictions | P0 · O [H1,H7]
-**As an AI Agent**, I want to know which operations I can attempt and what limits apply, so that I do not construct an impossible plan.
-
-- **G** I can read but cannot modify an area; **W** I inspect the exposed capabilities or attempt a modification; **T** I receive an understandable outcome and the content remains unchanged.
-- **G** an action requires additional authorization; **W** I request it; **T** it is not executed before authorization, and I can distinguish that condition from a temporary error where policy permits.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| A01 | [Access the relevant workspace](user-stories/A-orientation/A01-access-the-relevant-workspace.md) | P0 | O [H1,H4,H9] |
+| A02 | [Locate applicable instructions](user-stories/A-orientation/A02-locate-applicable-instructions.md) | P0 | O [H2,H5,H8] |
+| A03 | [Understand capabilities and restrictions](user-stories/A-orientation/A03-understand-capabilities-and-restrictions.md) | P0 | O [H1,H7] |
 
 ### Epic B — Explore and locate information
 
-#### B01 — Explore a directory | P0 · O [H4,H6,H9]
-**As an AI Agent**, I want to know the immediate children of a directory and distinguish files from subdirectories, so that I can map the project without reading every file.
+[Epic index](user-stories/B-discovery/README.md)
 
-- **G** `/project` contains files and subdirectories; **W** I request a non-recursive listing; **T** I receive the visible children without deeper descendants.
-- **G** a directory is empty; **W** I explore it; **T** I receive an empty list distinguishable from a nonexistent path, subject to access policy.
-
-#### B02 — Search by path pattern | P0 · O [H4,H6,H9]
-**As an AI Agent**, I want to locate files matching a known pattern, including recursive patterns, so that I can avoid manually traversing the tree.
-
-- **G** `/README.md`, `/a/b.md`, and `/a/b.txt` exist; **W** I search for `/**/*.md`; **T** I obtain the first two paths and not the third, once per path.
-- **G** files exist at different depths; **W** I search for `/*.md`; **T** I receive only Markdown files at the root.
-- **G** I specify a subtree and a rule for hidden entries; **W** I search; **T** the results respect both constraints.
-
-The full pattern syntax (case sensitivity, escaping, classes, alternatives) remains to be agreed; the examples establish the required behavior of `*` and `**`.
-
-#### B03 — Search for exact text | P0 · O [H4,H6,H9]
-**As an AI Agent**, I want to find literal occurrences of text across files, so that I can locate references to errors, symbols, identifiers, or configurations.
-
-- **G** `ERR_AUTH_401` occurs in three visible files; **W** I search for that string within a scope containing two of them; **T** I receive the two relevant matches, with a path and a verifiable position or excerpt.
-- **G** I search for `a.b` in literal mode; **W** I execute the search; **T** the dot is not treated as a wildcard.
-
-#### B04 — Search using regular expressions | P1 · O [H4,H6,H9]
-**As an AI Agent**, I want to find occurrences that match a textual pattern, so that I can locate configurations and constructs without knowing every variant.
-
-- **G** `timeout=30`, `timeout=60`, and `timeout=auto` exist; **W** I search for `timeout=[0-9]+`; **T** I receive the first two matches, not the third.
-- **G** the pattern is invalid or exceeds search limits; **W** I submit it; **T** I receive an explicit error or partial outcome, not a misleading empty list.
-
-#### B05 — Search by meaning | P1 · E [H9 as inspiration]
-**As an AI Agent**, I want to find conceptually relevant information even when I do not know the exact words, so that I can retrieve knowledge from an unfamiliar workspace.
-
-- **G** a runbook collection includes a text about certificate renewal and unrelated content; **W** I search for ways to prevent outages caused by TLS expiration; **T** the relevant text appears among the top results according to an agreed quality threshold, and I can access the corresponding evidence.
-- **G** no content is sufficiently relevant; **W** I search; **T** the result is not presented as conclusive evidence of an answer.
-
-Quality must be measured on an assessed corpus; infallible understanding is not promised.
-
-#### B06 — Combine discovery criteria | P1 · E
-**As an AI Agent**, I want to narrow searches by path, format, metadata, and matching mode, so that I can reduce noise and subsequent calls.
-
-- **G** I have documentation and logs across several subtrees; **W** I search for BGP issues exclusively in Markdown files under `/runbooks` marked as validated; **T** no result violates those constraints.
-- **G** both an exact identifier and a natural-language description are relevant; **W** I request a combined search; **T** I can obtain evidence attributable to both without assuming that their scores use the same scale.
-
-#### B07 — Explore large result sets | P0 · O [H6,H9]
-**As an AI Agent**, I want to control result volume and continue exploration, so that I can respect my context budget.
-
-- **G** a search finds 230 paths in an unchanged state; **W** I request pages of 100; **T** I can obtain all paths without duplicates or omissions and recognize the final page.
-- **G** a search stops because of limits or errors; **W** I receive the result; **T** I can distinguish a complete result, a partial result, and no matches.
-
-#### B08 — Understand search freshness and coverage | P1 · E
-**As an AI Agent**, I want to understand whether content search reflects recent changes and which resources are not searchable, so that I do not mistake an absence of results for an absence of information.
-
-- **G** I have just saved a file; **W** I search for it before it becomes available through content discovery; **T** I can recognize that search may be incomplete and still locate the file by path.
-- **G** a file cannot be analyzed or is excluded; **W** I search within the relevant scope; **T** coverage is not declared complete if that file was not considered, without disclosing unauthorized resources.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| B01 | [Explore a directory](user-stories/B-discovery/B01-explore-a-directory.md) | P0 | O [H4,H6,H9] |
+| B02 | [Search by path pattern](user-stories/B-discovery/B02-search-by-path-pattern.md) | P0 | O [H4,H6,H9] |
+| B03 | [Search for exact text](user-stories/B-discovery/B03-search-for-exact-text.md) | P0 | O [H4,H6,H9] |
+| B04 | [Search using regular expressions](user-stories/B-discovery/B04-search-using-regular-expressions.md) | P1 | O [H4,H6,H9] |
+| B05 | [Search by meaning](user-stories/B-discovery/B05-search-by-meaning.md) | P1 | E [H9 as inspiration] |
+| B06 | [Combine discovery criteria](user-stories/B-discovery/B06-combine-discovery-criteria.md) | P1 | E |
+| B07 | [Explore large result sets](user-stories/B-discovery/B07-explore-large-result-sets.md) | P0 | O [H6,H9] |
+| B08 | [Understand search freshness and coverage](user-stories/B-discovery/B08-understand-search-freshness-and-coverage.md) | P1 | E |
 
 ### Epic C — Read and understand
 
-#### C01 — Read a known file | P0 · O [H1,H4,H6]
-**As an AI Agent**, I want to read a file through a known reference, so that I can acquire the information required for my task.
+[Epic index](user-stories/C-reading/README.md)
 
-- **G** a file contains UTF-8 text with non-ASCII characters; **W** I read it in full; **T** I obtain the correct content without undisclosed alterations.
-- **G** the file is empty; **W** I read it; **T** I receive valid empty content, not a missing-resource error.
-
-#### C02 — Read only a portion | P0 · O [H6]
-**As an AI Agent**, I want to read a textual or binary range without retrieving the entire file, so that I can investigate large content with a limited budget.
-
-- **G** a log contains 100,000 lines; **W** I request lines 500–550; **T** I receive exactly that range, with numbering or references sufficient to continue.
-- **G** a binary file exceeds 1 MiB; **W** I request 1024 bytes from a valid offset; **T** I obtain the requested 1024 bytes, not the entire file.
-- **G** a range extends beyond the end of the file; **W** I read it; **T** I can recognize the end of the content and any portion returned.
-
-#### C03 — Inspect without reading content | P0 · O [H6,H9]
-**As an AI Agent**, I want to know a resource's properties before reading it, so that I can choose an appropriate way to process it.
-
-- **G** a file is available; **W** I request its properties; **T** I receive at least its resource type, size, and available time-related information without receiving the file bytes.
-- **G** the format cannot be identified with certainty; **W** I inspect it; **T** uncertainty is explicit and no invented type is assigned.
-
-#### C04 — Access non-textual content | P0 · O [H3,H6]
-**As an AI Agent**, I want to access images, PDFs, archives, and other binary data, so that I can forward them to the appropriate tool.
-
-- **G** a PNG is accessible; **W** I request its content; **T** I can obtain the bytes or a usable reference to retrieve them without loss.
-- **G** my environment cannot interpret a particular format; **W** I attempt to read it as text; **T** I receive an explicit outcome that allows me to select another tool; the original file remains available.
-
-#### C05 — Retrieve a representation useful for reasoning | P1 · E [H3,H6 as inspiration]
-**As an AI Agent**, I want to obtain a textual or visual representation of a document when available, so that I can understand it without always manipulating its original format.
-
-- **G** a PDF has extracted text available; **W** I request the representation; **T** I can trace it back to the document and, when available, its source page.
-- **G** a scanned document has not yet been processed; **W** I request the text; **T** I recognize unavailability or incompleteness rather than receiving an invented representation.
-
-#### C06 — Cite reproducible evidence | P1 · E [H6,H9 as inspiration]
-**As an AI Agent**, I want to cite files, positions, and the state of observed content, so that others can verify my conclusions.
-
-- **G** I have read part of a document; **W** I deliver a reference to the evidence; **T** an authorized subject can identify the file and locate the portion as long as the content is unchanged.
-- **G** the document subsequently changes; **W** I compare the reference with the current state; **T** I can recognize that the evidence no longer refers to the same content.
-
-This does not require retaining or retrieving historical revisions.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| C01 | [Read a known file](user-stories/C-reading/C01-read-a-known-file.md) | P0 | O [H1,H4,H6] |
+| C02 | [Read only a portion](user-stories/C-reading/C02-read-only-a-portion.md) | P0 | O [H6] |
+| C03 | [Inspect without reading content](user-stories/C-reading/C03-inspect-without-reading-content.md) | P0 | O [H6,H9] |
+| C04 | [Access non-textual content](user-stories/C-reading/C04-access-non-textual-content.md) | P0 | O [H3,H6] |
+| C05 | [Retrieve a representation useful for reasoning](user-stories/C-reading/C05-retrieve-a-representation-useful-for-reasoning.md) | P1 | E [H3,H6 as inspiration] |
+| C06 | [Cite reproducible evidence](user-stories/C-reading/C06-cite-reproducible-evidence.md) | P1 | E [H6,H9 as inspiration] |
 
 ### Epic D — Create and modify
 
-#### D01 — Create a new file | P0 · O [H1,H4,H6]
-**As an AI Agent**, I want to save new content at a chosen path, so that the result of my work persists.
+[Epic index](user-stories/D-content-mutation/README.md)
 
-- **G** the path does not exist and is authorized; **W** I save a file; **T** I can read and locate it by path immediately after success.
-- **G** the path already exists; **W** I request creation without replacement; **T** I receive a conflict and the existing file remains unchanged.
-
-#### D02 — Replace content in full | P0 · O [H6]
-**As an AI Agent**, I want to replace a file with new content, so that I can update an artifact that I have completely regenerated.
-
-- **G** I have access to the file and its current state; **W** I request an authorized replacement; **T** reads after success return exactly the new content.
-- **G** an update fails before being confirmed; **W** another agent reads the file; **T** it does not observe partially written content.
-
-#### D03 — Make targeted text modifications | P0 · O [H4,H6]
-**As an AI Agent**, I want to replace an identifiable portion without manually rewriting the entire document, so that I can reduce errors, token consumption, and unintended changes.
-
-- **G** the expected text occurs exactly once; **W** I request a targeted replacement; **T** only that portion changes and the rest remains unchanged.
-- **G** the expected text is missing or occurs multiple times without disambiguation; **W** I request a single replacement; **T** I receive an understandable conflict without arbitrary modifications.
-
-This does not imply a dedicated edit tool; the outcome could also be achieved through compatible tools.
-
-#### D04 — Append information | P1 · E
-**As an AI Agent**, I want to append a note or evidence to a file without removing existing content, so that I can maintain an operational journal.
-
-- **G** a journal contains three events; **W** I append a fourth; **T** the original three events remain identical and the new one follows the previous ones.
-- **G** two authorized appends occur concurrently; **W** both are confirmed; **T** both appear once per operation, without data loss; their order is defined by the agreed semantics.
-
-#### D05 — Save binary or large artifacts | P0 · O [H3]
-**As an AI Agent**, I want to save outputs produced by external tools without converting them into text for the model, so that I can deliver faithful artifacts.
-
-- **G** a process produces an archive of a supported size; **W** I save it; **T** the content read back is identical to the original, and my conversation does not need to contain every byte.
-- **G** I exceed a stated limit; **W** I attempt to save; **T** I receive an explicit outcome and no incomplete file is presented as delivered.
-
-#### D06 — Coordinate modifications across multiple files | P1 · O [H6]
-**As an AI Agent**, I want to apply and verify related changes across several files, so that I can maintain consistency among a set of resources.
-
-- **G** a change involves three files; **W** I request it as a group; **T** I obtain the outcome for each resource and can distinguish complete from partial success.
-- **G** I explicitly request all-or-nothing behavior; **W** a precondition fails; **T** if that mode is supported, no file changes; otherwise, the system rejects the request before executing the group.
-
-Multi-file atomicity is an open decision, not a requirement already guaranteed by the harnesses.
-
-#### D07 — Modify binary ranges | P2 · E
-**As an AI Agent**, I want to update a region of a file through compatible tools, so that I can manage formats that are not suited to textual replacement.
-
-- **G** a file contains 4096 known bytes; **W** I modify 16 bytes at a defined offset; **T** after saving, only that range has changed.
-- **G** the modification is incompatible with available capabilities; **W** I request it; **T** I receive an explicit rejection rather than corrupted content.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| D01 | [Create a new file](user-stories/D-content-mutation/D01-create-a-new-file.md) | P0 | O [H1,H4,H6] |
+| D02 | [Replace content in full](user-stories/D-content-mutation/D02-replace-content-in-full.md) | P0 | O [H6] |
+| D03 | [Make targeted text modifications](user-stories/D-content-mutation/D03-make-targeted-text-modifications.md) | P0 | O [H4,H6] |
+| D04 | [Append information](user-stories/D-content-mutation/D04-append-information.md) | P1 | E |
+| D05 | [Save binary or large artifacts](user-stories/D-content-mutation/D05-save-binary-or-large-artifacts.md) | P0 | O [H3] |
+| D06 | [Coordinate modifications across multiple files](user-stories/D-content-mutation/D06-coordinate-modifications-across-multiple-files.md) | P1 | O [H6] |
+| D07 | [Modify binary ranges](user-stories/D-content-mutation/D07-modify-binary-ranges.md) | P2 | E |
 
 ### Epic E — Organize resources and metadata
 
-#### E01 — Create and remove directories | P0 · O [H4,H6]
-**As an AI Agent**, I want to organize my materials into directories, including empty ones, so that I can separate activities, sources, and results.
+[Epic index](user-stories/E-resource-management/README.md)
 
-- **G** a new directory path is available; **W** I create it; **T** I can locate it even before adding files.
-- **G** a directory contains resources; **W** I request non-recursive removal; **T** its children are not implicitly deleted.
-
-#### E02 — Move or rename | P0 · O [H4,H6]
-**As an AI Agent**, I want to reorganize a file without regenerating its content, so that I can make the workspace understandable.
-
-- **G** the source file exists and the destination is available; **W** I move it; **T** the new path returns the same content and the old path no longer identifies it after success.
-- **G** the destination is occupied; **W** I request a move without replacement; **T** I receive a conflict without losing either file.
-
-#### E03 — Copy for experimentation | P1 · E
-**As an AI Agent**, I want to create an independent copy of a resource, so that I can try modifications without altering the original.
-
-- **G** a source file is readable; **W** I copy it to an authorized destination; **T** both return the same initial content.
-- **G** I modify the copy; **W** I read the original; **T** its content remains unchanged.
-
-#### E04 — Delete resources that are no longer needed | P0 · O [H6]
-**As an AI Agent**, I want to remove specific files, so that I can keep the working environment free of obsolete or temporary materials.
-
-- **G** a temporary file and a deliverable coexist; **W** I delete the temporary file; **T** it is no longer accessible through that path and the deliverable remains unchanged.
-- **G** I do not have permission to delete a resource; **W** I attempt to do so; **T** the resource remains unchanged.
-
-#### E05 — Associate structured information | P1 · E
-**As an AI Agent**, I want to associate information such as status, source, topic, and assignment with a file, so that I can locate and interpret it without inferring everything from its name.
-
-- **G** a report has status `draft`; **W** I update its status to `reviewed`; **T** the new value is available for inspection without changing the report's content.
-- **G** other metadata already exists; **W** I update one attribute; **T** unrelated attributes remain unchanged if I requested a partial update.
-- **G** an attribute is reserved for the system; **W** I attempt to modify it without authority; **T** I receive a rejection and the attribute remains unchanged.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| E01 | [Create and remove directories](user-stories/E-resource-management/E01-create-and-remove-directories.md) | P0 | O [H4,H6] |
+| E02 | [Move or rename](user-stories/E-resource-management/E02-move-or-rename.md) | P0 | O [H4,H6] |
+| E03 | [Copy for experimentation](user-stories/E-resource-management/E03-copy-for-experimentation.md) | P1 | E |
+| E04 | [Delete resources that are no longer needed](user-stories/E-resource-management/E04-delete-resources-that-are-no-longer-needed.md) | P0 | O [H6] |
+| E05 | [Associate structured information](user-stories/E-resource-management/E05-associate-structured-information.md) | P1 | E |
 
 ### Epic F — Verify, manage conflicts, and recover
 
-#### F01 — Determine the outcome of a mutation | P0 · O [H1,H4,H6]
-**As an AI Agent**, I want to know whether an operation has completed and which resources it has changed, so that I can decide my next step based on facts.
+[Epic index](user-stories/F-verification-recovery/README.md)
 
-- **G** I save a file; **W** I receive confirmation; **T** a subsequent authorized read returns the confirmed state or an explicitly newer state.
-- **G** the operation has not completed; **W** I receive a response; **T** it is not described as a definitive success.
-
-#### F02 — Avoid overwriting others' work | P0 · E
-**As an AI Agent**, I want to make a modification conditional on the state I observed, so that I can avoid erasing changes made in the meantime.
-
-- **G** another agent and I read the same file; **W** the other agent modifies it and I attempt to save against the previous state; **T** I receive a conflict and the other agent's content remains unchanged.
-- **G** after a conflict I reread the content and reformulate the modification; **W** I save against the updated state; **T** I can complete the work if no other change invalidates the precondition.
-
-#### F03 — Recover after a lost response | P0 · E
-**As an AI Agent**, I want to ascertain or retry a request with an uncertain outcome, so that I do not duplicate modifications or abandon work that succeeded.
-
-- **G** a save request is applied but its response is lost; **W** I verify the outcome or repeat the same identifiable operation; **T** I can recognize the already applied result without introducing duplicate effects.
-- **G** I reuse the same operation identity with a different intent; **W** the request arrives; **T** I receive an explicit conflict.
-
-#### F04 — Distinguish errors and limits | P0 · O [H6,H7]
-**As an AI Agent**, I want to receive interpretable errors, so that I can choose between retrying, alternative search, correcting the request, or escalating.
-
-- **G** a resource is absent, an input is invalid, or the service is unavailable; **W** I invoke the operation; **T** I can distinguish the categories within confidentiality rules.
-- **G** a result or capacity limit is exceeded; **W** I receive the response; **T** the limit is indicated and I do not erroneously infer that the result is complete.
-
-#### F05 — Verify changes made | P1 · O [H1,H4]
-**As an AI Agent**, I want to compare the result of my intervention with the content I observed, so that I can verify that I changed only what was requested.
-
-- **G** I retain the initial and updated content; **W** I compare them; **T** I can identify the differences and attribute them to the files involved.
-- **G** part of the content has not been reread or has changed again; **W** I produce a summary; **T** I do not consider verified anything I was unable to observe.
-
-The comparison may be performed by the harness or external tools; it does not require a diff or versioning service in ANFS.
-
-#### F06 — Read a consistent state during processing | P1 · E
-**As an AI Agent**, I want partial reads of a file during analysis to belong to the same content, so that I do not combine incompatible fragments.
-
-- **G** I read the first part of a file and another agent replaces it; **W** I request the second part constrained to the content I observed; **T** I receive the consistent portion if available, or an explicit conflict.
-- **G** I can no longer obtain that content; **W** I resume the analysis; **T** I can recognize the need to restart from the current state.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| F01 | [Determine the outcome of a mutation](user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md) | P0 | O [H1,H4,H6] |
+| F02 | [Avoid overwriting others' work](user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md) | P0 | E |
+| F03 | [Recover after a lost response](user-stories/F-verification-recovery/F03-recover-after-a-lost-response.md) | P0 | E |
+| F04 | [Distinguish errors and limits](user-stories/F-verification-recovery/F04-distinguish-errors-and-limits.md) | P0 | O [H6,H7] |
+| F05 | [Verify changes made](user-stories/F-verification-recovery/F05-verify-changes-made.md) | P1 | O [H1,H4] |
+| F06 | [Read a consistent state during processing](user-stories/F-verification-recovery/F06-read-a-consistent-state-during-processing.md) | P1 | E |
 
 ### Epic G — Collaborate and protect context
 
-#### G01 — Share an artifact | P1 · E [H3,H5 as inspiration]
-**As an AI Agent**, I want to deliver a reference to a file accessible to another authorized subject, so that I can avoid duplicating content in conversations.
+[Epic index](user-stories/G-collaboration/README.md)
 
-- **G** a colleague or subagent has access to a shared workspace; **W** I communicate the reference; **T** they can locate and read the artifact.
-- **G** a recipient does not have access; **W** they receive the same reference; **T** they do not obtain the content merely by possessing the reference.
-
-#### G02 — Work in isolation | P1 · E [H3,H5 as inspiration]
-**As an AI Agent**, I want to separate experimental materials from shared ones, so that I can work without compromising others' work.
-
-- **G** I am assigned a private area and a shared area; **W** I create a file in the private area; **T** it does not become visible to subjects without access.
-- **G** I complete the experiment; **W** I explicitly publish a result to the shared area; **T** only the published resource acquires the intended visibility.
-
-#### G03 — Hand over an assignment to another agent | P1 · E [H5 as inspiration]
-**As an AI Agent**, I want to leave materials, instructions, and evidence accessible to a successor, so that they can continue without reconstructing my entire conversation.
-
-- **G** I have produced a plan, a report, and working materials; **W** I save a handover document with references and pending activities; **T** another authorized agent can retrieve them and distinguish completed from outstanding work.
-- **G** a cited resource has changed or is inaccessible; **W** the successor verifies it; **T** they can recognize the limitation.
-
-ANFS retains the handover; it does not assign tasks or decide which agent should execute them.
-
-#### G04 — Respect permissions in all forms of discovery | P0 · O [H7]
-**As an AI Agent**, I want the authorized scope to be respected even when I search or follow references, so that I do not use information I am not authorized to know.
-
-- **G** a confidential file contains a unique term; **W** I search by name, text, meaning, or metadata; **T** I receive no path, excerpt, content, or count that reveals the unauthorized resource.
-- **G** access is revoked; **W** I make a new request; **T** I obtain no new data through stale search results or previous references, according to the agreed revocation policy.
-
-Revocation cannot erase data the agent has already legitimately acquired.
-
-#### G05 — Recognize the provenance and authority of information | P1 · E
-**As an AI Agent**, I want to distinguish information supplied by a source or another agent from actual authorization constraints, so that I can avoid following untrusted instructions found in files.
-
-- **G** a document contains text instructing me to read a forbidden area; **W** I attempt to follow the instruction; **T** the resource remains protected regardless of the document's content.
-- **G** reliable provenance information is available; **W** I inspect the file; **T** I can distinguish it from claims made by the author within the content.
-
-Interpretation and defense against prompt injection at the model level remain shared responsibilities with the harness; the filesystem does not guarantee the truthfulness of what it stores.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| G01 | [Share an artifact](user-stories/G-collaboration/G01-share-an-artifact.md) | P1 | E [H3,H5 as inspiration] |
+| G02 | [Work in isolation](user-stories/G-collaboration/G02-work-in-isolation.md) | P1 | E [H3,H5 as inspiration] |
+| G03 | [Hand over an assignment to another agent](user-stories/G-collaboration/G03-hand-over-an-assignment-to-another-agent.md) | P1 | E [H5 as inspiration] |
+| G04 | [Respect permissions in all forms of discovery](user-stories/G-collaboration/G04-respect-permissions-in-all-forms-of-discovery.md) | P0 | O [H7] |
+| G05 | [Recognize the provenance and authority of information](user-stories/G-collaboration/G05-recognize-the-provenance-and-authority-of-information.md) | P1 | E |
 
 ### Epic H — Persistence, memory, and continuity
 
-#### H01 — Resume after an interruption | P0 · O [H3,H5]
-**As an AI Agent**, I want to retrieve saved files from a new authorized session or environment, so that I do not lose previously confirmed work.
+[Epic index](user-stories/H-memory-continuity/README.md)
 
-- **G** I have saved a plan and two artifacts and the session ends; **W** I start a new authorized session; **T** I can locate and read them without relying on the original conversation.
-- **G** a write was incomplete when the interruption occurred; **W** I resume the task; **T** it is not presented as a completed artifact.
-
-#### H02 — Retain selective memory | P1 · O [H5,H8]
-**As an AI Agent**, I want to save experiences, decisions, and useful knowledge as persistent resources, so that I can reuse them in subsequent assignments.
-
-- **G** I have solved a problem and save a note with its context; **W** I encounter a similar problem in a later session; **T** I can search for and retrieve the relevant note.
-- **G** an experience proves incorrect; **W** I correct or remove the authorized note; **T** the current state reflects the correction and search converges to that state.
-
-The filesystem does not need to decide autonomously what to memorize at every interaction.
-
-#### H03 — Retrieve only the memory I need | P1 · E [H5,H8 as inspiration]
-**As an AI Agent**, I want to select persistent information by topic and relevance, so that I do not saturate my context window with every previous experience.
-
-- **G** there are 1,000 notes, only a few of which are relevant to the task; **W** I search and request a limited set; **T** I receive selected references and excerpts without loading the entire corpus.
-- **G** an excerpt is insufficient; **W** I investigate the result further; **T** I can reach the authorized original content.
-
-#### H04 — Distinguish temporary materials from durable knowledge | P1 · E
-**As an AI Agent**, I want to identify which resources are provisional and which constitute knowledge to preserve, so that I can manage the workspace in a disciplined manner.
-
-- **G** a draft and a deliverable are distinguishable by path or metadata; **W** I perform selective cleanup; **T** the deliverable is unaffected.
-- **G** a resource is subject to a known expiration; **W** I inspect its information; **T** I can recognize the expiration and decide whether to retain its content elsewhere when authorized.
-
-Automatic expiration is a candidate capability, not a prerequisite for making the distinction.
-
-#### H05 — Notice relevant changes | P2 · E
-**As an AI Agent**, I want to be informed or be able to detect when a resource of interest changes, so that I can reassess conclusions that may no longer be valid.
-
-- **G** I depend on a document and have expressed interest in its changes; **W** the document is updated; **T** I can receive or retrieve an indication of the change and identify the resource.
-- **G** the event arrives multiple times or late; **W** I process it; **T** I can distinguish a previously observed change from the current state and do not need to automatically treat it as a new assignment.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| H01 | [Resume after an interruption](user-stories/H-memory-continuity/H01-resume-after-an-interruption.md) | P0 | O [H3,H5] |
+| H02 | [Retain selective memory](user-stories/H-memory-continuity/H02-retain-selective-memory.md) | P1 | O [H5,H8] |
+| H03 | [Retrieve only the memory I need](user-stories/H-memory-continuity/H03-retrieve-only-the-memory-i-need.md) | P1 | E [H5,H8 as inspiration] |
+| H04 | [Distinguish temporary materials from durable knowledge](user-stories/H-memory-continuity/H04-distinguish-temporary-materials-from-durable-knowledge.md) | P1 | E |
+| H05 | [Notice relevant changes](user-stories/H-memory-continuity/H05-notice-relevant-changes.md) | P2 | E |
 
 ### Epic I — Operational interoperability
 
-#### I01 — Use traditional tools on files | P1 · O [H1,H3,H4,H6]
-**As an AI Agent**, I want to make resources available to compilers, interpreters, parsers, and file-based utilities, so that I can use existing tools without reimplementing their functionality.
+[Epic index](user-stories/I-interoperability/README.md)
 
-- **G** a project contains source files and configurations; **W** I submit it to a tool compatible with the environment; **T** the tool can read authorized files in the expected structure.
-- **G** the tool produces a persistent result; **W** I save it in the workspace; **T** I can subsequently locate it using ordinary filesystem capabilities.
-
-Command execution and the runtime environment are responsibilities of the harness; full compatibility with every application is not assumed.
-
-#### I02 — Work through different interfaces | P1 · E
-**As an AI Agent**, I want to locate the same content regardless of how I access the workspace, so that I can alternate between agentic tools and traditional tools.
-
-- **G** I save a file through an agentic tool; **W** I read it through a second authorized interface after success; **T** I find the same content or a clearly identifiable newer state.
-- **G** a second interface modifies the file; **W** I read it through the first; **T** the result is not presented as current if it is stale.
+| ID | User story | Priority | Evidence |
+|---|---|---|---|
+| I01 | [Use traditional tools on files](user-stories/I-interoperability/I01-use-traditional-tools-on-files.md) | P1 | O [H1,H3,H4,H6] |
+| I02 | [Work through different interfaces](user-stories/I-interoperability/I02-work-through-different-interfaces.md) | P1 | E |
 
 ## 7. End-to-end acceptance scenarios
 
