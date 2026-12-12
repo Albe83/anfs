@@ -18,6 +18,9 @@ note right of ContentObject
   sharing and reuse; scope is open.
 end note
 note right of FileObject
+  Identity: Workspace + canonical full path
+  (or deterministic derivation).
+  Rename and move are one relocation.
   Zero content references may represent
   a directory marker (candidate).
   Multiple references: layout and/or

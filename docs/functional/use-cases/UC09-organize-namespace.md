@@ -56,7 +56,7 @@ Create an authorized new directory that can be discovered while empty. Missing-p
 
 **At step(s):** 3–5.
 
-Move to the intended available destination without changing content; after success the old path no longer identifies that resource. Do not overwrite an occupied destination unless explicitly requested, authorized and constrained.
+Move to the intended available destination without changing content. Under [DM-01](../ANFS-conceptual-domain-model.md#31-fileobject-identity--dm-01), rename and move are one relocation operation: the canonical path-based identity changes, and content associations remain unchanged. After success the old path no longer identifies the moved resource. If directory relocation is supported, affected descendants also acquire their new path identities; subtree guarantees remain open. Do not overwrite an occupied destination unless explicitly requested, authorized and constrained.
 
 **Related stories:** [E02](../user-stories/E-resource-management/E02-move-or-rename.md).
 

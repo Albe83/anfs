@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.1 — draft for review |
+| Version | 0.2 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -35,10 +35,22 @@ classDiagram
 | Actor | Subject receiving authorization to act on a workspace. | Represents the security principal for an operation. It is not a Dapr Actor or other internal runtime component. |
 | Grant | Candidate representation of an authorization relationship between an Actor and a Workspace. | Expresses permitted operations within that workspace. Its exact permissions, inheritance, expiration, revocation and storage representation are open. |
 | Workspace | A collection of zero or more FileObjects. | Defines a logical namespace and, in the initial model, the root of authorization. |
-| FileObject | A logical filesystem resource belonging to exactly one Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; references zero or more ContentObjects. |
+| FileObject | A logical filesystem resource belonging to exactly one Workspace, identified by its canonical full path within that Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; references zero or more ContentObjects. |
 | ContentObject | An immutable content payload persisted on S3. | Represents the stored bytes. It has no intrinsic logical file path or independent workspace grant. |
 
 A FileObject is the central domain entity. Namespace metadata and user metadata belong conceptually to the FileObject, not to the underlying content payload. The FileObject may expose properties derived from its content. This is not a decision about which attributes must be stored versus computed.
+
+### 3.1 FileObject identity — DM-01
+
+**Decision (product-owner direction):** the identity of a FileObject is its full path, or a deterministic derivation of it. Because paths are scoped to a Workspace, the complete logical identity is the pair `(WorkspaceIdentity, CanonicalFullPath)`. An independent, location-stable FileObject identifier is not the primary domain identity.
+
+For example, `sre:/knowledge/cisco/ise.md` is an illustrative representation, not a normative serialization. Canonicalization rules, Workspace identity encoding and the deterministic key representation remain technical/conceptual follow-up decisions (DF02, MCP-D02). Any encoding must preserve distinct logical identities without ambiguity.
+
+Rename and move are one namespace operation: replace the source logical identity with the destination logical identity. Rename changes the final path component; move changes the parent path, and either may change both. The existing `move` operation covers both. ContentObject associations are preserved; no payload copy is required solely because of relocation. This describes the logical result, not a sequence of separate delete/create calls or a selected transaction mechanism.
+
+A successful directory relocation changes the full-path identity of every affected descendant. Atomicity, subtree preconditions and supported recursive semantics remain open (MCP-D06). A same-path request does not change identity; its response semantics remain open.
+
+A path reference does not inherently follow a relocated FileObject. The old path no longer identifies the moved resource after success; it may later identify a different resource. Redirects, aliases and reference-resolution guarantees beyond this baseline remain open (DF07). A path identity alone cannot distinguish deletion/recreation or intervening state changes. Resource-state observation tokens remain separate and must prevent a stale conditional mutation from targeting a recreated resource (BR-004, MCP-D05). No additional stable primary identifier or version history is implied.
 
 The distinction between Actor and Grant is conceptual. Identity provider, human/service/agent identity mapping, group grants and internal authorization representation are not selected here.
 
@@ -73,7 +85,7 @@ The zero-byte payload is not the absence of a payload. This convention is a cand
 
 A separate DirectoryObject class is unnecessary for this representation. Whether to store an explicit resource-kind discriminator in FileObject metadata, infer it from association cardinality, or permit additional namespace states remains open. Pending uploads or unresolved writes must not be interpreted as confirmed directory markers.
 
-A directory marker can have descendants even though it has no ContentObjects. Conversely, an empty directory must remain discoverable without descendants. Whether non-empty parent directories must have explicit markers or may be inferred from paths remains open (DF02). The workspace root may be a virtual namespace root; it need not be a FileObject. Path uniqueness within a workspace and non-conflicting file/directory paths are candidate namespace invariants, not a chosen indexing scheme.
+A directory marker can have descendants even though it has no ContentObjects. Conversely, an empty directory must remain discoverable without descendants. Whether non-empty parent directories must have explicit markers or may be inferred from paths remains open (DF02). The workspace root may be a virtual namespace root; it need not be a FileObject. Path uniqueness within a Workspace follows from the path-based identity decision. Non-conflicting file/directory paths remain a namespace invariant to refine with the directory representation and canonicalization rules; no indexing scheme is selected.
 
 ## 6. Content associations and immutability
 
@@ -107,13 +119,13 @@ The candidate initial raw layout uses one ContentObject per regular file, includ
 
 | Operation | Logical effect | Content effect |
 |---|---|---|
-| Rename or move within a workspace | Change FileObject namespace metadata. Whether persistent logical identity survives rename is still open. | Existing content remains unchanged. |
+| Rename or move within a workspace | Replace the source path-based FileObject identity with the destination identity; rename is a special case of move. | Existing content remains unchanged. |
 | Update metadata | Change authorized FileObject properties. | Original bytes remain unchanged. |
 | Replace or edit content | Update the logical association and observable resource state. | Persist new immutable bytes or reuse an identical payload. |
 | Copy | Create an independent FileObject. | May reference the same immutable payload initially; later modifications are independent. |
 | Delete | Remove the FileObject from the logical namespace. | Do not assume immediate physical erasure; other references may still exist. |
 
-A resource-state observation and content-state observation are distinct (see the [MCP Shared Contract](mcp/shared-contract.md)). Content immutability does not itself imply historical version access, stable logical identity across rename, or indefinite retention of unreferenced content.
+A resource-state observation and content-state observation are distinct (see the [MCP Shared Contract](mcp/shared-contract.md)). Content immutability does not imply historical version access or indefinite retention of unreferenced content. Logical FileObject identity changes on relocation; content identity is independent.
 
 ## 8. Authorization implications
 
@@ -129,6 +141,7 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 
 - A Workspace may contain zero or more FileObjects; every FileObject belongs to exactly one Workspace.
 - Workspace is the initial authorization root for operations on its FileObjects.
+- A FileObject is identified by its Workspace and canonical full path (or a deterministic derivation). Rename and move are the same logical relocation operation.
 - A FileObject contains the metadata needed for logical namespace and resource operations, and may reference zero or more ContentObjects.
 - A ContentObject represents immutable file content persisted on S3.
 - Multiple content references do not yet imply any specific layout or history semantics.
@@ -138,14 +151,15 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 - A Grant represents a subject/workspace/operation relationship.
 - ContentObjects may be referenced by multiple FileObjects; the scope of reuse is undecided.
 - Directory markers have no content references; a zero-byte regular file has an explicit zero-byte payload under the raw layout.
-- Each namespace path identifies at most one logical resource within a workspace.
 - Namespace deletion and physical content reclamation are distinct concerns.
 
-## 10. Open conceptual decisions
+## 10. Conceptual decision register
+
+DM-01 is decided at the domain-identity level. Its remaining details are tracked by the existing decisions listed below; the other conceptual decisions remain open.
 
 | ID | Decision | Relationship to existing analysis |
 |---|---|---|
-| DM-01 | FileObject identity: path-based or stable identity independent of location; rename and delete/recreate semantics. | DF02, DF07, MCP-D05 |
+| DM-01 | **Decided:** Workspace-scoped canonical full path (or deterministic derivation) is FileObject identity; move and rename are unified. Canonicalization, key encoding, reference resolution and state-observation semantics remain open. | DF02, DF07, MCP-D02, MCP-D05, MCP-D06 |
 | DM-02 | Directory markers, explicit/inferred parents, resource-kind discriminator and root representation. | DF02, E01, C01, UC09 |
 | DM-03 | ContentObject identity, reuse/deduplication scope and content lifetime. | E03, BR-008, DF07 |
 | DM-04 | Raw versus manifest/block layout; ordered reconstruction and content identity. | C02, D05, D07, MCP-D03, MCP-D04 |
@@ -153,7 +167,7 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 | DM-06 | Grant semantics and workspace-only authorization versus isolated/shared-area requirements and authorized workspace-to-workspace publication. | G01–G04, UC12, DF06, MCP-D08 |
 | DM-07 | Unreferenced immutable content reclamation, incomplete transfers and safe reference lifetime. | D05, F01, F03, MCP-D04, MCP-D05 |
 
-The conceptual model must be reconciled with the existing functional requirements before any candidate refinement is approved. No functional requirement or tool contract is changed by this document.
+Candidate refinements still require reconciliation with the functional requirements. DM-01 records the product-owner identity decision; the related functional and MCP documents clarify its consequences without changing the existing tool set or original acceptance criteria.
 
 ## 11. Related documentation
 

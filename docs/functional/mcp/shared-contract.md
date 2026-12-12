@@ -34,6 +34,8 @@ Notation in parameter tables: **R** = required, **O** = optional, **C** = condit
 
 The initial path proposal uses a single canonical slash-separated representation, rejects traversal beyond the workspace root, and resolves authorization against the canonical resource. The complete rules for case sensitivity, Unicode normalization, hidden entries, symbolic references, and directory behavior remain open (DF02). No client should rely on unagreed semantics.
 
+Per [DM-01](../ANFS-conceptual-domain-model.md#31-fileobject-identity--dm-01), logical FileObject identity is the Workspace-scoped canonical full path or its deterministic derivation. A move (including rename) changes the logical identity, not the underlying content. A path reference does not inherently follow relocation. Revision tokens are separate from logical identity and must not authorize stale mutations of a resource recreated at the same path. Exact canonicalization, key encoding, reference resolution and observation-token representation remain open.
+
 The root cannot be removed, moved, or overwritten through ordinary file tools. Cross-workspace move/copy is not part of this initial contract. Sharing across existing authorized areas remains possible within a workspace. Any future cross-workspace transfer requires explicit authorization and semantics.
 
 For text reads and edits, offsets and line boundaries must have a documented meaning. Candidate convention: line and page numbers are one-based; byte offsets are zero-based; count specifies length; byte ranges refer to original bytes, not base64 characters. Text operations do not silently normalize line endings or encoding. Non-UTF-8 text handling is an open format policy.

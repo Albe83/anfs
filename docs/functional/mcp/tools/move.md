@@ -12,6 +12,8 @@
 
 **Description:** Move or rename a resource within a workspace without changing its content. A destination is never replaced unless explicitly requested.
 
+**Identity semantics (DM-01):** rename and move are the same logical operation. The source and destination identify distinct FileObjects when their canonical paths differ. Successful relocation replaces the source logical identity with the destination identity while preserving content associations; no content copy or separate delete/create tool calls are implied. Path references do not inherently follow relocation. See the [conceptual domain model](../../ANFS-conceptual-domain-model.md#31-fileobject-identity--dm-01).
+
 **Priority:** P0. **Use case:** UC09. **Stories:** [E02](../../user-stories/E-resource-management/E02-move-or-rename.md), [F01](../../user-stories/F-verification-recovery/F01-determine-the-outcome-of-a-mutation.md), [F02](../../user-stories/F-verification-recovery/F02-avoid-overwriting-others-work.md).
 
 | Input | Type | Req. | Meaning |
@@ -28,7 +30,7 @@ Example: `{"workspace":"sre","source":"/drafts/report.md","destination":"/report
 
 **Returns:** previous and new paths, affected resource outcomes, and new observation tokens.
 
-**Acceptance:** after a successful file move the destination exposes identical content and the source no longer identifies that resource. Conflict does not silently delete either resource. Destination parents must exist. Moving a directory into its descendant is invalid. Directory move atomicity, subtree concurrency, and behavior when source and destination resolve to the same canonical path remain open (MCP-D06); unsupported directory semantics must be rejected explicitly. No separate rename tool is needed.
+**Acceptance:** after a successful file move the destination exposes identical content and the source no longer identifies that resource. Conflict does not silently delete either resource. Destination parents must exist. Moving a directory into its descendant is invalid. If directory relocation is supported, every affected descendant's full-path identity changes consistently with its new path. Directory move atomicity, subtree concurrency, and behavior when source and destination resolve to the same canonical path remain open (MCP-D06); unsupported directory semantics must be rejected explicitly. No separate rename tool is needed.
 
 ## 2. Use case traceability
 
