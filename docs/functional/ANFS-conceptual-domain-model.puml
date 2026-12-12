@@ -7,11 +7,15 @@ class Actor <<authorization subject>>
 class Grant <<authorization relationship>>
 class Workspace <<authorization boundary>>
 class FileObject <<logical resource>>
+class ContentManifest <<value object>>
+class ContentDescriptor <<value object>>
 class ContentObject <<immutable content>>
 Actor "1" -- "0..*" Grant : receives
 Workspace "1" -- "0..*" Grant : scopes
 Workspace "1" *-- "0..*" FileObject : owns
-FileObject "0..*" -- "0..*" ContentObject : references
+FileObject "1" *-- "1" ContentManifest : embeds
+ContentManifest "1" *-- "0..*" ContentDescriptor : contains
+ContentDescriptor "0..*" --> "1" ContentObject : identifies
 note right of ContentObject
   Immutable payload on S3.
   Identity: cryptographic digest of bytes.
@@ -26,8 +30,14 @@ note right of FileObject
   Initial directories are virtual path prefixes.
   No persisted directory markers.
   Workspace root is virtual and always exists.
-  Multiple references: layout and/or
-  history semantics remain open.
+  Content state described by embedded manifest.
+end note
+note right of ContentManifest
+  General cardinality: 0..* descriptors.
+  Initial regular files: exactly 1 descriptor.
+  Empty collection: reserved semantics,
+  distinct from a zero-byte payload.
+  Multi-object layouts and history remain open.
 end note
 note left of Grant
   Permitted operations within
