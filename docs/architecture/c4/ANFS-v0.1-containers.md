@@ -8,15 +8,13 @@
 flowchart TD
     H["AI Agent Harness<br/>External software system"]
     subgraph ANFS["ANFS — System boundary (v0.1 candidate)"]
-      MCP["MCPService<br/>Application / MCP adapter"]
-      GW["GatewayService<br/>Application / access and coordination<br/>Dev authentication stub"]
+      MCP["MCPService<br/>Application / MCP BFF<br/>Orchestration; dev authentication stub"]
       F["FileService<br/>Application / Workspace and logical file state<br/>Dev authorization fake"]
       C["ContentService<br/>Application / storage control plane<br/>ContentActor candidate; authorization TBD"]
       DB[("File State Store<br/>Data store / technology TBD")]
       S3[("Content Store<br/>Data store / S3 (Ceph RGW candidate)")]
-      MCP -->|Invokes application operations| GW
-      GW -->|Passes trusted Principal and file operation| F
-      GW -->|Coordinates content operations| C
+      MCP -->|File operations + trusted Principal| F
+      MCP -->|Content operations + trusted Principal| C
       F -.->|Candidate readiness / access coordination| C
       C -.->|Candidate conditional file commit request| F
       F -->|Reads and commits Workspace / FileObject state| DB
@@ -27,13 +25,13 @@ flowchart TD
     classDef app fill:#438dd5,color:white,stroke:#2872b8
     classDef store fill:#438dd5,color:white,stroke:#2872b8
     classDef external fill:#777,color:white,stroke:#555
-    class MCP,GW,F,C app
+    class MCP,F,C app
     class DB,S3 store
     class H external
 ```
 
 **Key:** blue rectangles = proposed ANFS applications; blue cylinders = ANFS-owned logical data stores; grey = external software system; solid arrows = control/dependency relationships and the direct payload path; dashed arrows = candidate inter-service coordination relationships. Exact operation protocols are not selected. Actual store hosting and deployment are separate concerns. Internal transport is TBD unless identified (MCP/S3).
 
-GatewayService uses the development authentication stub; FileService uses the functional authorization fake. These are internal dependencies, not separate C4 containers. The target external authentication and policy systems in Level 1 are replaced in this development profile; they are not required runtime integrations. GatewayService propagates a trusted Principal. FileService constructs the authorization context and enforces policy decisions for operations on its resources. FileService owns Workspace and FileObject state; the foundation may provision Workspace definitions statically. Namespace is derived from FileObject paths. ContentService is the storage control plane and is expected to use delegated authorization for its own operations; its development provider and logical authorization context require refinement. No extra content metadata database is assumed. The proposed internal ContentActor and supporting Dapr runtime dependencies are described in the [Level 3 component view](ANFS-ContentService-components.md); actor state infrastructure and any additional operational persistence are still under review. Ceph RGW is the candidate S3 backend, subject to conformance validation. The direct client-to-S3 data path is established; MCPService is the candidate transferring client for the first interface. ContentService is not a payload proxy. Presigned URLs are a preferred candidate, not a finalized protocol. Both FileService-to-ContentService readiness coordination and ContentService-to-FileService commit initiation are candidate relationships, not selected synchronous calls or an obligation to implement bidirectional dependencies. FileService owns the conditional logical commit. No transfer or content operation may bypass the required logical authorization. The trust/delegation mechanism and ordering remain open.
+MCPService is the first BFF and uses the development authentication stub; FileService uses the functional authorization fake. These are internal dependencies, not separate C4 containers. The target external authentication and policy systems in Level 1 are replaced in this development profile; they are not required runtime integrations. MCPService orchestrates client-facing operations and propagates the trusted Principal directly to the invoked services. FileService constructs the authorization context and enforces policy decisions for operations on its resources. FileService owns Workspace and FileObject state; the foundation may provision Workspace definitions statically. Namespace is derived from FileObject paths. ContentService is the storage control plane and is expected to use delegated authorization for its own operations; its development provider and logical authorization context require refinement. No extra content metadata database is assumed. The proposed internal ContentActor and supporting Dapr runtime dependencies are described in the [Level 3 component view](ANFS-ContentService-components.md); actor state infrastructure and any additional operational persistence are still under review. Ceph RGW is the candidate S3 backend, subject to conformance validation. The direct client-to-S3 data path is established; MCPService is the candidate transferring client for the first interface. ContentService is not a payload proxy. Presigned URLs are a preferred candidate, not a finalized protocol. Both FileService-to-ContentService readiness coordination and ContentService-to-FileService commit initiation are candidate relationships, not selected synchronous calls or an obligation to implement bidirectional dependencies. FileService owns the conditional logical commit. No transfer or content operation may bypass the required logical authorization. The trust/delegation mechanism and ordering remain open.
 
-WorkspaceService is removed from the current service proposal: Workspace belongs to FileService. SearchService, CoordinationService, external inference, event broker and automated reclamation are not mandatory separate containers in this foundation. Later C4 views will introduce them where justified. All domain correctness requirements remain applicable, even when coordination is embedded and dependencies are simulated.
+GatewayService is removed from the current application architecture. The three v0.1 application services are MCPService, FileService and ContentService; supporting runtime infrastructure and stores are not counted as application services. WorkspaceService is removed from the current service proposal: Workspace belongs to FileService. SearchService, CoordinationService, external inference, event broker and automated reclamation are not mandatory separate containers in this foundation. Later C4 views will introduce them where justified. All domain correctness requirements remain applicable, even when coordination is embedded and dependencies are simulated.

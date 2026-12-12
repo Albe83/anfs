@@ -6,8 +6,7 @@
 
 ```mermaid
 flowchart TD
-    G["GatewayService / authorized caller<br/>Container; boundary under review"]
-    M["MCPService / transferring client<br/>Container"]
+    M["MCPService / BFF<br/>Container; orchestrates operations and transfers"]
     F["FileService<br/>Container; authoritative file state"]
     P["Authorization Provider<br/>External PDP or development fake"]
     S[("Content Store<br/>Ceph RGW candidate / S3")]
@@ -19,7 +18,7 @@ flowchart TD
         A -->|Routes governance operations| B
         B -->|Invokes storage control operations| O
     end
-    G -->|Trusted operation context| A
+    M -->|Content operations + trusted Principal| A
     A -.->|Candidate policy checks| P
     B -.->|Candidate resumed-operation checks| P
     B -.->|Conditional commit / liveness contract| F
@@ -31,7 +30,7 @@ flowchart TD
     classDef component fill:#85bbf0,color:#102a43,stroke:#2872b8
     classDef outside fill:#777,color:white,stroke:#555
     class A,B,O component
-    class G,M,F,P,S,D outside
+    class M,F,P,S,D outside
 ```
 
 Blue boxes identify candidate components inside ContentService; grey boxes show dependencies outside that container, including other ANFS containers. The thick arrow is the direct payload data path, not through ContentService. Dashed arrows denote unsettled integration/coordination relationships. The Dapr actor runtime and supporting state infrastructure are shown as one logical dependency for readability, not a proposed separately implemented ANFS service or exact deployment layout. The authorization provider can be a local development fake; its placement in the diagram represents the dependency contract, not mandatory separate deployment.

@@ -49,7 +49,7 @@ Prefer minimal actor application state. The Dapr actor runtime requires its supp
 
 ## 5. Lifecycle coordination
 
-An initial control flow may prepare a transfer, release the actor turn, verify completion in a later invocation, and request a conditional FileService mutation. Successful payload storage is not successful file mutation. A rejected or unknown commit must not mark the original logical operation as completed.
+A BFF orchestrates the client-facing operation by calling the relevant services and propagating trusted Principal context. An initial internal control flow may prepare a transfer, release the actor turn, verify completion in a later invocation, and request a conditional FileService mutation. The precise association initiator remains open; the BFF must not bypass ContentActor governance or FileService commit authority. Successful payload storage is not successful file mutation. A rejected or unknown commit must not mark the original logical operation as completed.
 
 Tags such as pending, referenced, or orphan-candidate describe observed state; they are not mutually exclusive facts about concurrent operations. An object may be live while another write is pending, or logically orphaned while a valid operation protects it. Treat the observed reference state, integrity, and in-flight protection as separate concerns. Do not persist a deleted tag on a nonexistent object.
 

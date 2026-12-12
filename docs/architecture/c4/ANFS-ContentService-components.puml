@@ -11,8 +11,7 @@ skinparam rectangle {
   BorderColor<<Dependency>> #555555
   FontColor<<Dependency>> #FFFFFF
 }
-rectangle "GatewayService / authorized caller\n[Container; boundary under review]" as Gateway <<Dependency>>
-rectangle "MCPService / transferring client\n[Container]" as Client <<Dependency>>
+rectangle "MCPService / BFF\n[Container; orchestrates operations and transfers]" as Client <<Dependency>>
 rectangle "FileService\n[Container; authoritative file state]" as File <<Dependency>>
 rectangle "Authorization Provider\n[External PDP or development fake]" as Policy <<Dependency>>
 database "Content Store\n[Ceph RGW candidate / S3]" as S3 #777777
@@ -24,7 +23,7 @@ rectangle "ContentService - Container boundary" {
   API --> Actor : routes governance operations
   Actor --> Storage : invokes storage control operations
 }
-Gateway --> API : trusted operation context
+Client --> API : content operations + trusted Principal
 API ..> Policy : candidate policy checks
 Actor ..> Policy : candidate resumed-operation checks
 Actor ..> File : conditional commit / liveness contract

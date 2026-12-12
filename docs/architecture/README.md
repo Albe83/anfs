@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.4 — architecture working draft |
+| Version | 0.5 — architecture working draft |
 | Date | December 12, 2026 |
 | Status | Microservice direction established; service boundaries and naming under review |
 | Scope | Service vocabulary, ownership, C4 context/container views and first component view |
@@ -19,8 +19,7 @@ A service is a candidate independently deployable application with a coherent re
 |---|---|---|
 | [FileService](services/FileService.md) | Authoritative Workspace and FileObject state, current metadata, embedded manifests, active selection, revisions and committed reference mutations. Derives the logical namespace from FileObject paths. Constructs authorization context and enforces policy decisions for its operations. | Real, with replaceable authorization provider |
 | [ContentService](services/ContentService.md) | Storage control plane: ContentObject identity, physical key mapping, integrity, controlled direct S3 access and eventual physical reclamation. Does not proxy payload bytes or own FileObject references. Its own delegated authorization checks and possible orchestration of FileService commits remain to be designed. | Real service; direct S3 data path; ContentActor candidate |
-| GatewayService | Candidate application entry point. Obtains the trusted Principal from authentication and propagates it to downstream services. Routes or coordinates requests; does not replace FileService's resource-level authorization enforcement, own file state or proxy payloads by default. | Real, with replaceable authentication dependency |
-| MCPService | MCP-facing adapter/BFF. Maps tool requests/results to ANFS application operations. Does not become an alternative authoritative file store or policy decision point. | Real |
+| MCPService | First [BFF](BFF-architecture.md): MCP protocol adaptation, authentication integration, trusted Principal propagation and orchestration of direct ANFS service calls. Does not own domain state or replace service-level enforcement. | Real, with replaceable authentication dependency |
 | SearchService | Derived content/metadata discovery, indexing and exact/ranked query capabilities. Search state is not authoritative logical file state. | Deferred |
 | CoordinationService | Potential mutation coordination and operation recovery boundary; may use actor-based coordination. FileService remains authoritative for committed file state. | Candidate only; correctness required even if embedded elsewhere |
 | Authentication Provider | Supplies a trusted Principal description, not necessarily an ANFS-owned service. | Controlled stub |
@@ -33,6 +32,10 @@ A service is a candidate independently deployable application with a coherent re
 FileService owns Workspaces, what each logical file means and which immutable payloads it references. Workspace is an entity; the namespace is a derived view, not an independently owned persistent entity. ContentService owns handling and integrity of those payloads. ContentManifest and ContentDescriptor are embedded values owned by FileService, not separately persisted ContentService entities. A confirmed ordinary file references complete, verified immutable content. Neither service may independently make a partial upload visible as a confirmed file.
 
 **Product-owner direction:** ContentService is an autonomous storage control plane; S3 is the content data plane. The transferring client communicates directly with S3 for payload upload/download. ContentService determines physical object placement, governs scoped storage access and verifies content availability and integrity. It is not a payload proxy. Presigned URLs are the preferred candidate for scoped direct access; exact signing, checksum, backend compatibility, expiry and trust mechanics remain open. A content digest alone confers no authority. ContentService is expected to use delegated policy evaluation for its own operations, potentially with Cerbos, without bypassing FileService authorization for logical resources. Once a payload is verified, ContentService may invoke FileService to commit its association to a file; this is a candidate orchestration direction, not a selected protocol. FileService alone owns and conditionally commits the manifest and logical file state.
+
+### BFF architecture — established direction
+
+Each BFF knows the ANFS services required for its client-facing operations, invokes them directly and orchestrates their capabilities on behalf of the Principal it serves. BFFs obtain trusted Principal descriptions via the authentication contract and propagate them with service requests. Resource-owning services retain authorization enforcement, invariants, authoritative state and resource lifecycle coordination. No application GatewayService is required in the current architecture; a platform API gateway, ingress or service invocation infrastructure is a separate concern. See [BFF Architecture](BFF-architecture.md). The first BFF is MCPService. Additional BFFs are future candidates, not a v0.1 deployment commitment.
 
 ## 3. C4 views
 
@@ -48,9 +51,9 @@ The context view depicts the target system and its external relationships. The v
 
 | ID | Topic | Current direction |
 |---|---|---|
-| AR-01 | Service boundaries and vocabulary | FileService ownership of Workspace and logical file state, and FileService enforcement of delegated authorization, established by product-owner direction. ContentService control-plane responsibility and direct client-to-S3 data path established. Other service boundaries remain under review. |
-| AR-02 | File vs content interaction | Explicit authority for FileObject commit and immutable payload readiness. Candidate: ContentService invokes FileService after verification. Caller/orchestrator placement, commit and retry protocol remain open. |
-| AR-03 | Identity and policy integration | DM-06; trusted Principal supplied by authentication and propagated to FileService. FileService constructs Principal–Action–Resource and enforces the PDP decision for its resources. ContentService is also expected to interact with the PDP for its own operations; resource projection, delegation, trust, and integration remain open. |
+| AR-01 | Service boundaries and vocabulary | FileService ownership of Workspace and logical file state, and FileService enforcement of delegated authorization, established by product-owner direction. ContentService control-plane responsibility and direct client-to-S3 data path established. GatewayService removed; direct BFF invocation and application orchestration established. Detailed BFF and remaining service boundaries remain under review. |
+| AR-02 | File vs content interaction | Explicit authority for FileObject commit and immutable payload readiness. Candidate: ContentService invokes FileService after verification. BFF owns client-facing orchestration. Placement of the internal verified-content association sequence, commit and retry protocol remain open. |
+| AR-03 | Identity and policy integration | DM-06; trusted Principal supplied by authentication and propagated by BFFs to the invoked services. FileService constructs Principal–Action–Resource and enforces the PDP decision for its resources. ContentService is also expected to interact with the PDP for its own operations; resource projection, delegation, trust, and integration remain open. |
 | AR-04 | Workspace ownership | Ownership direction established: FileService owns Workspace definitions and their lifecycle. Static provisioning for foundation; no independent WorkspaceService in the current architecture. Administrative operations and provisioning persistence remain open. |
 | AR-05 | Mutation coordination | ContentActor is the per-content governance candidate within ContentService (Dapr virtual actors). FileActor and a separate CoordinationService remain open. Cross-service commit, operation recovery and reference/reclamation coordination are not yet selected. |
 | AR-06 | Persistence, eventing and discovery | S3-backed immutable content direction established; exact metadata store, messaging, search/index contracts and deployment remain to be formalized. |

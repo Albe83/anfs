@@ -67,7 +67,7 @@ No ordinary UploadContent or DownloadContent proxy operation is proposed.
 
 ## 6. Candidate interaction with FileService
 
-The verified availability of a ContentObject and commitment of a FileObject are distinct outcomes. The product owner proposed exploring ContentService as the initiator of the FileService mutation after content becomes available on S3. The following illustrates that hypothesis; it does not select an orchestrator or a transfer-completion mechanism.
+The verified availability of a ContentObject and commitment of a FileObject are distinct outcomes. The product owner proposed exploring ContentService as the initiator of the FileService mutation after content becomes available on S3. BFFs own orchestration of their client-facing application operations and invoke ContentService and FileService directly where needed. A ContentService-owned association step may be one capability in that orchestration, not a competing general-purpose gateway. The following illustrates the internal association hypothesis; it does not select the commit initiator or transfer-completion mechanism.
 
 1. Establish authorized logical create/replacement intent and the target observation/preconditions where applicable.
 2. ContentService prepares a scoped storage transfer; the client uploads directly to S3.
