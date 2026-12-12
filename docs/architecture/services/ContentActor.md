@@ -24,8 +24,8 @@ Actor turn-based serialization is useful for competing control operations on the
 
 | Responsibility | Foundation candidate | Later / open |
 |---|---|---|
-| Resolve content identity to controlled S3 location | Yes | Physical storage scope |
-| Prepare authorized direct upload/download | Yes | Delegation, multipart and transfer expiry |
+| Enforce content identity as S3 key | Yes | Future physical storage scope |
+| Prepare authorized direct upload; delegated download if needed | Candidate for upload; ordinary BFF reads bypass actor | Delegation, multipart and transfer expiry |
 | Verify complete content and integrity | Yes | Backend conformance and full multipart digest |
 | Maintain storage-native metadata/tag projections | Candidate | Schema and reconciliation |
 | Initiate conditional FileService association after verification | Candidate | Original intent, authority, recovery and commit protocol |

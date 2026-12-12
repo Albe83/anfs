@@ -4,7 +4,7 @@
 |---|---|
 | Status | Product-owner direction established; detailed BFF contracts under review |
 | Architecture topics | AR-01, AR-02, AR-03, AR-05 |
-| Foundation BFF | MCPService |
+| Foundation BFF | MCPServer |
 
 ## 1. Responsibility
 
@@ -38,12 +38,12 @@ Trusted inter-service propagation, credentials, delegation when a service calls 
 
 BFF orchestration is composition of application capabilities for the client-facing operation. Resource governance is a different responsibility: services and their internal actors preserve resource-specific invariants and lifecycle independently of any BFF.
 
-For example, the BFF may invoke FileService to resolve an authorized file and ContentService to obtain a scoped transfer. The transferring component communicates directly with S3. For write operations, the BFF coordinates the client-facing workflow, but the verified-content association step may be initiated by ContentService/ContentActor or invoked through another reviewed service contract. The exact sequence, durable operation ownership, completion trigger, retries and recovery remain open. FileService alone commits FileObject state; a successful upload is not a successful file write.
+For an ordinary read, the trusted BFF invokes FileService to resolve an authorized FileObject, then retrieves its active content directly from S3 using the BFF's own scoped service identity. ContentService is not invoked. Endpoint and bucket are configuration; the descriptor digest is the exact key. The BFF must never accept an arbitrary client-selected digest as a substitute for the authorized file observation. Presigned access remains a candidate for other transfer modes. For write operations, the BFF coordinates the client-facing workflow, but the verified-content association step may be initiated by ContentService/ContentActor or invoked through another reviewed service contract. The exact sequence, durable operation ownership, completion trigger, retries and recovery remain open. FileService alone commits FileObject state; a successful upload is not a successful file write.
 
-Common client libraries or reusable orchestration helpers are possible if useful. No shared library, SDK, transport or additional coordination microservice is selected by this decision.
+Hexagonal Architecture separates application orchestration from inbound and outbound adapters; the first concrete decomposition is [MCPServer](services/MCPServer.md). Common client libraries or reusable orchestration helpers are possible if useful. No shared library, SDK, transport or additional coordination microservice is selected by this decision.
 
 ## 5. Release scope
 
-The v0.1 application architecture consists of MCPService, FileService and ContentService, plus necessary storage and supporting infrastructure. MCPService is the first BFF; its detailed interface mapping and internal design remain to be defined. Future FUSE, Web and Sync BFFs are candidates, not selected release commitments. SearchService remains deferred from v0.1.
+The v0.1 application architecture consists of MCPServer, FileService and ContentService, plus necessary storage and supporting infrastructure. MCPServer is the first BFF; its first internal component view and read flow are recorded, while write and remaining interface mappings require refinement. Future FUSE, Web and Sync BFFs are candidates, not selected release commitments. SearchService remains deferred from v0.1.
 
 See [Architecture Overview](README.md), [v0.1 Container View](c4/ANFS-v0.1-containers.md), [FileService](services/FileService.md) and [ContentService](services/ContentService.md). No implementation or deployment has been delivered.

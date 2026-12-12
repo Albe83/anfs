@@ -18,7 +18,7 @@ skinparam database {
 }
 rectangle "AI Agent Harness\n[External software system]" as Harness <<External>>
 rectangle "ANFS - System boundary (v0.1 candidate)" {
-  rectangle "MCPService\n[Application / MCP BFF]\nOrchestration; dev authentication stub" as MCP <<Application>>
+  rectangle "MCPServer\n[Application / MCP BFF]\nOrchestration; dev authentication stub" as MCP <<Application>>
   rectangle "FileService\n[Application / Workspace and logical file state]\nDev authorization fake" as File <<Application>>
   rectangle "ContentService\n[Application / storage control plane]\nContentActor candidate; authorization TBD" as Content <<Application>>
   database "File State Store\n[Data store / technology TBD]" as State
@@ -31,7 +31,7 @@ File ..> Content : candidate readiness / access coordination
 Content ..> File : candidate conditional file commit request
 File --> State : reads and commits Workspace / FileObject state
 Content --> S3 : governs object access and verifies readiness
-MCP --> S3 : authorized direct payload transfer
+MCP --> S3 : direct payload transfer\nscoped service access for read
 legend bottom
 Blue rectangles = proposed ANFS applications
 Blue cylinders = logical data stores

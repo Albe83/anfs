@@ -11,7 +11,7 @@ skinparam rectangle {
   BorderColor<<Dependency>> #555555
   FontColor<<Dependency>> #FFFFFF
 }
-rectangle "MCPService / BFF\n[Container; orchestrates operations and transfers]" as Client <<Dependency>>
+rectangle "MCPServer / BFF\n[Container; orchestrates operations and transfers]" as Client <<Dependency>>
 rectangle "FileService\n[Container; authoritative file state]" as File <<Dependency>>
 rectangle "Authorization Provider\n[External PDP or development fake]" as Policy <<Dependency>>
 database "Content Store\n[Ceph RGW candidate / S3]" as S3 #777777
@@ -19,7 +19,7 @@ rectangle "Dapr actor infrastructure\n[Runtime + required state infrastructure]"
 rectangle "ContentService - Container boundary" {
   rectangle "Content API\n[Component; access and routing]" as API <<Component>>
   rectangle "ContentActor\n[Component; virtual per-content governance]" as Actor <<Component>>
-  rectangle "Storage adapter\n[Component; key mapping, signing, verification, tags]" as Storage <<Component>>
+  rectangle "Storage adapter\n[Component; identity-as-key, signing, verification, tags]" as Storage <<Component>>
   API --> Actor : routes governance operations
   Actor --> Storage : invokes storage control operations
 }

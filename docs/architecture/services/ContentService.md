@@ -25,11 +25,11 @@ A distinct service centralizes object placement and storage access rules and can
 | Workspace, FileObject, manifest and revision | Owned by FileService; ContentService may request a conditional mutation, never modify authoritative file state directly |
 | Content bytes | Stored on S3; transferred directly between S3 and the transferring client |
 
-Content identity is not authorization. A global digest does not establish a global physical deduplication scope. The object-key algorithm, storage isolation policy and hash algorithm remain open.
+Content identity is not authorization. FileService authorizes the logical read, and a trusted BFF enforces the application flow using its own storage credentials; RGW enforces the BFF's infrastructure permissions rather than the end Principal's file policy. A global digest does not establish a global physical deduplication scope. For the initial single physical storage domain, the ContentObject identity is used verbatim as the S3 Object Key, with endpoint and bucket configured separately. No mapping database or key-resolution service is required. The exact hash algorithm, canonical identity encoding and future storage isolation policy remain open.
 
 ## 3. Direct transfer and storage governance
 
-Presigned S3 URLs are the preferred candidate for delegated upload/download access. ContentService determines the storage destination and allowed operation, rather than accepting arbitrary bucket or key selections from an ordinary client. The client may supply a claimed digest; that claim must be verified before the content can be committed as complete.
+Ordinary trusted BFF reads use a scoped S3 service identity and the authorized FileObject's active descriptor, without invoking ContentService. Presigned S3 URLs remain a candidate for upload and other delegated transfer modes; they are not required for ordinary BFF reads. ContentService determines the storage destination and allowed operation, rather than accepting arbitrary bucket or key selections from an ordinary client. The client may supply a claimed digest; that claim must be verified before the content can be committed as complete.
 
 For initial single-part uploads, a candidate design uses a signed object key, checksum and conditional create-only write (such as SHA-256 checksum and If-None-Match: * where the selected S3 implementation supports them). These mechanisms and the exact headers/signing policy require validation against the chosen backend. The multipart integrity and finalization protocol, collision handling, access expiry and revocation semantics are open. A presigned URL is a scoped storage capability, not a persistent domain Grant. It does not imply immediate revocability.
 
@@ -59,7 +59,7 @@ These are application intentions, not frozen RPCs, HTTP endpoints or MCP tools.
 |---|---|---|
 | PrepareUpload | Resolve controlled object placement and issue authorized direct upload instructions | v0.1 |
 | VerifyContent | Establish complete verified immutable content availability | v0.1 |
-| PrepareDownload | Issue direct download instructions for the authorized content | v0.1 |
+| PrepareDownload | Issue scoped download instructions where delegated access is required | Optional/future; not required for ordinary BFF reads |
 | StatContent | Obtain physical object properties under appropriate authorization | Review |
 | ReclaimContent | Safely remove orphaned physical content | Later |
 

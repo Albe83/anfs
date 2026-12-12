@@ -6,7 +6,7 @@
 
 ```mermaid
 flowchart TD
-    M["MCPService / BFF<br/>Container; orchestrates operations and transfers"]
+    M["MCPServer / BFF<br/>Container; orchestrates operations and transfers"]
     F["FileService<br/>Container; authoritative file state"]
     P["Authorization Provider<br/>External PDP or development fake"]
     S[("Content Store<br/>Ceph RGW candidate / S3")]
@@ -14,7 +14,7 @@ flowchart TD
     subgraph CS["ContentService — Container boundary"]
         A["Content API<br/>Component; access and routing"]
         B["ContentActor<br/>Component; virtual per-content governance"]
-        O["Storage adapter<br/>Component; key mapping, signing, verification, tags"]
+        O["Storage adapter<br/>Component; identity-as-key, signing, verification, tags"]
         A -->|Routes governance operations| B
         B -->|Invokes storage control operations| O
     end
@@ -33,7 +33,7 @@ flowchart TD
     class M,F,P,S,D outside
 ```
 
-Blue boxes identify candidate components inside ContentService; grey boxes show dependencies outside that container, including other ANFS containers. The thick arrow is the direct payload data path, not through ContentService. Dashed arrows denote unsettled integration/coordination relationships. The Dapr actor runtime and supporting state infrastructure are shown as one logical dependency for readability, not a proposed separately implemented ANFS service or exact deployment layout. The authorization provider can be a local development fake; its placement in the diagram represents the dependency contract, not mandatory separate deployment.
+Blue boxes identify candidate components inside ContentService; grey boxes show dependencies outside that container, including other ANFS containers. The thick arrow is the direct payload data path, not through ContentService. Ordinary MCPServer reads use scoped service credentials after FileService authorization; they invoke neither Content API nor ContentActor. The control arrows from MCPServer apply to operations that require content governance, such as the candidate write flow. Dashed arrows denote unsettled integration/coordination relationships. The Dapr actor runtime and supporting state infrastructure are shown as one logical dependency for readability, not a proposed separately implemented ANFS service or exact deployment layout. The authorization provider can be a local development fake; its placement in the diagram represents the dependency contract, not mandatory separate deployment.
 
 ContentActor represents a component/type hosting virtual actor instances; the diagram intentionally does not draw an instance for each digest. The storage adapter is a candidate responsibility grouping, not a separate service or required class. The completion ingress is illustrative; explicit completion, notification, event transport and durable intent correlation remain open. No synchronous bidirectional invocation requirement is implied. FileService alone commits file state. No automated physical reclamation is required in v0.1.
 

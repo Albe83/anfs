@@ -1,0 +1,52 @@
+@startuml
+title ANFS - C4 Level 3 - MCPServer Components (read-derived)
+top to bottom direction
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  BackgroundColor<<Core>> #85BBF0
+  BorderColor<<Core>> #2872B8
+  FontColor<<Core>> #102A43
+  BackgroundColor<<Adapter>> #438DD5
+  BorderColor<<Adapter>> #2872B8
+  FontColor<<Adapter>> #FFFFFF
+  BackgroundColor<<Dependency>> #777777
+  BorderColor<<Dependency>> #555555
+  FontColor<<Dependency>> #FFFFFF
+}
+rectangle "AI Agent Harness\n[External software system]" as Harness <<Dependency>>
+rectangle "FileService\n[ANFS container]" as File <<Dependency>>
+database "Content Store\n[S3 / Ceph RGW candidate]" as S3 #777777
+rectangle "Authentication Provider\n[External system or development fake]" as Identity <<Dependency>>
+rectangle "MCPServer - Container boundary" {
+  rectangle "MCPAdapter\n[Inbound adapter]" as MCP <<Adapter>>
+  rectangle "Application Core" {
+    rectangle "ReadFileUseCase\n[Inbound port: ReadFile]" as Read <<Core>>
+    rectangle "FilePort\n[Outbound contract]" as FP <<Core>>
+    rectangle "ContentReadPort\n[Outbound contract]" as CP <<Core>>
+    Read --> FP
+    Read --> CP
+  }
+  rectangle "AuthenticationProvider\n[Identity port]" as IP <<Core>>
+  rectangle "AuthenticationAdapter\n[Outbound adapter]" as IA <<Adapter>>
+  rectangle "FileServiceClient\n[Outbound adapter]" as FC <<Adapter>>
+  rectangle "S3Client\n[Outbound adapter]" as SC <<Adapter>>
+  MCP --> Read : trusted context + read request
+  MCP --> IP : establish request context
+  IA ..> IP : implements
+  FC ..> FP : implements
+  SC ..> CP : implements
+}
+Harness --> MCP : MCP
+IA --> Identity
+FC --> File : Principal + logical resource
+SC -[#008577,bold]-> S3 : GET descriptor digest key / bytes
+legend bottom
+Light blue = application or port contract
+Blue = adapter
+Grey = external dependency
+Dashed arrows = implements port
+Bold green arrow = ordinary payload path
+ContentService not on ordinary read path
+endlegend
+@enduml

@@ -38,6 +38,8 @@ For the initial policy, ordinary file operations are scoped by Workspace members
 
 For requests with multiple logical resources, authorization covers all affected source/destination contexts as appropriate to the action. This does not approve any new recursive or cross-Workspace mutation mode. Internal reference-liveness queries must cover the relevant storage scope independently of end-user visibility; authorization of these system operations must be separately defined. They are not public digest lookup tools.
 
+For ordinary reads, FileService returns the authorized FileObject observation or a sufficient projection including its active manifest and descriptor. A trusted MCPServer uses the descriptor identity directly as the configured S3 object's key. FileService does not issue S3 credentials, proxy bytes or invoke ContentService for this read path. Its denial or failed resolution must terminate the read before storage access.
+
 The authorization fake in v0.1 evaluates membership and exercises both allow and deny outcomes. Replacing it with Cerbos must not require changing ownership of the file state or the caller-facing authorization semantics. Any eventual data-plane transfer must be bound to the required authorized logical resource operation; an object digest alone grants no access. Delegation and revocation mechanics remain open.
 
 ## 4. Candidate application capabilities
