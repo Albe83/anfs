@@ -1,0 +1,43 @@
+@startuml
+title ANFS - C4 Level 3 - ContentService Components (candidate)
+top to bottom direction
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam rectangle {
+  BackgroundColor<<Component>> #85BBF0
+  BorderColor<<Component>> #2872B8
+  FontColor<<Component>> #102A43
+  BackgroundColor<<Dependency>> #777777
+  BorderColor<<Dependency>> #555555
+  FontColor<<Dependency>> #FFFFFF
+}
+rectangle "GatewayService / authorized caller\n[Container; boundary under review]" as Gateway <<Dependency>>
+rectangle "MCPService / transferring client\n[Container]" as Client <<Dependency>>
+rectangle "FileService\n[Container; authoritative file state]" as File <<Dependency>>
+rectangle "Authorization Provider\n[External PDP or development fake]" as Policy <<Dependency>>
+database "Content Store\n[Ceph RGW candidate / S3]" as S3 #777777
+rectangle "Dapr actor infrastructure\n[Runtime + required state infrastructure]" as Runtime <<Dependency>>
+rectangle "ContentService - Container boundary" {
+  rectangle "Content API\n[Component; access and routing]" as API <<Component>>
+  rectangle "ContentActor\n[Component; virtual per-content governance]" as Actor <<Component>>
+  rectangle "Storage adapter\n[Component; key mapping, signing, verification, tags]" as Storage <<Component>>
+  API --> Actor : routes governance operations
+  Actor --> Storage : invokes storage control operations
+}
+Gateway --> API : trusted operation context
+API ..> Policy : candidate policy checks
+Actor ..> Policy : candidate resumed-operation checks
+Actor ..> File : conditional commit / liveness contract
+File ..> API : candidate readiness coordination
+Actor --> Runtime : activation, turns, reminders (candidate)
+Storage --> S3 : storage control operations
+Client -[#008577,bold]-> S3 : direct authorized payload transfer
+S3 ..> API : candidate completion notification via ingress
+legend bottom
+Blue = internal candidate component
+Grey = dependency outside ContentService
+Bold green arrow = direct payload data plane
+Dashed arrows = unsettled integrations
+No frozen deployment topology
+endlegend
+@enduml

@@ -71,14 +71,14 @@ Implement interfaces and invariants early, replace simulated dependencies increm
 | Responsibility | Proposed v0.1 treatment | Target evolution |
 |---|---|---|
 | FileObject persistence and namespace | Real | Durable authoritative file state |
-| Immutable content persistence | Real S3-backed storage; ContentService governs object access and verification; client transfers bytes directly to S3 | Integrity, transfer and lifecycle hardening |
+| Immutable content persistence | Real S3-backed storage (Ceph RGW candidate, subject to validation); ContentService governs access and verification; direct client/S3 transfers | Integrity, transfer and lifecycle hardening |
 | Authentication | Stub with controlled Principal identities | Real authentication integration |
 | Authorization | Functional membership fake, allow and deny cases; FileService enforcement and ContentService access context to be refined | Delegated PDP, Cerbos preferred candidate |
 | Workspace provisioning | Static configuration owned by FileService | Review FileService administration contract |
-| Mutation coordination | Real correctness; deployment boundary undecided | Coordination mechanism/service if justified |
+| Mutation coordination | Real correctness; ContentActor within ContentService is a foundation candidate; minimal actor state and completion/commit contract under review | Extend per-resource governance where justified; separate coordination service not assumed |
 | Event publication and consumers | Optional/test double where useful; no implied guarantee | Reliable events and functional consumers when required |
 | Search and inference | Absent | Supported discovery and inference integration |
-| Content reclamation | Automated deletion deferred; retain payloads | Safe reclamation according to DM-07 |
+| Content reclamation | Automated deletion deferred; retain payloads; tags may represent observed lifecycle status | Safe reclamation according to DM-07; per-content reminders/reconciliation are candidates |
 
 Simulated dependencies must be identified by configuration/profile and cannot grant arbitrary client-supplied identity or bypass authorization. No development profile is evidence of production identity/revocation guarantees. Do not add a separately deployed microservice merely to host a stub. A service boundary is driven by ownership and operational requirements, not by the number of interfaces.
 

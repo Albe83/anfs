@@ -11,7 +11,7 @@
 
 **Product-owner direction:** ContentService is the control plane responsible for the identity, integrity, controlled storage access and physical lifecycle of immutable ContentObjects. Clients that handle payload bytes upload and download directly against S3. ContentService does not proxy those transfers or own the logical filesystem state.
 
-A distinct service centralizes object placement and storage access rules and can isolate storage signing credentials from ordinary clients. Stateless operation without a dedicated content metadata database is the initial design hypothesis, not a guarantee; transfer/recovery and lifecycle requirements may justify additional state.
+A distinct service centralizes object placement and storage access rules and can isolate storage signing credentials from ordinary clients. The proposed [ContentActor](ContentActor.md) is an internal per-content governance component. Minimal application state and no dedicated content metadata database remain design goals, not a guarantee of statelessness: Dapr actor infrastructure, durable operation correlation, recovery and lifecycle coordination may require state. S3 remains authoritative for payload bytes; FileService remains authoritative for logical references.
 
 ## 2. Ownership and boundaries
 
@@ -34,6 +34,14 @@ Presigned S3 URLs are the preferred candidate for delegated upload/download acce
 For initial single-part uploads, a candidate design uses a signed object key, checksum and conditional create-only write (such as SHA-256 checksum and If-None-Match: * where the selected S3 implementation supports them). These mechanisms and the exact headers/signing policy require validation against the chosen backend. The multipart integrity and finalization protocol, collision handling, access expiry and revocation semantics are open. A presigned URL is a scoped storage capability, not a persistent domain Grant. It does not imply immediate revocability.
 
 ContentService can use storage metadata, control operations and verification requests to govern S3 without becoming the ordinary payload data path. Exact verification placement and required mechanisms remain to be designed.
+
+### 3.1 Candidate backend and storage-native metadata
+
+Ceph RGW is the candidate S3 implementation. Its documented object operations, presigned access, metadata/tagging and bucket notifications motivate a storage-native control plane. The exact deployed version and configuration must pass the [Ceph RGW validation spike](../validation/ceph-rgw-validation.md), particularly signed create-only PUT and rejection of mismatched payload digests. Documentation is not evidence that the combined protocol works on the chosen backend.
+
+Use S3 user metadata for stable content properties and consider mutable object tags for observed integrity/lifecycle hints (for example, pending, referenced, orphan-candidate). These are proposed conventions, not a frozen schema. User metadata must not be changed by rewriting immutable payloads as a routine state transition. The client must not control governance tags or claim verification through metadata. Object tags are non-authoritative projections, not a reference counter or authorization source. An orphan-candidate tag cannot authorize physical deletion, including by a bucket lifecycle rule. FileService retained-manifest reachability is authoritative (DM-07); stale/missing tags must be recoverable without changing logical file state.
+
+Bucket notifications may trigger verification/reconciliation; explicit client completion remains a candidate. An object-created event alone does not establish an authorized file mutation. Correlation with durable original intent, duplicate/late delivery, reuse of already existing payloads and missed notifications require a reviewed contract. See the ContentActor proposal.
 
 ## 4. Authorization direction
 
@@ -69,12 +77,14 @@ The verified availability of a ContentObject and commitment of a FileObject are 
 
 A failed conditional commit leaves the prior FileObject unchanged; the uploaded content may be orphaned, subject to all retained references and in-flight protection. Duplicate completion, lost responses and concurrent updates must respect the eventual identified-operation/recovery contract. The exact initiator, callback or event mechanism, preconditions, trust, durable coordination and protection between content verification and commit remain AR-02/AR-05/AR-07 decisions. Do not automatically create a FileObject merely because an object appears in S3.
 
-## 7. Physical lifecycle
+## 7. Per-content governance and physical lifecycle
+
+ContentService may host Dapr virtual ContentActors, deterministically addressed by content identity and, where required, physical storage scope. The actor is a governance executor, not the owner of the file state or a payload proxy. Per-actor turn serialization is useful for short control operations, but does not itself protect transfers or independent FileService commits. No actor turn should span client upload/download. See [ContentActor](ContentActor.md) and its [C4 component view](../c4/ANFS-ContentService-components.md).
 
 FileService owns authoritative retained manifest references; ContentService owns physical reclamation. An orphan is eligible for consideration only when no retained manifest references its content (DM-07). Reclamation must protect valid in-flight operations and concurrent reference creation. A stale zero-reference observation is insufficient. No automated collector, algorithm or retention period is selected for v0.1.
 
 ## 8. Next architectural work
 
-The service boundary and non-proxy data path are established. Internal component design, presigning and integrity protocol, Cerbos integration, authorization context propagation, completion handling, commit initiation and safe reclamation are not finalized. No implementation or tests have been delivered.
+The service boundary and non-proxy data path are established. ContentActor is the initial component-design direction; exact actor methods, state store, reminder use, presigning and integrity protocol, Cerbos integration, authorization context propagation, completion handling, commit initiation and safe reclamation are not finalized. No implementation or tests have been delivered.
 
 [Architecture Overview](../README.md) · [FileService](FileService.md) · [v0.1 Container View](../c4/ANFS-v0.1-containers.md)

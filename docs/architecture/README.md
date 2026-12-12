@@ -2,10 +2,10 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.3 — architecture working draft |
+| Version | 0.4 — architecture working draft |
 | Date | December 12, 2026 |
 | Status | Microservice direction established; service boundaries and naming under review |
-| Scope | Service vocabulary, ownership and first C4 views |
+| Scope | Service vocabulary, ownership, C4 context/container views and first component view |
 
 ## 1. Purpose
 
@@ -18,7 +18,7 @@ A service is a candidate independently deployable application with a coherent re
 | Name | Responsibility / data ownership | v0.1 proposal |
 |---|---|---|
 | [FileService](services/FileService.md) | Authoritative Workspace and FileObject state, current metadata, embedded manifests, active selection, revisions and committed reference mutations. Derives the logical namespace from FileObject paths. Constructs authorization context and enforces policy decisions for its operations. | Real, with replaceable authorization provider |
-| [ContentService](services/ContentService.md) | Storage control plane: ContentObject identity, physical key mapping, integrity, controlled direct S3 access and eventual physical reclamation. Does not proxy payload bytes or own FileObject references. Its own delegated authorization checks and possible orchestration of FileService commits remain to be designed. | Real service; direct S3 data path |
+| [ContentService](services/ContentService.md) | Storage control plane: ContentObject identity, physical key mapping, integrity, controlled direct S3 access and eventual physical reclamation. Does not proxy payload bytes or own FileObject references. Its own delegated authorization checks and possible orchestration of FileService commits remain to be designed. | Real service; direct S3 data path; ContentActor candidate |
 | GatewayService | Candidate application entry point. Obtains the trusted Principal from authentication and propagates it to downstream services. Routes or coordinates requests; does not replace FileService's resource-level authorization enforcement, own file state or proxy payloads by default. | Real, with replaceable authentication dependency |
 | MCPService | MCP-facing adapter/BFF. Maps tool requests/results to ANFS application operations. Does not become an alternative authoritative file store or policy decision point. | Real |
 | SearchService | Derived content/metadata discovery, indexing and exact/ranked query capabilities. Search state is not authoritative logical file state. | Deferred |
@@ -26,7 +26,7 @@ A service is a candidate independently deployable application with a coherent re
 | Authentication Provider | Supplies a trusted Principal description, not necessarily an ANFS-owned service. | Controlled stub |
 | Authorization Provider | Policy Decision Point contract: Principal, Action, Resource. FileService enforces decisions for its operations; ContentService is expected to enforce appropriate content-access decisions, with its precise policy context and delegation model open. Cerbos is preferred candidate, not final technology decision. | Functional authorization fake; ContentService integration to be refined |
 
-Event publication/consumers, inference integration and garbage-collection execution are subsystem responsibilities to refine later. Garbage collection uses all retained manifest references (DM-07); ContentService cannot infer liveness solely from S3 object existence or its own metadata. FileService supplies authoritative reference information; coordination of safe physical deletion is open. Do not require a separate GarbageCollectionService in the foundation.
+[ContentActor](services/ContentActor.md) is the proposed per-ContentObject governance component hosted by ContentService, using the Dapr virtual actor model. It is not a separate microservice. A FileActor remains a possible FileService component, not an approved design. Event publication/consumers, inference integration and garbage-collection execution are subsystem responsibilities to refine later. Garbage collection uses all retained manifest references (DM-07); ContentService cannot infer liveness solely from S3 object existence or its own metadata. FileService supplies authoritative reference information; coordination of safe physical deletion is open. Do not require a separate GarbageCollectionService in the foundation.
 
 ### Key boundary for discussion: FileService vs ContentService
 
@@ -40,8 +40,9 @@ C4 describes architecture at progressively finer levels of detail. Level 1 is sy
 
 - [Level 1 — System Context](c4/ANFS-system-context.md)
 - [Level 2 — v0.1 Container View](c4/ANFS-v0.1-containers.md)
+- [Level 3 — ContentService Components](c4/ANFS-ContentService-components.md)
 
-The context view depicts the target system and its external relationships. The v0.1 container view is a candidate foundation, not a v1.0 deployment diagram. PlantUML source is authoritative for the proposed C4 views; Markdown Mermaid previews are readable structural counterparts. No native diagram-rendering or deployment validation is claimed. No L3 diagram until the service responsibilities and interfaces are sufficiently understood.
+The context view depicts the target system and its external relationships. The v0.1 container view is a candidate foundation, not a v1.0 deployment diagram. PlantUML source is authoritative for the proposed C4 views; Markdown Mermaid previews are readable structural counterparts. No native diagram-rendering or deployment validation is claimed. The first L3 view zooms into ContentService and records the ContentActor direction; other component views remain to be developed.
 
 ## 4. Decisions to refine
 
@@ -51,8 +52,8 @@ The context view depicts the target system and its external relationships. The v
 | AR-02 | File vs content interaction | Explicit authority for FileObject commit and immutable payload readiness. Candidate: ContentService invokes FileService after verification. Caller/orchestrator placement, commit and retry protocol remain open. |
 | AR-03 | Identity and policy integration | DM-06; trusted Principal supplied by authentication and propagated to FileService. FileService constructs Principal–Action–Resource and enforces the PDP decision for its resources. ContentService is also expected to interact with the PDP for its own operations; resource projection, delegation, trust, and integration remain open. |
 | AR-04 | Workspace ownership | Ownership direction established: FileService owns Workspace definitions and their lifecycle. Static provisioning for foundation; no independent WorkspaceService in the current architecture. Administrative operations and provisioning persistence remain open. |
-| AR-05 | Mutation coordination | Choose whether/how a coordination service or actor runtime is needed; no degradation of correctness. |
+| AR-05 | Mutation coordination | ContentActor is the per-content governance candidate within ContentService (Dapr virtual actors). FileActor and a separate CoordinationService remain open. Cross-service commit, operation recovery and reference/reclamation coordination are not yet selected. |
 | AR-06 | Persistence, eventing and discovery | S3-backed immutable content direction established; exact metadata store, messaging, search/index contracts and deployment remain to be formalized. |
-| AR-07 | Payload transfer and lifecycle | Control/data-plane separation established: direct client/S3 byte transfers, ContentService governs access and object placement. Presigned URLs preferred; signing, integrity, backend capabilities and safe GC mechanics open. |
+| AR-07 | Payload transfer and lifecycle | Control/data-plane separation established. Ceph RGW is the candidate S3 backend; user metadata and object tags are candidate storage-native governance mechanisms. Presigned URLs preferred. Signing, integrity, notifications, safe GC and backend conformance remain open. See [Ceph RGW validation spike](validation/ceph-rgw-validation.md). |
 
 These identifiers are architectural review topics, not approved ADRs. Keep cross-references to DM and FR/MCP decisions; do not silently override the domain model. No implementation, deployment or infrastructure has been created.
