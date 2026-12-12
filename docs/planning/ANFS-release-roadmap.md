@@ -27,7 +27,7 @@ The v0.1 integrated development environment must use genuine authoritative metad
 
 No historical retrieval, separate directory persistence, ranked discovery, dedicated metadata mutation, subtree mutations, or native cross-Workspace publication is required here. The FileObject still contains current metadata and the digest-keyed manifest map; one active/retained manifest and one descriptor for a confirmed ordinary file, including an empty payload. The identity and reachability rules DM-01–DM-07 apply from the first milestone.
 
-Authentication yields trusted Principal context. A local authorization fake evaluates Workspace membership for explicit application actions, including denial of unauthorized targets. Static Workspace provisioning is sufficient. No externally exposed permissive identity bypass is part of the proposal.
+Authentication yields trusted Principal context, propagated by the candidate entry point. FileService owns Workspace definitions and logical file state; it constructs and enforces delegated authorization requests for its operations. A local authorization fake used by FileService evaluates Workspace membership for explicit application actions, including denial of unauthorized targets. Static Workspace provisioning within FileService's responsibility is sufficient. No externally exposed permissive identity bypass is part of the proposal.
 
 Conditional writes and deletes, complete-byte verification, durable confirmation and protection against stale mutation are foundation requirements, not future hardening. The lack of a separate operation_status tool does not relax recovery semantics for exposed mutations. The exact minimal operation identity/retry contract must be settled in FR-03; loss-of-response tests must distinguish a known completed mutation from an uncertain result. Full v1.0 recovery and large-content transport validation remain later milestones. Automatic physical reclamation may be deferred by retaining immutable payloads; there is no immediate physical deletion promise.
 
@@ -74,7 +74,7 @@ Implement interfaces and invariants early, replace simulated dependencies increm
 | Immutable content persistence | Real S3-backed storage | Integrity, transfer and lifecycle hardening |
 | Authentication | Stub with controlled Principal identities | Real authentication integration |
 | Authorization | Functional membership fake, allow and deny cases | Delegated PDP, Cerbos preferred candidate |
-| Workspace provisioning | Static configuration | Review administration contract |
+| Workspace provisioning | Static configuration owned by FileService | Review FileService administration contract |
 | Mutation coordination | Real correctness; deployment boundary undecided | Coordination mechanism/service if justified |
 | Event publication and consumers | Optional/test double where useful; no implied guarantee | Reliable events and functional consumers when required |
 | Search and inference | Absent | Supported discovery and inference integration |
