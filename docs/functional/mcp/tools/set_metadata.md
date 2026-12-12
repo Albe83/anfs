@@ -10,6 +10,8 @@
 
 ## 1. Functional specification
 
+**Scope (DM-02):** metadata mutation applies to FileObjects; virtual directory prefixes do not have independently persisted user metadata. Do not report a metadata mutation on such a prefix as successful. Workspace-level metadata is a separate concern.
+
 **Description:** Set or remove structured user metadata without replacing file content. Use this to classify resources and support subsequent discovery.
 
 **Priority:** P1, proposed for initial release. **Use case:** UC10. **Stories:** [E05](../../user-stories/E-resource-management/E05-associate-structured-information.md), [B06](../../user-stories/B-discovery/B06-combine-discovery-criteria.md), [G05](../../user-stories/G-collaboration/G05-recognize-the-provenance-and-authority-of-information.md), [H02](../../user-stories/H-memory-continuity/H02-retain-selective-memory.md), [H04](../../user-stories/H-memory-continuity/H04-distinguish-temporary-materials-from-durable-knowledge.md).

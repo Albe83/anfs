@@ -48,7 +48,7 @@ Authorization and request validity are evaluated in the flows; these preconditio
 
 **At step(s):** 3–5.
 
-Create an authorized new directory that can be discovered while empty. Missing-parent creation depends on advertised guarantees.
+Deferred in the initial phase (DM-02; E01-AC01). Creating a file at a nested path implicitly exposes its ancestor prefixes; no standalone directory is persisted. Retain the original empty-directory flow for possible later explicit-directory support.
 
 **Related stories:** [E01](../user-stories/E-resource-management/E01-create-and-remove-directories.md).
 
@@ -72,7 +72,7 @@ Create an authorized destination with identical initial bytes; later modificatio
 
 **At step(s):** 3–5.
 
-Remove the selected resource from the logical namespace without affecting unrelated resources. Logical removal is not a promise of physical erasure.
+Remove the selected file without affecting unrelated resources; unused ancestor prefixes disappear when their last descendant is removed. Persistent empty non-root directory removal is deferred (DM-02). Logical removal is not a promise of physical erasure.
 
 **Related stories:** [E01](../user-stories/E-resource-management/E01-create-and-remove-directories.md), [E04](../user-stories/E-resource-management/E04-delete-resources-that-are-no-longer-needed.md).
 
@@ -163,7 +163,7 @@ Additional rule-level traceability, including interoperability requirements, is 
 
 ## 9. Candidate interface mapping
 
-**Direct MCP tools:** [`mkdir`](../mcp/tools/mkdir.md), [`move`](../mcp/tools/move.md), [`copy`](../mcp/tools/copy.md), [`delete`](../mcp/tools/delete.md)
+**Direct MCP tools:** [`mkdir`](../mcp/tools/mkdir.md) (deferred in the initial phase), [`move`](../mcp/tools/move.md), [`copy`](../mcp/tools/copy.md), [`delete`](../mcp/tools/delete.md)
 
 **Supporting MCP tools:** None.
 

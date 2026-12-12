@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.3 — draft for review |
+| Version | 0.4 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -68,24 +68,29 @@ The distinction between Actor and Grant is conceptual. Identity provider, human/
 
 A FileObject does not belong to multiple workspaces. Sharing content does not mean sharing the same logical FileObject. The reverse ContentObject multiplicity permits, but does not require, deduplication and copy-on-write. ContentObject existence without a live reference is not an entitlement to retain it indefinitely.
 
-## 5. Logical namespace and directory representation
+## 5. Logical namespace and directory representation — DM-02
 
-The product-owner direction is to avoid introducing a separate DirectoryObject entity at this stage. A FileObject with no associated ContentObject is a candidate representation of a directory marker. Non-empty directories may also be represented by the same marker plus descendant paths; directory emptiness is a property of the namespace, not of its content-reference count.
+**Decision (product-owner direction, initial phase):** adopt a Git-inspired implicit namespace. Persist FileObjects for files, not directories. A non-root directory is a virtual projection of the proper path prefixes of committed FileObjects. No DirectoryObject, directory-marker FileObject, or persistent empty directory is required. This is a namespace design, not a decision to implement Git trees or Git object formats.
 
-A distinction is necessary between:
+The Workspace root `/` exists even when the Workspace contains no files. The first file at a nested path makes its ancestor prefixes visible; removing or moving the last descendant makes the now-unused non-root prefixes disappear. A zero-byte file remains a regular file, not a directory.
 
-| Logical resource | Associated ContentObjects | Meaning |
-|---|---|---|
-| Directory marker | 0 | No file payload; may have zero or more descendant paths |
-| Empty regular file | 1 | A valid immutable zero-byte payload in the candidate raw layout |
-| Non-empty regular file | 1 | A valid immutable payload in the candidate raw layout |
-| Multi-content regular file | 2..* | Interpretation requires an explicitly defined layout/history model |
+For example, the following three committed FileObjects imply three virtual directories:
 
-The zero-byte payload is not the absence of a payload. This convention is a candidate refinement, needed to distinguish valid empty regular files (C01) from empty directories (E01).
+```text
+/project/src/main.py
+/project/src/utils.py
+/project/docs/README.md
+```
 
-A separate DirectoryObject class is unnecessary for this representation. Whether to store an explicit resource-kind discriminator in FileObject metadata, infer it from association cardinality, or permit additional namespace states remains open. Pending uploads or unresolved writes must not be interpreted as confirmed directory markers.
+The namespace contains `/project`, `/project/src` and `/project/docs` without persisting independent directory entities. Creating a file at an authorized nested path does not require prior parent creation. A path occupied by a file cannot also be a directory prefix: creation or relocation must reject incompatible ancestor/descendant collisions within the same Workspace.
 
-A directory marker can have descendants even though it has no ContentObjects. Conversely, an empty directory must remain discoverable without descendants. Whether non-empty parent directories must have explicit markers or may be inferred from paths remains open (DF02). The workspace root may be a virtual namespace root; it need not be a FileObject. Path uniqueness within a Workspace follows from the path-based identity decision. Non-conflicting file/directory paths remain a namespace invariant to refine with the directory representation and canonicalization rules; no indexing scheme is selected.
+List, glob and stat may expose virtual directory descriptors; these do not imply persisted directory metadata, a FileObject identity or a file revision. Subtree observation/precondition semantics are a separate open decision. A directory move/copy/delete, if supported, acts on affected FileObjects under the requested path prefix, not on a directory entity. The non-recursive removal protection remains applicable. Subtree atomicity, concurrency and result reporting remain open (MCP-D06). Namespace discovery must derive directory visibility within the authorized scope.
+
+The general FileObject-to-ContentObject association remains 0..*. For the initial phase a confirmed regular file must have a valid logical content state, including empty content; the candidate raw layout uses one ContentObject even for zero bytes. Zero references are not used to represent directories. Future zero-reference file layouts or internal lifecycle states require explicit semantics and must not expose incomplete artifacts as committed files.
+
+**Phase scope:** E01-AC01 (persist an empty directory) is deferred. B01-AC02 remains applicable to the empty Workspace root; persistent empty non-root directories are deferred. E01-AC02 (do not implicitly delete descendants) remains applicable. Original story text, priority and criterion identifiers are retained for traceability. The candidate `mkdir` specification is retained but excluded from the initial exposed tool set. A client adapter may emulate local directory creation, but such an operation must not claim durable creation in ANFS. An ordinary placeholder file is possible without introducing special marker semantics.
+
+The precise canonical path grammar, symbolic-reference policy, directory descriptor fields, optional future explicit directories and recursive operation guarantees remain open.
 
 ## 6. Content associations and immutability
 
@@ -105,7 +110,7 @@ Content addressing enables reuse, copy-on-write and deduplication but does not e
 
 FileObject identity, resource-state revision, logical content observation and individual ContentObject identity are distinct concepts. In a raw single-object layout the digest may underpin a logical content observation; in a multi-object layout the logical byte stream and its component payload identities must be distinguished. The MCP observation token remains opaque. Resource revisions must also distinguish intervening mutations and deletion/recreation even when the bytes are identical. Content addressing does not imply version history.
 
-The zero-byte payload is a valid content-addressable object with a digest of the empty byte sequence. This is compatible with the candidate directory-marker convention under DM-02 but does not settle that decision.
+The zero-byte payload is a valid content-addressable object with a digest of the empty byte sequence. Under DM-02, a zero-byte regular file remains distinct from an absent path; no directory marker is needed.
 
 A FileObject can associate with more than one ContentObject. Cardinality alone cannot determine what those references mean. At least two independent design axes exist:
 
@@ -161,29 +166,30 @@ The shared content pool's physical scope, per-workspace isolation or deduplicati
 - A FileObject contains the metadata needed for logical namespace and resource operations, and may reference zero or more ContentObjects.
 - A ContentObject represents immutable file content persisted on S3 and is identified by a cryptographic digest of its exact payload bytes.
 - Multiple content references do not yet imply any specific layout or history semantics.
+- Initial directories are virtual path prefixes; the Workspace root always exists. No persistent empty non-root directory or directory-marker FileObject is required (DM-02).
 
 ### Candidate refinements for review
 
 - A Grant represents a subject/workspace/operation relationship.
 - ContentObjects may be referenced by multiple FileObjects; the scope of reuse is undecided.
-- Directory markers have no content references; a zero-byte regular file has an explicit zero-byte payload under the raw layout.
+- A zero-byte regular file has an explicit zero-byte payload under the candidate raw layout. Future zero-reference file states require defined semantics.
 - Namespace deletion and physical content reclamation are distinct concerns.
 
 ## 10. Conceptual decision register
 
-DM-01 and DM-03 are decided at the domain-identity level. Their remaining details are tracked below; the other conceptual decisions remain open.
+DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. Remaining details are tracked below; other conceptual decisions remain open.
 
 | ID | Decision | Relationship to existing analysis |
 |---|---|---|
 | DM-01 | **Decided:** Workspace-scoped canonical full path (or deterministic derivation) is FileObject identity; move and rename are unified. Canonicalization, key encoding, reference resolution and state-observation semantics remain open. | DF02, DF07, MCP-D02, MCP-D05, MCP-D06 |
-| DM-02 | Directory markers, explicit/inferred parents, resource-kind discriminator and root representation. | DF02, E01, C01, UC09 |
+| DM-02 | **Decided for initial phase:** implicit directory prefixes, virtual root, no persistent directory objects or empty non-root directories. Persistent mkdir deferred; virtual descriptor and subtree semantics remain open. | DF02, DF08, B01, E01, C01, UC02, UC09, MCP-D06 |
 | DM-03 | **Decided:** cryptographic digest of the exact ContentObject payload determines its identity. Algorithm and encoding, integrity/collision handling, physical reuse/deduplication scope and content lifetime remain open. | E03, BR-008, DF07, MCP-D04, MCP-D08, DM-07 |
 | DM-04 | Raw versus manifest/block layout; ordered reconstruction and content identity. | C02, D05, D07, MCP-D03, MCP-D04 |
 | DM-05 | Current content only versus retained history; if retained, version identity and retention. | DF07, F06; historical retrieval currently out of scope |
 | DM-06 | Grant semantics and workspace-only authorization versus isolated/shared-area requirements and authorized workspace-to-workspace publication. | G01–G04, UC12, DF06, MCP-D08 |
 | DM-07 | Unreferenced immutable content reclamation, incomplete transfers and safe reference lifetime. | D05, F01, F03, MCP-D04, MCP-D05 |
 
-Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record the product-owner identity decisions; the related functional and MCP documents clarify its consequences without changing the existing tool set or original acceptance criteria.
+Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
 
 ## 11. Related documentation
 

@@ -35,6 +35,10 @@ G = Given, W = When, T = Then.
 
 - **G** a directory is empty; **W** I explore it; **T** I receive an empty list distinguishable from a nonexistent path, subject to access policy.
 
+## Initial phase scope — DM-02
+
+B01-AC01 applies to virtual directory prefixes. B01-AC02 applies to an empty Workspace root in the initial phase; persistence of empty non-root directories is deferred. The original criterion remains unchanged. See [DM-02](../../ANFS-conceptual-domain-model.md#5-logical-namespace-and-directory-representation--dm-02).
+
 ## Traceability
 
 [Epic B](README.md) · [User Stories Overview](../../ANFS-user-stories-ai-agent.md) · [Source references](../../ANFS-user-stories-ai-agent.md#11-sources-and-traceability)

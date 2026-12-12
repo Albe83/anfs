@@ -32,11 +32,13 @@ Notation in parameter tables: **R** = required, **O** = optional, **C** = condit
 | `ContentInput` | Tagged union: inline UTF-8 text, inline base64 bytes, or an authorized transfer reference. |
 | `ResourceRef` | Workspace and path, optionally with revision/content revision and a position or range. |
 
-The initial path proposal uses a single canonical slash-separated representation, rejects traversal beyond the workspace root, and resolves authorization against the canonical resource. The complete rules for case sensitivity, Unicode normalization, hidden entries, symbolic references, and directory behavior remain open (DF02). No client should rely on unagreed semantics.
+The initial path proposal uses a single canonical slash-separated representation, rejects traversal beyond the workspace root, and resolves authorization against the canonical resource. The complete rules for case sensitivity, Unicode normalization, hidden entries, symbolic references, and remaining namespace details remain open (DF02). No client should rely on unagreed semantics.
 
 Per [DM-01](../ANFS-conceptual-domain-model.md#31-fileobject-identity--dm-01), logical FileObject identity is the Workspace-scoped canonical full path or its deterministic derivation. A move (including rename) changes the logical identity, not the underlying content. A path reference does not inherently follow relocation. Revision tokens are separate from logical identity and must not authorize stale mutations of a resource recreated at the same path. Exact canonicalization, key encoding, reference resolution and observation-token representation remain open.
 
 Per [DM-03](../ANFS-conceptual-domain-model.md#61-contentobject-identity--dm-03), a ContentObject is identified by a cryptographic digest of its exact immutable payload bytes. This internal content identity is distinct from the opaque `content_revision` of a logical file (which may comprise multiple ContentObjects) and from `revision`, which constrains resource state. The digest does not authorize access, prove a successful upload by itself, or imply cross-workspace deduplication or history. Hash algorithm, transfer verification, physical storage scope and lifecycle remain open.
+
+Per [DM-02](../ANFS-conceptual-domain-model.md#5-logical-namespace-and-directory-representation--dm-02), the initial namespace derives virtual directories from committed FileObject paths. The Workspace root always exists; non-root directories disappear when their last descendant is removed. No persistent directory marker or prior parent creation is required. File paths and directory prefixes cannot collide. Creating at a nested path is a single-file mutation, not a group of ancestor creations. The candidate mkdir tool and persistent empty non-root directories are deferred. Virtual directory descriptors do not imply persisted metadata or file revisions; unsupported fields are absent. A supported subtree mutation needs separately defined observation and outcome semantics; no synthetic directory revision is assumed.
 
 The root cannot be removed, moved, or overwritten through ordinary file tools. Cross-workspace move/copy is not part of this initial contract. Sharing across existing authorized areas remains possible within a workspace. Any future cross-workspace transfer requires explicit authorization and semantics.
 
@@ -63,7 +65,7 @@ A resource descriptor may contain:
 }
 ```
 
-Fields applicable only to file content are absent for directories. Unavailable properties are omitted or explicitly marked unknown, never fabricated. System-derived provenance and timestamps are distinguishable from user-supplied metadata. Metadata disclosure is permission-sensitive. A resource descriptor does not grant access.
+Fields applicable only to file content are absent for virtual directories; do not fabricate persisted directory metadata, timestamps or FileObject revisions. Unavailable properties are omitted or explicitly marked unknown, never fabricated. System-derived provenance and timestamps are distinguishable from user-supplied metadata. Metadata disclosure is permission-sensitive. A resource descriptor does not grant access.
 
 ### 1.3 Results and pagination
 
@@ -113,7 +115,7 @@ All mutation tools accept a client-generated `operation_id`; it is required in t
 
 Existing-resource replacements, targeted edits, moves, deletes, and metadata updates require a matching `expected_revision` in the proposed safe baseline. For move/copy, explicit replacement of an existing destination requires `expected_destination_revision`; for write in replace mode the target is the destination and `expected_revision` supplies that precondition. Copy has an optional source constraint as specified in its own document. Create-only operations require that the destination does not exist. Append uses its own atomic addition semantics and does not require the caller to have read the preceding bytes; an optional revision constraint may be used when the caller needs it.
 
-For recursive namespace operations, a source revision alone does not establish that descendants are unchanged. Recursive operations require separately defined subtree consistency and conflict semantics; until supported, reject requests requiring such guarantees. Do not claim multi-resource atomicity solely from per-resource preconditions. If a namespace operation can affect multiple resources (including creating missing parents), its supported partial-outcome or rollback semantics must be established before exposure.
+For recursive namespace operations, a source revision alone does not establish that descendants are unchanged. Recursive operations require separately defined subtree consistency and conflict semantics; until supported, reject requests requiring such guarantees. Do not claim multi-resource atomicity solely from per-resource preconditions. If a namespace operation can affect multiple resources (for example, relocating an implicit subtree), its supported partial-outcome or rollback semantics must be established before exposure.
 
 Idempotency is a bounded service guarantee: publish the recovery window and distinguish unknown/expired identities from known failures. Do not assume safe repetition after the window. An operation that was applied but lost its response must not be duplicated by a retry within the guarantee.
 
@@ -175,7 +177,7 @@ Candidate annotations:
 | write, edit, apply_patch, move, copy, delete, set_metadata | false | true | false |
 | mkdir, append | false | false | false |
 
-These hints are conservative at tool level: for example, write may replace content and copy may overwrite a destination. Mutations have conditional, bounded deduplication semantics; do not advertise unconditional idempotence simply because operation identifiers exist. Review append's additive classification and mkdir parent behavior against the actual implementation. Set openWorldHint according to deployed integration boundaries; do not assume it is false merely because ANFS exposes a filesystem. Annotations are hints, not authorization or approval enforcement.
+These hints are conservative at tool level: for example, write may replace content and copy may overwrite a destination. Mutations have conditional, bounded deduplication semantics; do not advertise unconditional idempotence simply because operation identifiers exist. Review append's additive classification against the actual implementation. The mkdir annotation is retained only for the deferred candidate tool. Set openWorldHint according to deployed integration boundaries; do not assume it is false merely because ANFS exposes a filesystem. Annotations are hints, not authorization or approval enforcement.
 
 References: [MCP specification — Tools, revision 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) (compatibility reference, not a protocol version decision), [MCP tool annotations guidance](https://blog.modelcontextprotocol.io/posts/2026-03-16-tool-annotations/), [MCP Go SDK — server tool integration](https://go.sdk.modelcontextprotocol.io/server/). Protocol version, schema dialect compatibility, client support for structured results and media/reference delivery, and any task-based invocation are implementation validation topics.
 

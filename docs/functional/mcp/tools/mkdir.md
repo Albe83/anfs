@@ -4,15 +4,17 @@
 |---|---|
 | Tool name | `mkdir` |
 | Version | 0.1 — draft for review |
-| Status | Candidate contract, not an approved or implemented API |
+| Status | Deferred from the initial tool set (DM-02); retained candidate contract for future review |
 | Entry point | [MCP Tool Overview](../../ANFS-MCP-tool-specification.md) |
 | Inherited rules | [MCP Shared Contract](../shared-contract.md) |
 
 ## 1. Functional specification
 
+**Phase scope:** ANFS initially derives directories from file paths. It does not persist empty non-root directories. Do not advertise this tool or report durable directory creation in the initial phase. The following candidate contract is retained solely for possible later explicit-directory support; a local adapter may emulate transient directory creation without promising persistence.
+
 **Description:** Create a directory so that resources can be organized, including before files exist.
 
-**Priority:** P0. **Use case:** UC09. **Stories:** [E01](../../user-stories/E-resource-management/E01-create-and-remove-directories.md), [G02](../../user-stories/G-collaboration/G02-work-in-isolation.md).
+**Original priority:** P0; **initial exposure:** deferred by DM-02. **Use case:** UC09. **Stories:** [E01](../../user-stories/E-resource-management/E01-create-and-remove-directories.md), [G02](../../user-stories/G-collaboration/G02-work-in-isolation.md).
 
 | Input | Type | Req. | Meaning |
 |---|---|---|---|

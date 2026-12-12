@@ -28,7 +28,7 @@ Example: `{"workspace":"sre","pattern":"/knowledge/**/*.md","type":"file","limit
 
 **Returns:** matching paths and basic descriptors, with page and coverage fields.
 
-**Acceptance:** `*` does not match path separators; `**` supports zero or more directory levels in recursive patterns. `/**/*.md` includes both root Markdown files and nested Markdown files. Invalid patterns are errors, not empty results. Full glob grammar and hidden-entry defaults remain open.
+**Acceptance:** `*` does not match path separators; `**` supports zero or more directory levels in recursive patterns. `/**/*.md` includes both root Markdown files and nested Markdown files. Invalid patterns are errors, not empty results. Directory matches are virtual prefixes derived within the authorized scope (DM-02), not persisted FileObjects. Do not invent directory metadata. Full glob grammar, root matching, filter applicability to virtual prefixes and hidden-entry defaults remain open.
 
 ## 2. Use case traceability
 

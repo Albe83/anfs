@@ -29,7 +29,7 @@ Example: `{"workspace":"sre","source":"/knowledge/runbook.md","destination":"/ex
 
 **Returns:** destination descriptor and source observation used for copying.
 
-**Acceptance:** initial file bytes are identical and subsequent modifications are independent; source remains unchanged; destination authorization is enforced. Destination ACLs must be determined by destination policy, not accidentally inherited from a source grant. Which custom metadata is copied remains open. A request to copy onto the same canonical path cannot produce an independent resource and must not be reported as a successful independent copy. Recursive copying is conditional on advertised support and defined subtree semantics.
+**Acceptance:** initial file bytes are identical and subsequent modifications are independent; source remains unchanged; destination authorization is enforced. Destination ACLs must be determined by destination policy, not accidentally inherited from a source grant. Which custom metadata is copied remains open. A request to copy onto the same canonical path cannot produce an independent resource and must not be reported as a successful independent copy. Destination parent prefixes are implicit under DM-02; reject incompatible ancestor/descendant collisions. Recursive copying operates on descendant FileObjects, not directory entities, and is conditional on advertised support and defined subtree semantics.
 
 ## 2. Use case traceability
 

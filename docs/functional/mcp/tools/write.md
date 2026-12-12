@@ -34,7 +34,7 @@ Other candidate content forms: `{"kind":"base64","data":"SGVsbG8="}` and `{"kind
 
 **Returns:** completed resource descriptor/observation tokens, operation identifier and affected resource outcome, or explicit pending/failure state.
 
-**Acceptance:** create never replaces an existing file; replace requires the observed resource state; successful content matches supplied bytes; no partial file becomes visible; retry does not duplicate effects. Parents must already exist in the baseline (use mkdir). Oversized unsupported input fails before a confirmed mutation. A reference-based write remains conditional on the agreed transfer, authorization, integrity and completion mechanism (MCP-D04); its presence in the candidate input union does not establish end-to-end transfer support.
+**Acceptance:** create never replaces an existing file; replace requires the observed resource state; successful content matches supplied bytes; no partial file becomes visible; retry does not duplicate effects. Under DM-02, missing parent prefixes are derived from the committed file path; no mkdir is required. Reject a destination with a conflicting file ancestor or existing descendant subtree. Oversized unsupported input fails before a confirmed mutation. A reference-based write remains conditional on the agreed transfer, authorization, integrity and completion mechanism (MCP-D04); its presence in the candidate input union does not establish end-to-end transfer support.
 
 ## 2. Use case traceability
 

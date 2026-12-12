@@ -23,8 +23,9 @@ note right of FileObject
   Identity: Workspace + canonical full path
   (or deterministic derivation).
   Rename and move are one relocation.
-  Zero content references may represent
-  a directory marker (candidate).
+  Initial directories are virtual path prefixes.
+  No persisted directory markers.
+  Workspace root is virtual and always exists.
   Multiple references: layout and/or
   history semantics remain open.
 end note

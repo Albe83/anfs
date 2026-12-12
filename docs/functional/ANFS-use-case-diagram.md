@@ -78,6 +78,8 @@ The standalone `.puml` file is the single maintained formal source; this documen
 
 UC13 and UC14 are composite use cases focused on agent value: they reuse creation, modification, search, reading, and metadata capabilities. They do not imply session management, agent orchestration, or a standalone memory subsystem. UC15 remains a P2 hypothesis and does not assume a particular notification mechanism.
 
+**Initial phase scope (DM-02):** UC02 and UC09 include virtual directory prefixes; persistent empty non-root directory creation/removal is deferred. UC09 retains its original goal and story mapping, including E01, for traceability. See [Conceptual Domain Model](ANFS-conceptual-domain-model.md#5-logical-namespace-and-directory-representation--dm-02).
+
 ## 4. Cross-cutting requirements
 
 | Story | Application |

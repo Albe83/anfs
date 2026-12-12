@@ -30,7 +30,7 @@ Example: `{"workspace":"sre","source":"/drafts/report.md","destination":"/report
 
 **Returns:** previous and new paths, affected resource outcomes, and new observation tokens.
 
-**Acceptance:** after a successful file move the destination exposes identical content and the source no longer identifies that resource. Conflict does not silently delete either resource. Destination parents must exist. Moving a directory into its descendant is invalid. If directory relocation is supported, every affected descendant's full-path identity changes consistently with its new path. Directory move atomicity, subtree concurrency, and behavior when source and destination resolve to the same canonical path remain open (MCP-D06); unsupported directory semantics must be rejected explicitly. No separate rename tool is needed.
+**Acceptance:** after a successful file move the destination exposes identical content and the source no longer identifies that resource. Conflict does not silently delete either resource. Destination parent prefixes need not already exist. Reject incompatible file/descendant collisions. Under DM-02 a directory source represents a virtual subtree; moving it, if supported, relocates descendant FileObjects rather than a directory entity. Moving a directory into its descendant is invalid. If directory relocation is supported, every affected descendant's full-path identity changes consistently with its new path. Directory move atomicity, subtree concurrency, and behavior when source and destination resolve to the same canonical path remain open (MCP-D06); unsupported directory semantics must be rejected explicitly. No separate rename tool is needed.
 
 ## 2. Use case traceability
 

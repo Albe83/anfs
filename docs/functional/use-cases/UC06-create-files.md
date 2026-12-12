@@ -29,7 +29,7 @@ quality_requirements: ["Q02","Q03","Q04","Q07","Q08","Q09"]
 
 - The intended workspace, destination and creation intent are known.
 - Content can be supplied through a supported method.
-- The intended parent location must exist under the candidate baseline; directory creation belongs to UC09.
+- Under DM-02, parent prefixes need not exist before file creation; reject incompatible file-ancestor or descendant-subtree collisions.
 
 Authorization and request validity are evaluated in the flows; these preconditions do not suppress negative acceptance cases.
 
@@ -87,11 +87,11 @@ Return explicit failure or unresolved/pending outcome as appropriate; never pres
 
 **Related stories:** [D05](../user-stories/D-content-mutation/D05-save-binary-or-large-artifacts.md), [F04](../user-stories/F-verification-recovery/F04-distinguish-errors-and-limits.md).
 
-### UC06-E03 — Missing parent or unauthorized destination
+### UC06-E03 — Namespace collision or unauthorized destination
 
 **At step(s):** 2.
 
-Report the allowed error category; no unauthorized creation occurs.
+Report the allowed error category; reject incompatible namespace collisions and unauthorized creation. A missing parent prefix alone is not an error.
 
 **Related stories:** [G04](../user-stories/G-collaboration/G04-respect-permissions-in-all-forms-of-discovery.md), [F04](../user-stories/F-verification-recovery/F04-distinguish-errors-and-limits.md).
 

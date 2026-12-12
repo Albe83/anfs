@@ -45,7 +45,7 @@ This document defines candidate functional semantics, logical parameters, respon
 | [`edit`](mcp/tools/edit.md) | Apply targeted changes to existing content. | Content mutation | P0 | UC07 | UC14 |
 | [`append`](mcp/tools/append.md) | Add content without replacing existing data. | Content mutation | P1 | UC07, UC14 | — |
 | [`apply_patch`](mcp/tools/apply_patch.md) | Apply coordinated changes across multiple resources. | Content mutation | P1 | UC08 | — |
-| [`mkdir`](mcp/tools/mkdir.md) | Create a directory. | Namespace | P0 | UC09 | — |
+| [`mkdir`](mcp/tools/mkdir.md) | Create a persistent directory (deferred, DM-02). | Namespace | P0 (deferred) | UC09 | — |
 | [`move`](mcp/tools/move.md) | Move or rename a resource. | Namespace | P0 | UC09 | — |
 | [`copy`](mcp/tools/copy.md) | Create an independent copy of a resource. | Namespace | P1 | UC09, UC12 | — |
 | [`delete`](mcp/tools/delete.md) | Remove a resource from the namespace. | Namespace | P0 | UC09 | UC14 |
@@ -53,7 +53,7 @@ This document defines candidate functional semantics, logical parameters, respon
 | [`operation_status`](mcp/tools/operation_status.md) | Determine the outcome of an uncertain or pending operation. | Recovery | P0 | UC11 | UC13 |
 | [`changes`](mcp/tools/changes.md) | Discover relevant resource changes since a known observation. | Awareness | P2 | UC15 | — |
 
-There are 18 candidate tools: 12 P0, 5 P1, and 1 P2. The P0 set plus `search` forms a proposed 13-tool initial functional baseline. Adding `copy` and `set_metadata` produces the proposed 15-tool first meaningful release. This is a prioritization hypothesis, not a binding roadmap. Priority applies to tools as a whole; individual modes can have different priorities (for example, exact grep is P0, regex is P1, and binary range editing is P2).
+There are 18 catalogued candidate tools with original priorities: 12 P0, 5 P1, and 1 P2. [DM-02](ANFS-conceptual-domain-model.md#5-logical-namespace-and-directory-representation--dm-02) defers `mkdir`, leaving 17 non-deferred candidates (11 P0, 5 P1, 1 P2). The revised proposed baseline is the 11 non-deferred P0 tools plus `search` (12 tools); adding `copy` and `set_metadata` gives 14 tools. These counts do not establish readiness or a final release scope. This is a prioritization hypothesis, not a binding roadmap. Priority applies to tools as a whole; individual modes can have different priorities (for example, exact grep is P0, regex is P1, and binary range editing is P2).
 
 ## 4. Specification structure
 
@@ -78,7 +78,7 @@ The catalog separates direct associations stated in the tool specifications from
 | Replace one known configuration value. | edit |
 | Add one journal entry. | append |
 | Apply a related set of file changes. | apply_patch |
-| Organize, relocate, duplicate, or remove resources. | mkdir, move, copy, delete |
+| Organize, relocate, duplicate, or remove resources. | move, copy, delete; mkdir is deferred |
 | Classify this document. | set_metadata |
 | Did the save succeed before the connection failed? | operation_status |
 | What changed since my previous observation? | changes |
@@ -109,7 +109,7 @@ These are illustrative compositions, not mandatory sequences.
 | UC06 — Create files | [`write`](mcp/tools/write.md) |
 | UC07 — Modify content | [`write`](mcp/tools/write.md), [`edit`](mcp/tools/edit.md), [`append`](mcp/tools/append.md) |
 | UC08 — Modify multiple files | [`apply_patch`](mcp/tools/apply_patch.md) |
-| UC09 — Organize the namespace | [`mkdir`](mcp/tools/mkdir.md), [`move`](mcp/tools/move.md), [`copy`](mcp/tools/copy.md), [`delete`](mcp/tools/delete.md) |
+| UC09 — Organize the namespace | [`mkdir`](mcp/tools/mkdir.md) (deferred), [`move`](mcp/tools/move.md), [`copy`](mcp/tools/copy.md), [`delete`](mcp/tools/delete.md) |
 | UC10 — Manage metadata | [`stat`](mcp/tools/stat.md), [`set_metadata`](mcp/tools/set_metadata.md) |
 | UC11 — Verify or recover an operation | [`stat`](mcp/tools/stat.md), [`read`](mcp/tools/read.md), [`operation_status`](mcp/tools/operation_status.md); shared error and mutation contract |
 | UC12 — Share artifacts | [`write`](mcp/tools/write.md), [`copy`](mcp/tools/copy.md), [`read`](mcp/tools/read.md); preexisting authorized areas and externally communicated references |
@@ -127,7 +127,7 @@ Cross-cutting stories: G04 applies to all tools; F01–F04 apply to mutations an
 | handover, resume_task | Persist and discover task materials; orchestration stays outside ANFS. |
 | find_instructions | Compose glob/list, search, and read; instruction precedence belongs to the harness. |
 | exists, get_metadata | stat already provides the relevant observation. |
-| rename, rmdir | move and delete cover the corresponding intent. |
+| rename, rmdir | move covers rename; delete covers supported subtree removal. Persistent empty-directory operations are deferred. |
 | diff | Can be performed by the harness on observed contents; no history service assumed. |
 | lock, unlock | Conditional mutation is the proposed baseline; explicit locking remains an open compatibility question. |
 | shell | Execution is the harness's responsibility. |

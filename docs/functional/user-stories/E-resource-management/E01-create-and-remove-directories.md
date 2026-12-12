@@ -35,6 +35,10 @@ G = Given, W = When, T = Then.
 
 - **G** a directory contains resources; **W** I request non-recursive removal; **T** its children are not implicitly deleted.
 
+## Initial phase scope — DM-02
+
+E01-AC01 is deferred: persistent empty non-root directories are not supported in the initial Git-inspired namespace. File creation implies ancestor prefixes. E01-AC02 remains applicable to virtual subtrees: non-recursive deletion must not implicitly remove descendants. Original P0 priority and criteria are retained for traceability; `mkdir` is a deferred candidate tool. See [DM-02](../../ANFS-conceptual-domain-model.md#5-logical-namespace-and-directory-representation--dm-02).
+
 ## Traceability
 
 [Epic E](README.md) · [User Stories Overview](../../ANFS-user-stories-ai-agent.md) · [Source references](../../ANFS-user-stories-ai-agent.md#11-sources-and-traceability)

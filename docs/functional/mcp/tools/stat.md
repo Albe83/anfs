@@ -21,6 +21,8 @@
 
 Example: `{"workspace":"sre","path":"/knowledge/runbook.md"}`.
 
+**Virtual directories (DM-02):** inspection may return a directory descriptor for the Workspace root or an authorized implied path prefix. Do not claim a persisted FileObject, file size, file timestamps, metadata or revision for that prefix. Subtree observation semantics remain open.
+
 **Returns:** a resource descriptor, including authorized metadata and observation tokens.
 
 **Acceptance:** no file bytes are returned; an unknown content format is identified as uncertain; an absent or inaccessible resource follows the disclosure policy. A separate exists or get_metadata tool is unnecessary.

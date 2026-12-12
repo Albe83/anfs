@@ -90,6 +90,8 @@ Each story is expressed in the first person. Example paths are illustrative and 
 
 The catalog is organized into nine epics. Each story has its own Markdown document with machine-readable YAML front matter, original wording, stable acceptance-criterion identifiers, and traceability. The epic indexes and the tables below provide navigation; the individual stories are authoritative. Use-case and tool mappings reflect the existing candidate specifications, not implementation prescriptions. Cross-cutting requirements are marked explicitly.
 
+**Initial phase scope (DM-02):** [E01-AC01](user-stories/E-resource-management/E01-create-and-remove-directories.md#e01-ac01) is deferred, and [B01-AC02](user-stories/B-discovery/B01-explore-a-directory.md#b01-ac02) applies to the empty Workspace root only in this phase. Persistent empty non-root directories are deferred. E01-AC02 remains applicable to implicit subtrees. The 47 stories, 97 criteria and original priorities are retained as the complete discovery baseline; the deferred criterion is not counted as delivered.
+
 ### Epic overview
 
 | Epic | Objective | Stories | Acceptance criteria |
@@ -274,7 +276,7 @@ Numerical targets for latency, size, throughput, search quality, availability, a
 | ID | Question | Why it matters to the agent |
 |---|---|---|
 | DF01 | Which operations are genuinely required for the first complete workflow? | Avoid an MVP consisting of isolated but unusable capabilities |
-| DF02 | Path semantics: case, Unicode, hidden entries, empty directories, and symbolic references | Avoid ambiguity and unexpected results |
+| DF02 | [DM-02](ANFS-conceptual-domain-model.md#5-logical-namespace-and-directory-representation--dm-02) selects implicit directory prefixes and defers persistent empty non-root directories. Remaining path semantics: case, Unicode, hidden entries, symbolic references and virtual directory descriptors | Avoid ambiguity and unexpected results |
 | DF03 | Exact search: bytes, text, lines, extracted documents; coverage and freshness | Avoid confusing lexical search with literal grep |
 | DF04 | Limits, pagination, and result stability during concurrent changes | Enable controlled exploration of large corpora |
 | DF05 | Save, conflict, retry, and grouped modification semantics | Prevent loss or duplication of work |

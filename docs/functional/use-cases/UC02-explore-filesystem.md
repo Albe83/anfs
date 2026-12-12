@@ -48,7 +48,7 @@ Authorization and request validity are evaluated in the flows; these preconditio
 
 **At step(s):** 3.
 
-Return visible immediate children only. An existing empty directory returns an empty listing, not a missing-resource result.
+Return visible immediate children only, including virtual prefixes derived from authorized FileObjects. An empty Workspace root returns an empty listing, distinguishable from a nonexistent path within the disclosure policy. Persistent empty non-root directories are deferred under DM-02 (B01-AC02 partial initial scope).
 
 **Related stories:** [B01](../user-stories/B-discovery/B01-explore-a-directory.md).
 

@@ -28,7 +28,7 @@ Example: `{"workspace":"sre","path":"/knowledge","recursive":false,"limit":50}`.
 
 **Returns:** ordered entry descriptors with paths and resource types, page and coverage information.
 
-**Acceptance:** non-recursive listing returns immediate visible children only; an empty directory returns an empty collection; no unauthorized children or revealing counts. An invalid directory target is distinguishable where permitted.
+**Acceptance:** non-recursive listing returns immediate visible children only; an empty Workspace root returns an empty collection; non-root directories are derived from visible descendant paths and are not persistent when empty; no unauthorized children or revealing counts. An invalid directory target is distinguishable where permitted.
 
 ## 2. Use case traceability
 
