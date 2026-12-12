@@ -72,8 +72,10 @@ sequenceDiagram
     participant M as MCPServer
     participant C as ContentService
     participant S as S3 / RGW
-    participant E as Content event adapter
-    participant A as ContentActor
+    box ContentService internals
+        participant E as ContentEventAdapter
+        participant A as ContentActor
+    end
     participant F as FileService
     H->>M: write(workspace, path, content, mode, preconditions)
     M->>M: Compute digest
@@ -96,7 +98,7 @@ sequenceDiagram
     M-->>H: Logical write outcome
 ```
 
-The event branch is independent of MCPServer timing; it need not complete before FileService is called. Persistent asynchronous RGW ObjectCreated:Put notifications are the preferred trigger for an event adapter in ContentService to invoke ContentActor by exact object identity. Dapr activates the virtual actor on demand. Event arrival is independent of file association; no event alone proves a logical commit. Duplicate and missing events, existing-object reuse without a new event, and reconciliation must be handled. Tagging, additional inspection, classification and semantic ingestion are candidate asynchronous capabilities, not v0.1 scope commitments. Preserve original logical intent, applicable revision and operation identity. See [RGW validation](../validation/ceph-rgw-validation.md).
+The event branch is independent of MCPServer timing; it need not complete before FileService is called. Persistent asynchronous RGW ObjectCreated:Put notifications are the preferred trigger for an event adapter in ContentService to invoke ContentActor by exact object identity. Dapr activates the virtual actor on demand. Event arrival is independent of file association; no event alone proves a logical commit. Duplicate and missing events, existing-object reuse without a new event, and reconciliation must be handled. Tagging, additional inspection, classification and semantic ingestion are candidate asynchronous capabilities, not v0.1 scope commitments. Preserve original logical intent, applicable revision and operation identity. See [RGW implementation notes](../implementation/ceph-rgw-content-implementation.md) and [RGW validation](../validation/ceph-rgw-validation.md).
 
 ## 5. Access model
 

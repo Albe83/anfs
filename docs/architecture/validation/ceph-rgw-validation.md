@@ -1,6 +1,6 @@
 # ANFS — Ceph RGW Technology Validation Spike
 
-**Status:** planned; no execution or conformance result. **Owner:** ContentService technical design (AR-07). **Milestone:** qualify the foundation storage contract before implementing its production-shaped transfer path.
+**Status:** documentary/source feasibility reviewed; runtime tests planned, not executed. **Owner:** ContentService technical design (AR-07). **Milestone:** qualify the foundation storage contract before implementing its production-shaped transfer path.
 
 Ceph RGW is the candidate S3 backend. Its documented API offers useful storage primitives, but the selected Ceph release, build, configuration, client SDK and signing strategy must be tested together. Do not infer integrity enforcement from the ability to store a checksum header, an ETag or an object metadata value. No minimum release is selected by this document.
 
@@ -9,6 +9,8 @@ Ceph RGW is the candidate S3 backend. Its documented API offers useful storage p
 Positive feasibility review, not runtime conformance. Use Tentacle 20.2.5 as the initial qualification candidate (not a frozen deployment decision). Its [release notes](https://ceph.com/en/news/blog/2026/v20-2-5-tentacle-released/) include conditional-write and SigV4 fixes. [CVE-2026-54330](https://docs.ceph.com/en/latest/security/CVE-2026-54330/) documents unsigned-header injection and the patched versions; avoid unpatched releases. The 20.2.5 code reads the conditional header ([rgw_rest_s3.cc](https://github.com/ceph/ceph/blob/v20.2.5/src/rgw/rgw_rest_s3.cc#L2796-L2797)), recognizes SHA256 and compares expected vs computed checksum ([rgw_cksum_pipe.h](https://github.com/ceph/ceph/blob/v20.2.5/src/rgw/rgw_cksum_pipe.h#L193-L210)), rejects mismatch before final object completion and passes conditional headers into completion ([rgw_op.cc](https://github.com/ceph/ceph/blob/v20.2.5/src/rgw/rgw_op.cc#L4883-L4966)). The checksum algorithm header selects the checksum filter; do not rely on the checksum value header alone. [RGW consistency](https://docs.ceph.com/en/latest/dev/radosgw/bucket_index/) documents read-after-write. [Notifications](https://docs.ceph.com/en/latest/radosgw/notifications/) document HTTP/AMQP/Kafka and persistent asynchronous delivery with retries; queue saturation can cause 503, and notification failure must be handled.
 
 Candidate signed request: PUT exact digest key, If-None-Match: *, x-amz-sdk-checksum-algorithm: SHA256, x-amz-checksum-sha256: base64(raw digest). Verify all three headers occur in SignedHeaders; exact SDK usage and gateway behavior remain to be tested. No unsigned header substitution, ETag or preliminary HEAD may replace integrity/atomic immutability. Use a single storage domain and non-versioned bucket as the initial test profile, not a final policy. No actual RGW endpoint or credentials were available for runtime tests.
+
+The companion [implementation notes](../implementation/ceph-rgw-content-implementation.md) preserve the source inspection, candidate request construction, failure handling and event integration guidance for implementers. This spike remains the test/evidence register; it does not assert passed runtime tests.
 
 ## 1. Foundation cases
 

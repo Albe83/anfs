@@ -18,7 +18,7 @@ database "Content Store\n[Ceph RGW candidate / S3]" as S3 #777777
 rectangle "Dapr actor infrastructure\n[Runtime + required state infrastructure]" as Runtime <<Dependency>>
 rectangle "ContentService - Container boundary" {
   rectangle "Content API\n[Component; access and routing]" as API <<Component>>
-  rectangle "ContentActor\n[Component; virtual per-content governance]" as Actor <<Component>>
+  rectangle "ContentActor\n[Internal component; virtual per-content governance]" as Actor <<Component>>
   rectangle "Storage adapter\n[Component; identity-as-key, signing, verification, tags]" as Storage <<Component>>
   rectangle "ContentEventAdapter\n[Component; object-created event ingress]" as Event <<Component>>
   Event --> Actor : invoke by exact object identity

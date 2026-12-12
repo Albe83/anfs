@@ -10,7 +10,7 @@ flowchart TD
     subgraph ANFS["ANFS — System boundary (v0.1 candidate)"]
       MCP["MCPServer<br/>Application / MCP BFF<br/>Orchestration; dev authentication stub"]
       F["FileService<br/>Application / Workspace and logical file state<br/>Dev authorization fake"]
-      C["ContentService<br/>Application / storage control plane<br/>ContentActor candidate; authorization TBD"]
+      C["ContentService<br/>Application / storage control plane<br/>Internal ContentActor; authorization TBD"]
       DB[("File State Store<br/>Data store / technology TBD")]
       S3[("Content Store<br/>Data store / S3 (Ceph RGW candidate)")]
       MCP -->|File operations + trusted Principal| F

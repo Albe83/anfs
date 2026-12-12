@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.7 — architecture working draft |
+| Version | 0.8 — architecture working draft |
 | Date | December 12, 2026 |
 | Status | Microservice direction established; service boundaries and naming under review |
 | Scope | Service vocabulary, ownership, C4 context/container views and first component view |
@@ -25,7 +25,7 @@ A service is a candidate independently deployable application with a coherent re
 | Authentication Provider | Supplies a trusted Principal description, not necessarily an ANFS-owned service. | Controlled stub |
 | Authorization Provider | Policy Decision Point contract: Principal, Action, Resource. FileService enforces decisions for its operations; ContentService is expected to enforce appropriate content-access decisions, with its precise policy context and delegation model open. Cerbos is preferred candidate, not final technology decision. | Functional authorization fake; ContentService integration to be refined |
 
-[ContentActor](services/ContentActor.md) is the proposed per-ContentObject governance component hosted by ContentService, using the Dapr virtual actor model. It is not a separate microservice. A FileActor remains a possible FileService component, not an approved design. Event publication/consumers, inference integration and garbage-collection execution are subsystem responsibilities to refine later. Garbage collection uses all retained manifest references (DM-07); ContentService cannot infer liveness solely from S3 object existence or its own metadata. FileService supplies authoritative reference information; coordination of safe physical deletion is open. Do not require a separate GarbageCollectionService in the foundation.
+[ContentActor](services/ContentActor.md) is an internal component of ContentService, not a peer service or independently deployed ANFS application. ContentService owns its actor type, lifecycle responsibilities and event adapter. Dapr virtual actors are the runtime direction; exact actor methods and infrastructure configuration remain under review. Component descriptions under services/ do not imply independent deployment. A FileActor remains a possible FileService component, not an approved design. Event publication/consumers, inference integration and garbage-collection execution are subsystem responsibilities to refine later. Garbage collection uses all retained manifest references (DM-07); ContentService cannot infer liveness solely from S3 object existence or its own metadata. FileService supplies authoritative reference information; coordination of safe physical deletion is open. Do not require a separate GarbageCollectionService in the foundation.
 
 ### Key boundary for discussion: FileService vs ContentService
 
@@ -62,6 +62,6 @@ The context view depicts the target system and its external relationships. The v
 | AR-04 | Workspace ownership | Ownership direction established: FileService owns Workspace definitions and their lifecycle. Static provisioning for foundation; no independent WorkspaceService in the current architecture. Administrative operations and provisioning persistence remain open. |
 | AR-05 | Mutation coordination | ContentActor is the per-content governance candidate within ContentService (Dapr virtual actors). FileActor and a separate CoordinationService remain open. Cross-service commit, operation recovery and reference/reclamation coordination are not yet selected. |
 | AR-06 | Persistence, eventing and discovery | S3-backed immutable content direction established; exact metadata store, messaging, search/index contracts and deployment remain to be formalized. |
-| AR-07 | Payload transfer and lifecycle | Direct scoped service GET; signed create-only PUT preferred; digest-as-key; asynchronous RGW event adapter invokes ContentActor. Ceph Tentacle 20.2.5 is the validation baseline candidate; combined protocol must pass conformance. Safe GC and future processing remain open. See [Ceph RGW validation spike](validation/ceph-rgw-validation.md). |
+| AR-07 | Payload transfer and lifecycle | Direct scoped service GET; signed create-only PUT preferred; digest-as-key; asynchronous RGW event adapter invokes ContentActor. Ceph Tentacle 20.2.5 is the validation baseline candidate; combined protocol must pass conformance. Safe GC and future processing remain open. See [Ceph RGW validation spike](validation/ceph-rgw-validation.md) and [implementation notes](implementation/ceph-rgw-content-implementation.md). |
 
 These identifiers are architectural review topics, not approved ADRs. Keep cross-references to DM and FR/MCP decisions; do not silently override the domain model. No implementation, deployment or infrastructure has been created.

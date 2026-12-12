@@ -1,4 +1,4 @@
-# ANFS — ContentActor
+# ANFS — ContentService / ContentActor
 
 | Attribute | Value |
 |---|---|
@@ -10,7 +10,7 @@
 
 ## 1. Purpose
 
-ContentActor represents governance of an individual immutable ContentObject. ContentService hosts the actor type; it is not a separate microservice and does not participate in the ordinary payload data path. The actor coordinates short control-plane operations against S3 and the appropriate service contracts.
+ContentActor represents governance of an individual immutable ContentObject. ContentService owns and hosts the actor type as an internal component; ContentActor has no separate ANFS application deployment, service endpoint or independent service identity of its own and does not participate in the ordinary payload data path. The actor coordinates short control-plane operations against S3 and the appropriate service contracts.
 
 This direction uses the virtual actor model: activate on demand and allow inactive instances to deactivate. It does not imply a resident process or persisted application record for every S3 object.
 
@@ -71,6 +71,6 @@ Safe physical deletion requires the DM-07 predicate over all relevant retained m
 - Reference-creation/reclamation coordination and coverage of reminders/reconciliation.
 - Whether a separate CoordinationService or FileActor adds value; neither is selected here.
 
-See the [C4 component view](../c4/ANFS-ContentService-components.md), [Ceph RGW validation spike](../validation/ceph-rgw-validation.md), and [domain model](../../functional/ANFS-conceptual-domain-model.md#71-content-lifecycle-and-reclamation--dm-07).
+See the [implementation notes](../implementation/ceph-rgw-content-implementation.md#5-event-adapter-and-actor-activation), the [C4 component view](../c4/ANFS-ContentService-components.md), [Ceph RGW validation spike](../validation/ceph-rgw-validation.md), and [domain model](../../functional/ANFS-conceptual-domain-model.md#71-content-lifecycle-and-reclamation--dm-07).
 
 Runtime references: [Dapr Actors overview](https://docs.dapr.io/developing-applications/building-blocks/actors/actors-overview/), [Dapr actor timers and reminders](https://docs.dapr.io/developing-applications/building-blocks/actors/actors-timers-reminders/). Runtime version and configuration require qualification; no implementation or runtime test has been performed.
