@@ -1,12 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1139" viewBox="0 0 1000 1139" role="img" aria-labelledby="title desc">
 <title id="title">ANFS — Use Case Diagram: AI Agent</title>
-<desc id="desc">Diagramma UML con un attore AI Agent e quindici casi d'uso in tre gruppi funzionali.</desc>
+<desc id="desc">UML diagram with one AI Agent actor and fifteen use cases in three functional groups.</desc>
 <rect width="1000" height="1139" fill="#ffffff"/>
 <rect x="235" y="12" width="748" height="1115" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
 <text x="609" y="41" text-anchor="middle" font-family="Arial, sans-serif" font-size="20" font-weight="bold" fill="#172334">Agent Native Filesystem</text>
-<rect x="251" y="72" width="715" height="333" rx="5" fill="#f8fafc" stroke="#a5b4c3" stroke-width="1.2"/><text x="953" y="95" text-anchor="end" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#334155">Accesso e discovery</text>
-<rect x="251" y="415" width="715" height="389" rx="5" fill="#f8fafc" stroke="#a5b4c3" stroke-width="1.2"/><text x="953" y="438" text-anchor="end" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#334155">Gestione delle risorse</text>
-<rect x="251" y="814" width="715" height="277" rx="5" fill="#f8fafc" stroke="#a5b4c3" stroke-width="1.2"/><text x="953" y="837" text-anchor="end" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#334155">Collaborazione e continuità</text>
+<rect x="251" y="72" width="715" height="333" rx="5" fill="#f8fafc" stroke="#a5b4c3" stroke-width="1.2"/><text x="953" y="95" text-anchor="end" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#334155">Access and discovery</text>
+<rect x="251" y="415" width="715" height="389" rx="5" fill="#f8fafc" stroke="#a5b4c3" stroke-width="1.2"/><text x="953" y="438" text-anchor="end" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#334155">Resource management</text>
+<rect x="251" y="814" width="715" height="277" rx="5" fill="#f8fafc" stroke="#a5b4c3" stroke-width="1.2"/><text x="953" y="837" text-anchor="end" font-family="Arial, sans-serif" font-size="15" font-weight="bold" fill="#334155">Collaboration and continuity</text>
 <g fill="none" stroke="#64748b" stroke-width="1.25">
 <line x1="120" y1="569.5" x2="351" y2="125"/>
 <line x1="120" y1="569.5" x2="351" y2="181"/>
@@ -27,20 +27,20 @@
 <g stroke="#172334" stroke-width="2.6" stroke-linecap="round" fill="none"><circle cx="92" cy="521.5" r="13"/><path d="M92 534.5 V580.5 M64 569.5 H120 M92 580.5 L72 608.5 M92 580.5 L112 608.5"/></g>
 <text x="92" y="634.5" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="bold" fill="#172334">AI Agent</text>
 <g font-family="Arial, sans-serif" font-size="15" text-anchor="middle" fill="#172334">
-<g id="U01"><ellipse cx="648" cy="125" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="130">UC01 — Accedere al workspace</text></g>
-<g id="U02"><ellipse cx="648" cy="181" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="186">UC02 — Esplorare il filesystem</text></g>
-<g id="U03"><ellipse cx="648" cy="237" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="242">UC03 — Cercare contenuti</text></g>
-<g id="U04"><ellipse cx="648" cy="293" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="298">UC04 — Ispezionare una risorsa</text></g>
-<g id="U05"><ellipse cx="648" cy="349" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="354">UC05 — Leggere contenuti</text></g>
-<g id="U06"><ellipse cx="648" cy="468" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="473">UC06 — Creare file</text></g>
-<g id="U07"><ellipse cx="648" cy="524" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="529">UC07 — Modificare contenuti</text></g>
-<g id="U08"><ellipse cx="648" cy="580" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="585">UC08 — Modificare più file</text></g>
-<g id="U09"><ellipse cx="648" cy="636" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="641">UC09 — Organizzare il namespace</text></g>
-<g id="U10"><ellipse cx="648" cy="692" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="697">UC10 — Gestire metadati</text></g>
-<g id="U11"><ellipse cx="648" cy="748" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="753">UC11 — Verificare o recuperare un'operazione</text></g>
-<g id="U12"><ellipse cx="648" cy="867" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="872">UC12 — Condividere artefatti</text></g>
-<g id="U13"><ellipse cx="648" cy="923" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="928">UC13 — Riprendere il lavoro</text></g>
-<g id="U14"><ellipse cx="648" cy="979" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="984">UC14 — Conservare e recuperare memoria</text></g>
-<g id="U15"><ellipse cx="648" cy="1035" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="1040">UC15 — Rilevare modifiche</text></g>
+<g id="U01"><ellipse cx="648" cy="125" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="130">UC01 — Access the workspace</text></g>
+<g id="U02"><ellipse cx="648" cy="181" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="186">UC02 — Explore the filesystem</text></g>
+<g id="U03"><ellipse cx="648" cy="237" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="242">UC03 — Search content</text></g>
+<g id="U04"><ellipse cx="648" cy="293" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="298">UC04 — Inspect a resource</text></g>
+<g id="U05"><ellipse cx="648" cy="349" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="354">UC05 — Read content</text></g>
+<g id="U06"><ellipse cx="648" cy="468" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="473">UC06 — Create files</text></g>
+<g id="U07"><ellipse cx="648" cy="524" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="529">UC07 — Modify content</text></g>
+<g id="U08"><ellipse cx="648" cy="580" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="585">UC08 — Modify multiple files</text></g>
+<g id="U09"><ellipse cx="648" cy="636" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="641">UC09 — Organize the namespace</text></g>
+<g id="U10"><ellipse cx="648" cy="692" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="697">UC10 — Manage metadata</text></g>
+<g id="U11"><ellipse cx="648" cy="748" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="753">UC11 — Verify or recover an operation</text></g>
+<g id="U12"><ellipse cx="648" cy="867" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="872">UC12 — Share artifacts</text></g>
+<g id="U13"><ellipse cx="648" cy="923" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="928">UC13 — Resume work</text></g>
+<g id="U14"><ellipse cx="648" cy="979" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="984">UC14 — Store and retrieve memory</text></g>
+<g id="U15"><ellipse cx="648" cy="1035" rx="297" ry="23" fill="#ffffff" stroke="#334155" stroke-width="1.35"/><text x="648" y="1040">UC15 — Detect changes</text></g>
 </g>
 </svg>
