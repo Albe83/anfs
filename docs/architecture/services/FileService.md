@@ -2,14 +2,14 @@
 
 | Attribute | Value |
 |---|---|
-| Status | Ownership and authorization responsibility established; operation contracts under review |
-| Architecture topics | AR-01, AR-03, AR-04 |
+| Status | Ownership, authorization and actor governance direction established; coordination and operation contracts under review |
+| Architecture topics | AR-01, AR-03, AR-04, AR-05, AR-06 |
 | Initial release | v0.1 — Filesystem Foundation |
 | Domain reference | [Conceptual Domain Model](../../functional/ANFS-conceptual-domain-model.md) |
 
 ## 1. Responsibility
 
-FileService is the authoritative service for the logical filesystem. It owns Workspace definitions and FileObject state. It derives the logical namespace from canonical FileObject paths, without introducing a persistent Namespace or DirectoryObject entity. It administers current file metadata, embedded manifest maps, active selection, descriptors and resource observations. It enforces file-state and namespace invariants, conditional mutations and the delegated authorization decision for its operations.
+FileService is the authoritative service for the logical filesystem. It owns Workspace definitions and FileObject state. Workspace is the collection of FileObjects and governs membership and path consistency. Virtual directories derive from canonical FileObject paths; no separate domain concept or directory entity is introduced. It administers current file metadata, embedded manifest maps, active selection, descriptors and resource observations. It enforces FileObject and Workspace collection invariants, conditional mutations and the delegated authorization decision for its operations.
 
 FileService does not administer ContentObject bytes, physical S3 storage or the ContentObject lifecycle. The preferred ordinary write is upload-first: the trusted BFF computes the digest, obtains an independently authorized create-only upload capability from ContentService, uploads directly to S3, establishes verified availability, then requests FileService to authorize and conditionally commit the FileObject. No preliminary FileService approval or ContentService-to-FileService callback is required. Denied, conflicting or abandoned logical writes may leave orphaned content; automated deletion is deferred. A successful PUT establishes primary verified availability only after the combined signed checksum and atomic create-only protocol is qualified on the selected RGW deployment. On existing-key rejection or ambiguous response, establish trusted verified availability before logical commit; existence, ETag and 412 alone are insufficient. If the combined protocol fails, require synchronous verification or a different immutable creation mechanism. Readiness evidence and retry/recovery contracts remain open. Future safe reclamation must account for every reference-creating path and in-flight operation.
 
@@ -17,10 +17,9 @@ FileService does not administer ContentObject bytes, physical S3 storage or the 
 
 | Concept | Responsibility |
 |---|---|
-| Workspace | Authoritative definition and lifecycle; static provisioning sufficient initially |
+| Workspace | Authoritative definition, collection consistency and lifecycle; static provisioning sufficient initially |
 | FileObject | Authoritative logical identity and committed state |
 | ContentManifest / ContentDescriptor | Embedded values owned by FileObject |
-| Namespace | Derived view of FileObject paths within a Workspace, not a separately persisted entity |
 | Current metadata and revisions | Authoritative logical state; protected system fields |
 | ContentObject | References only; payload persistence and verification outside FileService |
 | Principal | Trusted request context from authentication, not an ANFS-owned identity record |
@@ -63,9 +62,30 @@ GetFile/ListFiles must support the relevant stat/list/read resolution behavior, 
 
 ## 5. Persistence direction
 
-FileService owns authoritative FileObjects as JSON documents persisted through Dapr State Management using the PostgreSQL v1 component (`state.postgresql`, version `v1`). Workspace persistence in the same service-owned store is a candidate; static provisioning remains sufficient initially. Use Dapr point reads and conditional state transactions where appropriate. Dapr state ETags are storage concurrency tokens, not automatically the public resource revision. A separate read-only query adapter within FileService is a candidate for prefix listing, glob, reference liveness and other queries beyond the alpha Dapr Query API. A PostgreSQL output binding or native driver may implement that adapter; never expose arbitrary SQL or let another service read FileService tables. Namespace collision protection and create-only semantics across multiple keys require a reviewed concurrency contract, not just per-key ETags. See [Dapr integration](../dapr-integration.md) and [implementation notes](../implementation/dapr-integration-implementation.md).
+FileService owns authoritative FileObjects as JSON documents persisted through Dapr State Management using the PostgreSQL v1 component (`state.postgresql`, version `v1`). Workspace persistence in the same service-owned store is a candidate; static provisioning remains sufficient initially. Use Dapr point reads and conditional state transactions where appropriate. Dapr state ETags are storage concurrency tokens, not automatically the public resource revision. A separate read-only query adapter within FileService is a candidate for prefix listing, glob, reference liveness and other queries beyond the alpha Dapr Query API. A PostgreSQL output binding or native driver may implement that adapter; never expose arbitrary SQL or let another service read FileService tables. Workspace path collision protection and create-only semantics across multiple keys require a reviewed concurrency contract, not just per-key ETags. See [Dapr integration](../dapr-integration.md) and [implementation notes](../implementation/dapr-integration-implementation.md).
 
-## 6. Boundaries to refine
+## 6. Internal governance and Hexagonal Architecture
+
+FileService hosts two internal virtual actor types: [WorkspaceActor](WorkspaceActor.md), identified by Workspace identity, and [FileActor](FileActor.md), identified by the pair of Workspace identity and canonical full path. They are components of FileService, not additional applications or independent state owners. FileActor is the per-file mutation and lifecycle/event entry point; WorkspaceActor governs structural changes to the collection (addition, removal and relocation). Neither is required for ordinary reads or queries. Content replacement and metadata changes to an existing FileObject use FileActor without WorkspaceActor. A structural mutation requires both governance responsibilities; the actual invocation order, atomic commit and failure recovery protocol remain open.
+
+| Application intent | WorkspaceActor | FileActor |
+|---|---|---|
+| ListWorkspaces, GetFile, ListFiles, read-only queries | No | No |
+| CreateFile | Yes | Target |
+| UpdateFile (content replacement, unchanged path) | No | Target |
+| DeleteFile | Yes | Target |
+| MoveFile (future, same Workspace) | Yes | Affected source/destination identities; coordination open |
+| CopyFile (future, new destination) | Yes | Destination; source observation validated |
+| UpdateMetadata (future, unchanged path) | No | Target |
+| Individual file lifecycle event | No, unless a structural mutation is requested | Target |
+
+The application core owns domain rules and authorization enforcement. Actor entry points must not become alternative mutation paths bypassing those rules. A WorkspaceActor validation that releases its turn before the structural commit cannot establish collection consistency by itself. A candidate is to keep the WorkspaceActor turn across the short structural coordination and commit, with a consistent one-way actor call order; this is not yet a selected protocol. Deletion or relocation can race with per-file updates that bypass WorkspaceActor; stale observations, identity reuse and affected-file conditions must be enforced at commit. Do not equate actor serialization with multi-key database atomicity.
+
+The authoritative FileObject remains a single document in the FileService state store. Do not mirror FileObjects into actor state or maintain a second collection membership list in WorkspaceActor. Both actor types share the single configured FileService Dapr actor state store for runtime and minimal operational state when needed; PostgreSQL v1 is the initial backend candidate. This can be logically distinct from the authoritative document component while sharing the physical PostgreSQL cluster. Exact key layout, store configuration and durable coordination state remain open.
+
+See [C4 Level 3](../c4/ANFS-FileService-components.md) for the read/mutation structure and [implementation notes](../implementation/fileservice-governance-implementation.md) for the coordination constraints to qualify.
+
+## 7. Boundaries to refine
 
 - Content readiness evidence and reference commit: BFF drives ordinary logical mutation; establish trusted evidence and preserve readiness (AR-02/AR-07).
 - Trust and Principal propagation: request authentication between services, PDP integration, revocation and denial behavior (AR-03).
@@ -74,6 +94,6 @@ FileService owns authoritative FileObjects as JSON documents persisted through D
 - Authoritative metadata persistence, query mechanism and event production (AR-06).
 - Internal liveness information and safe payload reclamation across the FileService/ContentService boundary (AR-07).
 
-PostgreSQL v1 is the state-store direction and Dapr Service Invocation the integration direction. Exact persistence layout, API transport, internal component design, transaction algorithm and implementation remain open. The C4 container view records the ownership direction; a component-level view can follow once internal responsibilities have been refined.
+PostgreSQL v1 is the state-store direction and Dapr Service Invocation the integration direction. The initial component view and actor responsibilities are established. Exact persistence layout, API transport, coordination protocol, transaction algorithm, event contracts and implementation remain open.
 
 [Architecture Overview](../README.md) · [v0.1 Container View](../c4/ANFS-v0.1-containers.md)

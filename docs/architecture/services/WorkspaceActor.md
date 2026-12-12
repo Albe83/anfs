@@ -1,0 +1,31 @@
+# ANFS — FileService / WorkspaceActor
+
+**Status:** established governance direction; method signatures, coordination and storage mechanics open.
+
+## 1. Responsibility
+
+WorkspaceActor is an internal FileService component, using the Dapr virtual actor model. One logical actor identity corresponds to one Workspace. Workspace is the collection of FileObjects and governs the consistency of that collection. WorkspaceActor governs operations that add, remove or relocate FileObjects, ensuring that the requested structural change is admissible against committed Workspace state. No separate Namespace domain concept exists.
+
+It is not a WorkspaceService, an authorization provider or a second persistent representation of collection membership.
+
+## 2. Scope
+
+- CreateFile: validate the proposed path and collection membership, coordinate creation.
+- DeleteFile: coordinate removal and enforce applicable collection rules.
+- MoveFile (later): coordinate source and destination path changes within the supported Workspace.
+- CopyFile (later): coordinate addition of a new destination FileObject.
+- Ordinary reads, listings, queries, content replacement and metadata changes at unchanged paths do not invoke WorkspaceActor.
+
+Check the same path and incompatible ancestor/descendant relationships using authoritative FileService state. Virtual directories are projections of committed paths, not entities. No implicit directory creation or persistent empty directory is introduced. Workspace administration and future recursive or cross-Workspace operations remain open.
+
+## 3. Coordination
+
+WorkspaceActor is responsible for a valid structural outcome, not only a yes/no precheck. Another structural mutation must not invalidate an accepted check before commit. Candidate approach: a short actor turn encompassing validation and structural coordination until the committed outcome, invoking FileActor when appropriate. Exact invocation order, atomicity, handling of concurrent point mutations, retries and recovery remain under review. Do not hold an actor turn across payload transfer or unbounded external work. A separate coordination service is not assumed.
+
+FileService enforces logical authorization and trusted request context. No actor method bypasses these responsibilities.
+
+## 4. State
+
+Use FileService's authoritative document store and read-only query port. Do not persist a duplicate list of FileObjects in the actor. Minimal durable coordination state may be introduced if justified by the selected recovery protocol. Both internal FileService actor types share the configured app-scoped Dapr actor state store; PostgreSQL v1 is the candidate backend. No actor-specific database or separate deployment is required.
+
+[FileService](FileService.md) · [FileActor](FileActor.md) · [C4 Level 3](../c4/ANFS-FileService-components.md)

@@ -49,7 +49,7 @@ The preferred write sequence is upload-first: independent physical creation auth
 | Milestone | Added capabilities | Cumulative MCP tools |
 |---|---|---:|
 | v0.1 — Filesystem Foundation | workspaces, stat, list, read, write, delete | 6 |
-| v0.2 — Namespace Management | glob, move, copy (initially same-Workspace file operations) | 9 |
+| v0.2 — Workspace File Management | glob, move, copy (initially same-Workspace file operations) | 9 |
 | v0.3 — Safe Content Mutation | edit, append, operation_status or reviewed equivalent recovery capability | 12 |
 | v0.4 — Content Discovery | grep, search | 14 |
 | v0.5 — Metadata and Collaboration | set_metadata; candidate native cross-Workspace file copy | 15 |
@@ -62,7 +62,7 @@ The intermediate version numbers, exact ordering and fifteen-tool target are wor
 
 The agreed objective is a persistent working environment for agents. The proposed scope adds literal/regex grep, lexical/semantic/hybrid ranked search, complete and bounded original reads, targeted text edits, append, file copy and move, structured metadata and mutation recovery. Native cross-Workspace copy is proposed for collaboration; cross-Workspace move remains deferred. Formal copy schemas, authorization and recovery scope remain open. Search applies to supported searchable representations; no universal extractor or searchable format coverage is implied.
 
-MCP is the proposed first production interface. FUSE, Web UI, Share & Sync and a dedicated CLI are not included in this target. Persistent empty non-root directories, binary range editing, recursive namespace mutations, apply_patch, changes and operational history remain deferred. Large/binary artifact transfer outside the model context is a release dependency, not optional polishing.
+MCP is the proposed first production interface. FUSE, Web UI, Share & Sync and a dedicated CLI are not included in this target. Persistent empty non-root directories, binary range editing, recursive Workspace structural mutations, apply_patch, changes and operational history remain deferred. Large/binary artifact transfer outside the model context is a release dependency, not optional polishing.
 
 Product validation scenarios: coding agent, SRE agent, persistent memory across sessions, isolated multi-agent collaboration and concurrency/recovery. Validate actual target harnesses and authorization integration before claiming production readiness.
 
@@ -72,12 +72,12 @@ Implement interfaces and invariants early, replace simulated dependencies increm
 
 | Responsibility | Proposed v0.1 treatment | Target evolution |
 |---|---|---|
-| FileObject persistence and namespace | Real Dapr PostgreSQL v1 state store direction | Durable authoritative file state; query and concurrency contracts to qualify |
+| FileObject persistence and Workspace path consistency | Real Dapr PostgreSQL v1 state store direction | Durable authoritative file state; query and concurrency contracts to qualify |
 | Immutable content persistence | Real S3-backed storage (Ceph RGW candidate, subject to validation); ContentService governs access and verification; direct client/S3 transfers | Integrity, transfer and lifecycle hardening |
 | Authentication | Stub with controlled Principal identities used by MCPServer | Real authentication integration through a common BFF contract |
 | Authorization | Functional membership fake, allow and deny cases; FileService enforcement and ContentService access context to be refined | Delegated PDP, Cerbos preferred candidate |
 | Workspace provisioning | Static configuration owned by FileService | Review FileService administration contract |
-| Mutation coordination | Real correctness; ContentActor within ContentService is a foundation candidate; minimal actor state and completion/commit contract under review | Extend per-resource governance where justified; separate coordination service not assumed |
+| Mutation coordination | Real correctness; WorkspaceActor and FileActor within FileService and ContentActor within ContentService; minimal actor state and coordination/commit contract under review | Extend per-resource governance where justified; separate coordination service not assumed |
 | Event publication and consumers | Optional/test double where useful; evaluate RGW notification input binding or Pub/Sub | Reliable events and functional consumers when required |
 | Search and inference | Absent | Supported discovery and inference integration |
 | Content reclamation | Automated deletion deferred; retain payloads; tags may represent observed lifecycle status | Safe reclamation according to DM-07; per-content reminders/reconciliation are candidates |

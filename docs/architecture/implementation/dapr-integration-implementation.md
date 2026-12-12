@@ -32,7 +32,7 @@ scopes:
   - fileservice
 ```
 
-For ContentService, use a separately scoped actor state component with actorStateStore: "true" if PostgreSQL v1 is selected. Dapr actors require a compatible transactional store, one actor state store per app. Actual secret store, App IDs, schema and credential provisioning remain open.
+For each of FileService and ContentService, use an app-scoped actor state component with actorStateStore: "true" if PostgreSQL v1 is selected. Dapr actors require a compatible transactional store, one actor state store per app. Actual secret store, App IDs, schema and credential provisioning remain open.
 
 ## 2. Query paths
 
@@ -50,4 +50,4 @@ The [S3 output binding](https://docs.dapr.io/reference/components-reference/supp
 
 ## 4. Qualification backlog
 
-Verify selected runtime/component version and metadata capabilities; JSONB document round-trip and exact key representation; ETag conflicts and create-only semantics; transaction rollback and concurrent namespace collisions; read-only query correctness/pagination and indexes; component scopes and credential isolation; trusted invocation and lost-response handling; event delivery and actor-state recovery. No tests have been executed and no broker, driver, SQL schema or Dapr release is frozen.
+Verify selected runtime/component version and metadata capabilities; JSONB document round-trip and exact key representation; ETag conflicts and create-only semantics; transaction rollback and concurrent Workspace path collisions; read-only query correctness/pagination and indexes; component scopes and credential isolation; trusted invocation and lost-response handling; event delivery and actor-state recovery. No tests have been executed and no broker, driver, SQL schema or Dapr release is frozen.

@@ -69,7 +69,7 @@ Safe physical deletion requires the DM-07 predicate over all relevant retained m
 - Exact S3 upload integrity and conditional-write contract, and completion trigger.
 - Event delivery, acknowledgment, idempotency, reconciliation and logical reference observation; the BFF owns the ordinary logical commit.
 - Reference-creation/reclamation coordination and coverage of reminders/reconciliation.
-- Whether a separate CoordinationService or FileActor adds value; neither is selected here.
+- Cross-service reference and reclamation coordination; WorkspaceActor and FileActor are internal to FileService, not ContentService dependencies on the ordinary path. No separate CoordinationService is selected.
 
 See the [implementation notes](../implementation/ceph-rgw-content-implementation.md#5-event-adapter-and-actor-activation), the [C4 component view](../c4/ANFS-ContentService-components.md), [Ceph RGW validation spike](../validation/ceph-rgw-validation.md), and [domain model](../../functional/ANFS-conceptual-domain-model.md#71-content-lifecycle-and-reclamation--dm-07).
 

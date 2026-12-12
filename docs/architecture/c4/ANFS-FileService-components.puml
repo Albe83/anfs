@@ -1,0 +1,44 @@
+@startuml
+title ANFS - C4 Level 3 - FileService
+skinparam shadowing false
+rectangle "MCPServer / BFF" as B #777777
+rectangle "Authorization Provider" as PDP #777777
+database "FileService State Store\nPostgreSQL v1" as DB
+database "FileService Actor State Store\nPostgreSQL v1 candidate" as AS
+rectangle "Dapr actor runtime" as R #777777
+rectangle "FileService" {
+  rectangle "ServiceAPIAdapter\nDapr invocation" as API
+  rectangle "Application Core" {
+    rectangle "File and Workspace use cases" as UC
+    rectangle "Domain model" as DM
+    rectangle "WorkspaceActor\nStructural governance" as W
+    rectangle "FileActor\nIndividual governance" as F
+    rectangle "AuthorizationPort" as AP
+    rectangle "FileStatePort" as SP
+    rectangle "FileQueryPort" as QP
+    UC --> DM
+    UC --> AP
+    UC --> SP : Read
+    UC --> QP : List and discovery
+    UC --> W : Structural mutation
+    UC --> F : Individual mutation
+    W --> QP
+    W ..> F : Structural coordination\nprotocol open
+    F --> SP
+  }
+  rectangle "Authorization Adapter" as PA
+  rectangle "Dapr State Adapter" as SA
+  rectangle "Query Adapter" as QA
+  API --> UC
+  PA ..> AP : implements
+  SA ..> SP : implements
+  QA ..> QP : implements
+}
+B --> API : Trusted Principal and operation
+PA --> PDP
+SA --> DB
+QA --> DB
+W --> R
+F --> R
+R --> AS
+@enduml

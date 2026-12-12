@@ -19,12 +19,12 @@ Review inputs: all 47 individual user stories and their 97 Given–When–Then c
 | Decision | Consolidated observable consequence | Affected analysis |
 |---|---|---|
 | DM-01 — FileObject identity | Workspace-scoped canonical path identifies a file. Move and rename are one operation. An old path need not follow relocation; stale conditional mutations must not modify a recreated file. | E02, F02, C06; UC09, UC11; BR-004, BR-010, BR-011; move, stat, read |
-| DM-02 — Namespace | Directories are implicit prefixes, root always exists, nested creation needs no mkdir, incompatible file/prefix collisions are rejected. No persistent empty non-root directory. | B01, B02, D01, E01; UC02, UC06, UC09; BR-010; list, glob, stat, write, move, copy, delete |
+| DM-02 — Workspace path consistency | Directories are implicit prefixes, root always exists, nested creation needs no mkdir, incompatible file/prefix collisions are rejected. No persistent empty non-root directory. | B01, B02, D01, E01; UC02, UC06, UC09; BR-010; list, glob, stat, write, move, copy, delete |
 | DM-03 — Content identity | Immutable byte-addressed objects; logical reads and mutations preserve bytes and do not expose physical object identity as authority. | C01, C02, D02, D03, D05, E03; BR-003, BR-008, BR-011 |
 | DM-04 — Embedded manifest | One descriptor for a confirmed ordinary file initially, even when its payload has zero bytes. Multi-object storage and zero-descriptor semantics remain deferred. | C01, C04, D05, D07; UC05–UC07; BR-003, BR-008 |
 | DM-05 — History-ready map | One active and retained manifest initially. No historical read or restore tool; metadata-only mutation preserves manifest and content observation. Resource revisions are independent from manifest identities. | C03, C06, E05, F02, F05, F06; UC04, UC07, UC10, UC11; BR-004, BR-007, BR-011 |
 | DM-06 — Authorization | Trusted Principal supplied by authentication; delegated decision over action and resource, initially scoped to Workspace membership. Private/shared isolation uses separate Workspaces; references do not confer access. | A01, A03, G01–G05; UC01, UC12, UC13; BR-001, BR-007, BR-013 |
-| DM-07 — Lifecycle | All retained manifest references preserve payload liveness. Namespace removal does not imply immediate physical deletion. Reclamation cannot invalidate confirmed or protected in-flight content. | D05, E03, E04, F01, F03, H04; UC06–UC09, UC11, UC14; BR-002, BR-003, BR-008, BR-010 |
+| DM-07 — Lifecycle | All retained manifest references preserve payload liveness. Removal of a FileObject from its Workspace does not imply immediate physical deletion. Reclamation cannot invalidate confirmed or protected in-flight content. | D05, E03, E04, F01, F03, H04; UC06–UC09, UC11, UC14; BR-002, BR-003, BR-008, BR-010 |
 
 ## 3. Initial-profile applicability and exceptions
 
@@ -53,7 +53,7 @@ Other criteria retain their original scope, priority and mode-dependent applicab
 | v1.0 — Agent Native Filesystem | Foundation plus glob, grep, search, edit, append, move, copy, set_metadata, operation_status | 15 |
 | Beyond v1.0 / deferred | apply_patch, changes, mkdir (DM-02) | 3 |
 
-The v1.0 product objective is agreed in principle: an agent can use ANFS as a persistent working environment for real tasks. Exact tool/mode scope, intermediate milestone numbering and contract details remain review proposals. The v0.1 integrated system must exercise actual FileObject and immutable ContentObject persistence, namespace semantics, authorization decisions, confirmed-state correctness and conditional mutation. Development-only authentication stubs and authorization fakes can satisfy the test profile, not the production authentication integration.
+The v1.0 product objective is agreed in principle: an agent can use ANFS as a persistent working environment for real tasks. Exact tool/mode scope, intermediate milestone numbering and contract details remain review proposals. The v0.1 integrated system must exercise actual FileObject and immutable ContentObject persistence, Workspace path semantics, authorization decisions, confirmed-state correctness and conditional mutation. Development-only authentication stubs and authorization fakes can satisfy the test profile, not the production authentication integration.
 
 The v1.0 candidate adds literal/regex grep, ranked lexical/semantic/hybrid discovery, targeted text edits, append, metadata, native cross-Workspace file copy and explicit recovery. The existing native copy contract remains same-Workspace until MCP-D08 and the required interface/recovery semantics are refined. File move remains same-Workspace. No recursive mutation, historical retrieval, binary range mutation, general derived representation API, FUSE, Web UI or dedicated memory/orchestration tools are proposed for v1.0. Large/binary transfer remains a v1.0 dependency; bounded original-byte I/O is required in the foundation. The exact foundation delivery limits, minimal idempotency/recovery implementation and safe delete policy remain open. No automatic GC is required in the development foundation; it must never delete referenced content.
 
@@ -64,14 +64,14 @@ A03-AC01's read-only Workspace scenario remains proposed for deferral. No origin
 | Use case | Consolidation outcome | Outstanding dependency |
 |---|---|---|
 | UC01 Access workspace | Trusted membership-based scope | DF06 policy granularity, A03-AC01 review |
-| UC02 Explore filesystem | Implicit prefix namespace | DF02 path/filter grammar, DF04 |
+| UC02 Explore filesystem | Implicit directory prefixes in Workspace | DF02 path/filter grammar, DF04 |
 | UC03 Search content | Current content, exact vs ranked | DF03, DF04, DF09, MCP-D07 |
 | UC04 Inspect resource | File vs virtual directory descriptors | DF02, DF07, metadata/provenance |
 | UC05 Read content | Current logical bytes and coherent observations | DF07, DF09, MCP-D03–D05 |
 | UC06 Create files | Nested creation, complete verified bytes | DF05, MCP-D04–D05 |
 | UC07 Modify content | Logical replacement, immutable payloads | DF05, supported edit/append modes |
 | UC08 Modify multiple files | Conditional group support | MCP-D06 |
-| UC09 Organize namespace | Unified move/rename, no persistent mkdir | DF02, DF07, MCP-D06 |
+| UC09 Organize files within a Workspace | Unified move/rename, no persistent mkdir | DF02, DF07, MCP-D06 |
 | UC10 Manage metadata | Current metadata independent of manifest | MCP-D02, MCP-D08 |
 | UC11 Verify/recover | Observable outcomes independent of physical storage | DF05, MCP-D05 |
 | UC12 Share artifacts | Authorized separate private/shared Workspaces | MCP-D04, MCP-D08 |
@@ -88,7 +88,7 @@ The domain decisions do not freeze the public contract. Resolve the following to
 | Review package | Decisions | Outcome needed before freezing affected contract |
 |---|---|---|
 | FR-01 — Incremental release scope | DF01, DF06, DF08 | Direction established: foundation v0.1, incremental delivery, v1.0 product target and replaceable simulated dependencies. Review exact tool/mode scope, read-only scenario deferral, native cross-Workspace copy and adapter scope. |
-| FR-02 — Namespace and resource semantics | DF02, DF07, MCP-D02, MCP-D06 | Canonical paths, case/Unicode/hidden entries/symbolic references, virtual directory descriptors, collision and same-path behavior, file vs subtree modes, overwrite semantics and references after move/recreation. |
+| FR-02 — Workspace path and resource semantics | DF02, DF07, MCP-D02, MCP-D06 | Canonical paths, case/Unicode/hidden entries/symbolic references, virtual directory descriptors, collision and same-path behavior, file vs subtree modes, overwrite semantics and references after move/recreation. |
 | FR-03 — Mutations, observations and recovery | DF05, DF07, MCP-D05, MCP-D06 | Resource/content observation semantics, conditional writes, identified operations, recovery window, result envelope, supported group/subtree guarantees. |
 | FR-04 — Content access, transfer and discovery | DF03, DF04, DF09, DF12, MCP-D03, MCP-D04, MCP-D07 | Exact searchable representation, bounded ranges, pagination, coverage/freshness, binary transfer and validation, ranked quality and declared limits. |
 | FR-05 — Authorization and collaboration contract | DF06, MCP-D04, MCP-D08 | Trusted scope behavior, denial disclosure, revocation guarantees, destination/source checks, publication capability, provenance. Technical authentication/Cerbos integration remains deferred. |

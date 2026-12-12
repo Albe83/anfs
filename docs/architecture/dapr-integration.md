@@ -23,6 +23,7 @@ Dapr workload identity and mTLS do not authenticate the end Principal. Preserve 
 | Owner | Store / backend | Role | Direction |
 |---|---|---|---|
 | FileService | Dapr state.postgresql v1 | Authoritative FileObjects with embedded manifests and metadata; Workspace definitions candidate | Established direction for FileObjects; exact layout open |
+| FileService | Transactional Dapr actor state store, PostgreSQL v1 candidate | Runtime-required state for WorkspaceActor and FileActor; minimal operational state only | Separate logical responsibility; no duplicate FileObject or collection state |
 | ContentService | Transactional Dapr actor state store, PostgreSQL v1 candidate | Runtime-required actor state and minimal durable processing state when needed | Candidate backend; no second authoritative content catalog |
 | ContentService | Ceph RGW / S3 | Authoritative immutable bytes; verified physical properties and observed tags | Existing direction |
 | MCPServer | No dedicated durable state store initially | Client-facing orchestration | Initial stateless design; recovery responsibilities open |
@@ -32,9 +33,9 @@ A shared physical PostgreSQL cluster is compatible with distinct service-owned l
 
 ## 3. FileService access paths
 
-Use State Management point reads and conditional transactions for authoritative FileObject operations. The deterministic logical key derives from Workspace and canonical path; encoding remains open. Store the complete JSON document including current metadata and embedded manifest map. PostgreSQL v1 persists values as JSONB. Keep API observations independent of storage ETags. ETags and transactions are useful but do not by themselves enforce namespace-wide ancestor/descendant exclusion or create-only behavior across keys.
+Use State Management point reads and conditional transactions for authoritative FileObject operations. The deterministic logical key derives from Workspace and canonical path; encoding remains open. Store the complete JSON document including current metadata and embedded manifest map. PostgreSQL v1 persists values as JSONB. Keep API observations independent of storage ETags. ETags and transactions are useful but do not by themselves enforce Workspace-wide ancestor/descendant exclusion or create-only behavior across keys.
 
-Dapr State Query API remains alpha and does not provide general SQL/prefix/glob semantics. Prefer evaluating a separate read-only query port inside FileService for namespace discovery and retained-reference queries. A PostgreSQL output binding or native SQL driver can implement it against the service-owned store. Qualify actual schema, index strategy, key prefix, TTL behavior, pagination and query performance. Only FileService controls its own persistence; no SQL write bypass of the state API is selected. Transaction and operation recovery contracts remain open.
+Dapr State Query API remains alpha and does not provide general SQL/prefix/glob semantics. Prefer evaluating a separate read-only query port inside FileService for Workspace file discovery and retained-reference queries. A PostgreSQL output binding or native SQL driver can implement it against the service-owned store. Qualify actual schema, index strategy, key prefix, TTL behavior, pagination and query performance. Only FileService controls its own persistence; no SQL write bypass of the state API is selected. Transaction and operation recovery contracts remain open.
 
 ## 4. Event integration
 

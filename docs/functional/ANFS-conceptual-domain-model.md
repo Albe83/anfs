@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.8 — draft for review |
+| Version | 0.9 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -37,13 +37,13 @@ classDiagram
 | Concept | Definition | Responsibility |
 |---|---|---|
 | Principal | Authenticated subject and its trusted authorization attributes, supplied by the authentication system. | Initially describes the authorized Workspace identities. It may represent an agent, human or application; it is not a Dapr Actor or an ANFS-owned persistent entity. |
-| Workspace | A collection of zero or more FileObjects. | Defines a logical namespace and, in the initial model, the root of authorization. |
+| Workspace | A collection of zero or more FileObjects, each identified by its canonical full path within the Workspace. | Governs the consistency and membership of the collection and establishes the authorization scope. |
 | FileObject | A logical filesystem resource belonging to exactly one Workspace, identified by its canonical full path within that Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; embeds a digest-keyed map of ContentManifests and selects the active manifest. |
 | ContentManifest | An immutable embedded value describing one logical content state. | Identified by a digest of its canonical value, including its predecessor reference; contains ContentDescriptors. No independent storage or public API. |
 | ContentDescriptor | An embedded value describing a reference to one ContentObject. | Identifies the immutable payload by digest; additional descriptor properties and encoding remain to be specified. |
 | ContentObject | An immutable content-addressed payload persisted on S3. | Represents the stored bytes, identified by a cryptographic digest of those bytes. It has no intrinsic logical file path or independent workspace grant. |
 
-A FileObject is the central domain entity. Namespace metadata and user metadata belong conceptually to the FileObject, not to the underlying content payload. The FileObject may expose properties derived from its content. This is not a decision about which attributes must be stored versus computed.
+A FileObject is the central domain entity. Path-related metadata and user metadata belong conceptually to the FileObject, not to the underlying content payload. The FileObject may expose properties derived from its content. This is not a decision about which attributes must be stored versus computed.
 
 ### 3.1 FileObject identity — DM-01
 
@@ -51,7 +51,7 @@ A FileObject is the central domain entity. Namespace metadata and user metadata 
 
 For example, `sre:/knowledge/cisco/ise.md` is an illustrative representation, not a normative serialization. Canonicalization rules, Workspace identity encoding and the deterministic key representation remain technical/conceptual follow-up decisions (DF02, MCP-D02). Any encoding must preserve distinct logical identities without ambiguity.
 
-Rename and move are one namespace operation: replace the source logical identity with the destination logical identity. Rename changes the final path component; move changes the parent path, and either may change both. The existing `move` operation covers both. ContentObject associations are preserved; no payload copy is required solely because of relocation. This describes the logical result, not a sequence of separate delete/create calls or a selected transaction mechanism.
+Rename and move are one Workspace structural operation: replace the source logical identity with the destination logical identity. Rename changes the final path component; move changes the parent path, and either may change both. The existing `move` operation covers both. ContentObject associations are preserved; no payload copy is required solely because of relocation. This describes the logical result, not a sequence of separate delete/create calls or a selected transaction mechanism.
 
 A successful directory relocation changes the full-path identity of every affected descendant. Atomicity, subtree preconditions and supported recursive semantics remain open (MCP-D06). A same-path request does not change identity; its response semantics remain open.
 
@@ -76,9 +76,11 @@ Principal denotes the security subject, independently of the AI Agent use-case a
 
 A FileObject does not belong to multiple workspaces. Sharing content does not mean sharing the same logical FileObject. The reverse ContentObject multiplicity permits, but does not require, deduplication and copy-on-write. ContentObject existence without a live reference is not an entitlement to retain it indefinitely.
 
-## 5. Logical namespace and directory representation — DM-02
+<a id="5-logical-namespace-and-directory-representation--dm-02"></a>
 
-**Decision (product-owner direction, initial phase):** adopt a Git-inspired implicit namespace. Persist FileObjects for files, not directories. A non-root directory is a virtual projection of the proper path prefixes of committed FileObjects. No DirectoryObject, directory-marker FileObject, or persistent empty directory is required. This is a namespace design, not a decision to implement Git trees or Git object formats.
+## 5. Workspace path consistency and directory representation — DM-02
+
+**Decision (product-owner direction, initial phase):** adopt a Git-inspired implicit directory representation within each Workspace. Persist FileObjects for files, not directories. A non-root directory is a virtual projection of the proper path prefixes of committed FileObjects. No DirectoryObject, directory-marker FileObject, or persistent empty directory is required. Workspace is the domain concept; do not introduce Namespace as a separate entity, alias, or governance responsibility. Directory representation does not imply Git trees or Git object formats. Workspace governs the permitted membership of FileObjects and their canonical paths. Structural mutations add, remove or relocate FileObjects; changes to an existing FileObject's content or metadata do not change collection membership. These are domain responsibilities, not a prescribed persistence model or transaction algorithm.
 
 The Workspace root `/` exists even when the Workspace contains no files. The first file at a nested path makes its ancestor prefixes visible; removing or moving the last descendant makes the now-unused non-root prefixes disappear. A zero-byte file remains a regular file, not a directory.
 
@@ -90,9 +92,9 @@ For example, the following three committed FileObjects imply three virtual direc
 /project/docs/README.md
 ```
 
-The namespace contains `/project`, `/project/src` and `/project/docs` without persisting independent directory entities. Creating a file at an authorized nested path does not require prior parent creation. A path occupied by a file cannot also be a directory prefix: creation or relocation must reject incompatible ancestor/descendant collisions within the same Workspace.
+The Workspace exposes the virtual directories `/project`, `/project/src` and `/project/docs` without persisting independent directory entities. Creating a file at an authorized nested path does not require prior parent creation. A path occupied by a file cannot also be a directory prefix: creation or relocation must reject incompatible ancestor/descendant collisions within the same Workspace.
 
-List, glob and stat may expose virtual directory descriptors; these do not imply persisted directory metadata, a FileObject identity or a file revision. Subtree observation/precondition semantics are a separate open decision. A directory move/copy/delete, if supported, acts on affected FileObjects under the requested path prefix, not on a directory entity. The non-recursive removal protection remains applicable. Subtree atomicity, concurrency and result reporting remain open (MCP-D06). Namespace discovery must derive directory visibility within the authorized scope.
+List, glob and stat may expose virtual directory descriptors; these do not imply persisted directory metadata, a FileObject identity or a file revision. Subtree observation/precondition semantics are a separate open decision. A directory move/copy/delete, if supported, acts on affected FileObjects under the requested path prefix, not on a directory entity. The non-recursive removal protection remains applicable. Subtree atomicity, concurrency and result reporting remain open (MCP-D06). Workspace discovery operations must derive directory visibility within the authorized scope.
 
 The general FileObject-to-ContentObject association remains 0..* through embedded manifests (DM-04, DM-05). In the initial regular-file profile, a confirmed file has one active and retained manifest with exactly one descriptor referencing a valid ContentObject, including a zero-byte payload. A manifest with zero descriptors is structurally distinct from a regular file with empty bytes; its potential semantics are reserved. Zero references do not represent directories under DM-02, and unresolved uploads must not be presented as confirmed files.
 
@@ -230,7 +232,7 @@ A confirmed mutation replaces or updates the manifest map and active selection a
 | Update metadata | Change authorized FileObject properties. | Original bytes remain unchanged. |
 | Replace or edit content | Update the logical association and observable resource state. | Persist new immutable bytes or reuse an identical payload. |
 | Copy | Create an independent FileObject. | May reference the same immutable payload initially; later modifications are independent. |
-| Delete | Remove the FileObject from the logical namespace. | Do not assume immediate physical erasure; other references may still exist. |
+| Delete | Remove the FileObject from its Workspace. | Do not assume immediate physical erasure; other references may still exist. |
 
 A resource-state observation and content-state observation are distinct (see the [MCP Shared Contract](mcp/shared-contract.md)). Content immutability does not imply historical version access or indefinite retention of unreferenced content. Logical FileObject identity changes on relocation; content identity is independent.
 
@@ -256,7 +258,7 @@ Copy may add references to the same immutable payload; a move preserves its cont
 
 Logical orphaning establishes eligibility for garbage collection, not an instruction to delete immediately. A newly uploaded payload awaiting association may have no committed FileObject reference. An orphan may become live again before reclamation. The physical deletion mechanism must therefore protect valid in-flight uploads, reads, transfers and reference commits, and ensure that deletion cannot invalidate a concurrently established committed reference. A stale observation of zero references is insufficient to guarantee safe deletion. These are implementation correctness requirements; no additional persistent domain entity, lease mechanism, reference counter, retention interval, scan strategy, execution cadence or transaction protocol is selected by this decision.
 
-Physical deletion is distinct from namespace deletion and is not a promise of immediate secure erasure. ANFS does not expose a separate user operation for deleting a ContentObject by digest. Future history retention determines which manifests remain part of the live set; garbage collection does not independently select which versions to retain.
+Physical deletion is distinct from removing a FileObject from a Workspace and is not a promise of immediate secure erasure. ANFS does not expose a separate user operation for deleting a ContentObject by digest. Future history retention determines which manifests remain part of the live set; garbage collection does not independently select which versions to retain.
 
 ## 8. Authorization direction — DM-06
 
@@ -300,7 +302,7 @@ Future policy refinement may use additional trusted Principal and Resource attri
 - A Workspace may contain zero or more FileObjects; every FileObject belongs to exactly one Workspace.
 - Workspace is the initial authorization boundary. Authorization is delegated using Principal, Action and Resource; the authentication system supplies the trusted Principal description, including authorized Workspace identities. ANFS does not require persistent Grant or Principal entities or file/directory ACLs (DM-06).
 - A FileObject is identified by its Workspace and canonical full path (or a deterministic derivation). Rename and move are the same logical relocation operation.
-- A FileObject contains the metadata needed for logical namespace and resource operations, and may reference zero or more ContentObjects.
+- A FileObject contains the metadata needed for path-related and resource operations, and may reference zero or more ContentObjects.
 - A ContentObject represents immutable file content persisted on S3 and is identified by a cryptographic digest of its exact payload bytes.
 - FileObject embeds a digest-keyed map of immutable ContentManifest values, selects the active manifest by key, and supports an optional predecessor reference in each manifest. Each manifest contains an ordered array of 0..* descriptors (DM-04, DM-05).
 - The initial ordinary-file profile requires one retained, active manifest and one descriptor. General metadata is not versioned; historical content and multi-object layouts are not initially exposed. Empty collections are reserved and distinct from a zero-byte payload.
@@ -317,7 +319,7 @@ Future policy refinement may use additional trusted Principal and Resource attri
 
 ## 10. Conceptual decision register
 
-DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial namespace phase. DM-04 selects the embedded manifest and initial single-descriptor profile. DM-05 approves the digest-keyed manifest map, active selection and predecessor model with history disabled in the initial phase. DM-06 establishes the delegated authorization direction and authentication-supplied Principal context. DM-07 establishes the reachability criterion for logical orphaning. All seven conceptual decisions have an established direction; remaining details are tracked below.
+DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for the initial Workspace path-consistency profile. DM-04 selects the embedded manifest and initial single-descriptor profile. DM-05 approves the digest-keyed manifest map, active selection and predecessor model with history disabled in the initial phase. DM-06 establishes the delegated authorization direction and authentication-supplied Principal context. DM-07 establishes the reachability criterion for logical orphaning. All seven conceptual decisions have an established direction; remaining details are tracked below.
 
 | ID | Decision | Relationship to existing analysis |
 |---|---|---|
@@ -329,13 +331,13 @@ DM-01 and DM-03 are decided at the domain-identity level. DM-02 is decided for t
 | DM-06 | **Direction approved:** delegated Principal–Action–Resource authorization, initial Workspace membership policy, trusted Principal description supplied by authentication, no required persistent Principal/Grant or file/directory ACLs. Cerbos is the preferred candidate. Policy granularity, authentication integration, revocation, administration and cross-Workspace publication remain open. | G01–G04, UC12, DF06, MCP-D04, MCP-D08 |
 | DM-07 | **Decided:** logical orphaning occurs only when no descriptor in any retained manifest of any FileObject references the ContentObject. Orphaning is distinct from safe physical deletion. Physical storage scope, garbage collection mechanism, in-flight protection and retention/scheduling remain open. | D05, F01, F03, MCP-D04, MCP-D05 |
 
-Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial namespace scope; DM-04 records the embedded-manifest choice; DM-05 records the approved history-ready map and initial single-manifest profile; DM-06 records the approved authorization direction, with technical details deferred; DM-07 records the logical orphaning criterion, with safe reclamation mechanics deferred. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
+Candidate refinements still require reconciliation with the functional requirements. DM-01 and DM-03 record identity decisions; DM-02 records the initial Workspace path-consistency scope; DM-04 records the embedded-manifest choice; DM-05 records the approved history-ready map and initial single-manifest profile; DM-06 records the approved authorization direction, with technical details deferred; DM-07 records the logical orphaning criterion, with safe reclamation mechanics deferred. The manifest structure does not create new publicly supported resource types or change the current tool set. The original acceptance criteria and candidate catalog remain traceable, while persistent empty-directory support and mkdir exposure are explicitly deferred.
 
 ## 11. Related documentation
 
 - [User Stories Overview](ANFS-user-stories-ai-agent.md)
 - [Use Case Specifications](use-cases/README.md)
 - [Business Rules](business-rules/README.md)
-- [UC09 — Organize the namespace](use-cases/UC09-organize-namespace.md)
+- [UC09 — Organize files within a Workspace (original use-case identifier retained)](use-cases/UC09-organize-namespace.md)
 - [UC12 — Share artifacts](use-cases/UC12-share-artifacts.md)
 - [MCP Shared Contract](mcp/shared-contract.md)
