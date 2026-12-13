@@ -12,6 +12,8 @@ This document centralizes the cross-cutting interface contract. Read it together
 
 ## 1. Shared contract
 
+All agent-facing contracts follow [Agent-facing interface principles](../ANFS-agent-facing-interface-principles.md): minimize avoidable ambiguity for small models and long-context degradation, return canonical actionable references, distinguish outcomes explicitly, and never resolve an ambiguous mutation by guessing. Preserve resource semantics, authorization and conditional mutation guarantees. Workspace case-insensitivity is established; do not infer path case-insensitivity from it.
+
 ### 1.1 Conventions and types
 
 Notation in parameter tables: **R** = required, **O** = optional, **C** = conditionally required. Defaults below are proposed. All strings and identifiers are UTF-8 unless specified otherwise.

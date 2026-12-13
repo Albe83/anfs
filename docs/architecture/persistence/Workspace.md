@@ -4,6 +4,8 @@
 
 ## 1. Identity
 
+Case-insensitive Workspace resolution is the first concrete application of the [agent-facing distinguishability principle](../../functional/ANFS-agent-facing-interface-principles.md).
+
 A Workspace has a unique, immutable semantic string identity, for example infrastructure, shared-knowledge or sre. This is the identity itself, not a display name or an alias of a UUID. Do not introduce a second identifier or a separate name/display_name/description field in the initial document. Workspace identity is case-insensitive at the application boundary and has exactly one canonical lowercase representation internally. The same canonical identity is used in returned resource references, trusted Principal membership attributes, FileObject membership, the workspace-state application key and WorkspaceActor ID.
 
 Initial validation convention (ANFS policy proposal, not a Dapr or Kubernetes requirement): 1–63 ASCII characters, letters (upper or lower case), digits and internal hyphens, beginning and ending with a letter or digit. Candidate input full-match pattern:

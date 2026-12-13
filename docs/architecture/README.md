@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.14 — architecture working draft |
+| Version | 0.15 — architecture working draft |
 | Date | December 12, 2026 |
 | Status | Microservice direction established; service boundaries and naming under review |
 | Scope | Service vocabulary, ownership, C4 context/container views and first component view |
@@ -12,6 +12,10 @@
 ANFS will be developed as a microservice-oriented system. This document introduces service and subsystem vocabulary independently of the domain entities. It complements the [Conceptual Domain Model](../functional/ANFS-conceptual-domain-model.md) and [Incremental Release Roadmap](../planning/ANFS-release-roadmap.md); it does not replace functional contracts or select a finished deployment topology.
 
 A service is a candidate independently deployable application with a coherent responsibility and explicit contract. A subsystem can contain services, data stores and internal components. Not every domain entity or internal interface requires its own microservice. Use PascalCase names in architecture documents (FileService, ContentService); repository directory names, executable names, DNS names and API versioning conventions remain open.
+
+### Agent-facing distinguishability
+
+**Product-owner principle:** design agent-facing interfaces for imperfect model reasoning, including small models and degraded attention in long contexts. Avoid exposing distinct actionable resources, operations or states that are distinguishable only by incidental presentation differences when the domain can eliminate that ambiguity. Use clear canonical identities, consistent vocabulary and explicit structured outcomes; keep internal identifiers and encoding out of agent-facing contracts unless needed. Never silently guess a different target or weaken authorization. See [Agent-facing interface principles](../functional/ANFS-agent-facing-interface-principles.md). Workspace case-insensitive identity is the first concrete application; FileObject path semantics remain open.
 
 ## 2. Candidate service vocabulary
 

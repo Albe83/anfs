@@ -99,6 +99,8 @@ DF12 numerical budgets and quality targets may require experiments. Do not inven
 
 ## 7. Release-validation gates (proposed)
 
+Apply the [agent-facing interface principles](ANFS-agent-facing-interface-principles.md) to exposed contracts and qualification scenarios. Include small-model and long-context tests with visually similar references, exact canonical target resolution and explicit ambiguity/conflict outcomes. These supplement existing validation gates; no original acceptance criterion is replaced.
+
 These are validation scenarios, not new source acceptance criteria or executed tests. The final specification must map them to concrete contracts and tests.
 
 | Gate | Scenario / required evidence | Sources |

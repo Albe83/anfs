@@ -20,6 +20,8 @@ This document defines candidate functional semantics, logical parameters, respon
 
 ## 2. Design principles
 
+Apply [Agent-facing interface principles](ANFS-agent-facing-interface-principles.md) across the tool catalog. Avoid unnecessary distinctions that are easy for a model to miss, while preserving explicit intent, authorization and resource identity. Validate with small models and long-context scenarios, not only high-capability models.
+
 - Express one recognizable agent intent per tool.
 - Favor familiar filesystem and coding-agent vocabulary.
 - Distinguish namespace discovery, exact content matching, and ranked retrieval.
