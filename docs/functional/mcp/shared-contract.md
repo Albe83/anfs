@@ -18,7 +18,7 @@ Notation in parameter tables: **R** = required, **O** = optional, **C** = condit
 
 | Field / type | Proposed semantics |
 |---|---|
-| `workspace: string` | Opaque workspace identifier, never inferred from a path. Explicit on scoped calls. |
+| `workspace: string` | Unique immutable semantic Workspace identifier (e.g. `infrastructure`), never inferred from a path. Explicit on scoped calls. No separate display name or opaque ID. |
 | `path: string` | Absolute workspace-relative logical path, rooted at `/`. Not a host path or storage key. |
 | `revision: string` | Opaque resource-state token. Changes on observable resource mutations; a token from a deleted resource must not authorize modification of a newly created resource at the same path. Not a historical version identifier. |
 | `expected_revision: string` | Preconditions for modifying the exact observed resource state. Not a request to retrieve history. |

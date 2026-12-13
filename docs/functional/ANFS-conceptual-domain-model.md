@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.9 — draft for review |
+| Version | 0.10 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -37,7 +37,7 @@ classDiagram
 | Concept | Definition | Responsibility |
 |---|---|---|
 | Principal | Authenticated subject and its trusted authorization attributes, supplied by the authentication system. | Initially describes the authorized Workspace identities. It may represent an agent, human or application; it is not a Dapr Actor or an ANFS-owned persistent entity. |
-| Workspace | A collection of zero or more FileObjects, each identified by its canonical full path within the Workspace. | Governs the consistency and membership of the collection and establishes the authorization scope. |
+| Workspace | A collection of zero or more FileObjects, each identified by its canonical full path within the Workspace. The Workspace has a unique, immutable semantic string identity. | Governs the consistency and membership of the collection and establishes the authorization scope. |
 | FileObject | A logical filesystem resource belonging to exactly one Workspace, identified by its canonical full path within that Workspace. | Holds the metadata needed to locate and organize the resource, inspect its state and operate on it; embeds a digest-keyed map of ContentManifests and selects the active manifest. |
 | ContentManifest | An immutable embedded value describing one logical content state. | Identified by a digest of its canonical value, including its predecessor reference; contains ContentDescriptors. No independent storage or public API. |
 | ContentDescriptor | An embedded value describing a reference to one ContentObject. | Identifies the immutable payload by digest; additional descriptor properties and encoding remain to be specified. |
@@ -45,11 +45,13 @@ classDiagram
 
 A FileObject is the central domain entity. Path-related metadata and user metadata belong conceptually to the FileObject, not to the underlying content payload. The FileObject may expose properties derived from its content. This is not a decision about which attributes must be stored versus computed.
 
+**Workspace identity (product-owner direction):** use a unique semantic string, such as `infrastructure`, as the Workspace identity. It is immutable, not an alias for an opaque UUID. No separate display name is needed initially. Principal membership and FileObject membership refer to that identity directly. Exact validation grammar is a technical refinement; see [Workspace persistence model](../architecture/persistence/Workspace.md). Workspace rename and deletion/reuse semantics are deferred.
+
 ### 3.1 FileObject identity — DM-01
 
 **Decision (product-owner direction):** the identity of a FileObject is its full path, or a deterministic derivation of it. Because paths are scoped to a Workspace, the complete logical identity is the pair `(WorkspaceIdentity, CanonicalFullPath)`. An independent, location-stable FileObject identifier is not the primary domain identity.
 
-For example, `sre:/knowledge/cisco/ise.md` is an illustrative representation, not a normative serialization. Canonicalization rules, Workspace identity encoding and the deterministic key representation remain technical/conceptual follow-up decisions (DF02, MCP-D02). Any encoding must preserve distinct logical identities without ambiguity.
+For example, `sre:/knowledge/cisco/ise.md` is an illustrative representation, not a normative serialization. The Workspace identity is a semantic string; FileObject path canonicalization and deterministic composite-key representation remain technical/conceptual follow-up decisions (DF02, MCP-D02). Any encoding must preserve distinct logical identities without ambiguity.
 
 Rename and move are one Workspace structural operation: replace the source logical identity with the destination logical identity. Rename changes the final path component; move changes the parent path, and either may change both. The existing `move` operation covers both. ContentObject associations are preserved; no payload copy is required solely because of relocation. This describes the logical result, not a sequence of separate delete/create calls or a selected transaction mechanism.
 
