@@ -1,15 +1,15 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Workspace",
-  "description": "ANFS authoritative Workspace document. Identifier grammar is the initial validation convention; uniqueness, immutability and equality with the state key are enforced by FileService.",
+  "description": "ANFS authoritative Workspace document. Workspace identity is case-insensitive at the application boundary; persisted IDs must be canonical lowercase. Identifier grammar is the initial validation convention. Uniqueness, immutability and equality with the state key are enforced by FileService.",
   "type": "object",
   "properties": {
     "id": {
       "type": "string",
-      "description": "Immutable semantic Workspace identity.",
+      "description": "Immutable canonical lowercase semantic Workspace identity. Normalize valid ASCII request IDs before persistence.",
       "minLength": 1,
       "maxLength": 63,
-      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?![\\s\\S])"
     },
     "metadata": {
       "type": "object",

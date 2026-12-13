@@ -18,7 +18,7 @@ Notation in parameter tables: **R** = required, **O** = optional, **C** = condit
 
 | Field / type | Proposed semantics |
 |---|---|
-| `workspace: string` | Unique immutable semantic Workspace identifier (e.g. `infrastructure`), never inferred from a path. Explicit on scoped calls. No separate display name or opaque ID. |
+| `workspace: string` | Unique immutable semantic Workspace identifier (e.g. `infrastructure`), case-insensitive on input, canonical lowercase on output, never inferred from a path. Explicit on scoped calls. No separate display name or opaque ID. |
 | `path: string` | Absolute workspace-relative logical path, rooted at `/`. Not a host path or storage key. |
 | `revision: string` | Opaque resource-state token. Changes on observable resource mutations; a token from a deleted resource must not authorize modification of a newly created resource at the same path. Not a historical version identifier. |
 | `expected_revision: string` | Preconditions for modifying the exact observed resource state. Not a request to retrieve history. |
@@ -32,7 +32,7 @@ Notation in parameter tables: **R** = required, **O** = optional, **C** = condit
 | `ContentInput` | Tagged union: inline UTF-8 text, inline base64 bytes, or an authorized transfer reference. |
 | `ResourceRef` | Workspace and path, optionally with revision/content revision and a position or range. |
 
-The initial path proposal uses a single canonical slash-separated representation, rejects traversal beyond the workspace root, and resolves authorization against the canonical resource. The complete rules for case sensitivity, Unicode normalization, hidden entries, symbolic references, and remaining Workspace path details remain open (DF02). No client should rely on unagreed semantics.
+The initial path proposal uses a single canonical slash-separated representation, rejects traversal beyond the workspace root, and resolves authorization against the canonical resource. Workspace identifier case-insensitivity is established independently of FileObject paths. Validate and canonicalize the Workspace identifier before authorization and resource resolution. The complete rules for FileObject path case sensitivity, Unicode normalization, hidden entries, symbolic references, and remaining path details remain open (DF02). No client should rely on unagreed semantics.
 
 Per [DM-01](../ANFS-conceptual-domain-model.md#31-fileobject-identity--dm-01), logical FileObject identity is the Workspace-scoped canonical full path or its deterministic derivation. A move (including rename) changes the logical identity, not the underlying content. A path reference does not inherently follow relocation. Revision tokens are separate from logical identity and must not authorize stale mutations of a resource recreated at the same path. Exact canonicalization, key encoding, reference resolution and observation-token representation remain open.
 

@@ -21,7 +21,7 @@
 
 Example: `{"limit":50}`.
 
-**Returns:** authorized workspace identifiers, display names where available, root references, supported tool/mode capabilities, and declared limits. Capability information is advisory; per-resource authorization is still enforced on use.
+**Returns:** authorized canonical lowercase workspace identifiers (case-insensitive on input), root references, supported tool/mode capabilities, and declared limits. Capability information is advisory; per-resource authorization is still enforced on use.
 
 **Acceptance:** inaccessible workspaces are not disclosed; an empty accessible set is distinct from an unavailable service; a resumed authorized session can identify the same workspace.
 
