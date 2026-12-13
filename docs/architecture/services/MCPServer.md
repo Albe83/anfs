@@ -31,6 +31,8 @@ Names are working vocabulary, not fixed method/class names. A port is a contract
 
 The FileServiceClient and ContentServiceClient outbound adapters use Dapr Service Invocation as the preferred inter-service integration. The ports remain transport-neutral; App IDs and routing belong to configuration. Trusted Principal propagation is an application contract, distinct from Dapr workload identity. S3Client remains a native S3 protocol adapter for direct GET and signed PUT; do not route payloads through a binding merely to use Dapr. No dedicated MCPServer state store is assumed; durable mutation outcomes must still be owned and recoverable through the eventual service contracts. See [Dapr integration](../dapr-integration.md).
 
+FileService owns all logical Workspace and path canonicalization and FileObject identity derivation. MCPServer collects the agent's intent and forwards requested identity arguments, without independently normalizing names or selecting an alternative target. Return the canonical reference supplied by FileService; an optional response-only echo of the requested path may assist correlation, but is not a second actionable identity. The same rules apply to other BFFs.
+
 ## 3. Ordinary read flow — agreed direction
 
 The agent supplies at least Workspace and full path. MCPServer invokes FileService on behalf of the trusted Principal. FileService resolves the canonical logical resource and enforces the applicable policy. A denied or failed resolution produces a corresponding MCP outcome without an S3 request. A successful response supplies the FileObject or a sufficient coherent projection of its active manifest, descriptor and observation identifiers.

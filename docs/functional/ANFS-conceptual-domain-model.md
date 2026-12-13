@@ -2,7 +2,7 @@
 
 | Attribute | Value |
 |---|---|
-| Version | 0.11 — draft for review |
+| Version | 0.12 — draft for review |
 | Date | December 12, 2026 |
 | Scope | Core domain concepts, relationships and invariants |
 | Status | Product-owner direction with explicit candidate refinements and open decisions |
@@ -51,7 +51,7 @@ A FileObject is the central domain entity. Path-related metadata and user metada
 
 **Decision (product-owner direction):** the identity of a FileObject is its full path, or a deterministic derivation of it. Because paths are scoped to a Workspace, the complete logical identity is the pair `(WorkspaceIdentity, CanonicalFullPath)`. An independent, location-stable FileObject identifier is not the primary domain identity.
 
-For example, `sre:/knowledge/cisco/ise.md` is an illustrative representation, not a normative serialization. The Workspace identity is a semantic string; FileObject path canonicalization and deterministic composite-key representation remain technical/conceptual follow-up decisions (DF02, MCP-D02). Any encoding must preserve distinct logical identities without ambiguity.
+For example, `sre:/knowledge/cisco/ise.md` is an illustrative representation, not a normative serialization. The Workspace identity is a semantic string; FileObject path canonicalization and deterministic composite-key representation remain technical/conceptual follow-up decisions (DF02, MCP-D02). Any encoding must preserve distinct logical identities without ambiguity. Only the canonical full path is part of the FileObject model; no separate display_path or requested_path is persisted. An optional response-only echo of the original request is a presentation concern, not domain state.
 
 Rename and move are one Workspace structural operation: replace the source logical identity with the destination logical identity. Rename changes the final path component; move changes the parent path, and either may change both. The existing `move` operation covers both. ContentObject associations are preserved; no payload copy is required solely because of relocation. This describes the logical result, not a sequence of separate delete/create calls or a selected transaction mechanism.
 

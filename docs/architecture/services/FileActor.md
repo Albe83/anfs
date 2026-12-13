@@ -4,7 +4,7 @@
 
 ## 1. Responsibility
 
-FileActor is an internal FileService component, using the Dapr virtual actor model. Its logical identity is the FileObject identity: (WorkspaceIdentity, CanonicalFullPath). The exact encoding is open. It provides the governance point for individual FileObject mutations and future lifecycle/event handling, not merely a concurrency lock.
+FileActor is an internal FileService component, using the Dapr virtual actor model. Its logical identity is the FileObject identity: (WorkspaceIdentity, CanonicalFullPath). FileService derives this identity after canonicalization; FileActor receives the canonical identity rather than applying a separate path policy. The exact technical encoding is open. It provides the governance point for individual FileObject mutations and future lifecycle/event handling, not merely a concurrency lock.
 
 It administers current file state, revision and embedded content manifest selection according to the agreed domain invariants. It does not own payload bytes or provide independent logical authorization.
 

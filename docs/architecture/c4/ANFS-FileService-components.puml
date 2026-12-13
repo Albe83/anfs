@@ -11,8 +11,8 @@ rectangle "FileService" {
   rectangle "ServiceAPIAdapter\nDapr invocation" as API
   rectangle "Application Core" {
     rectangle "File and Workspace use cases" as UC
-    rectangle "Domain model" as DM
-    rectangle "WorkspaceActor\nStructural governance" as W
+    rectangle "Domain model\nCanonicalization and identity" as DM
+    rectangle "WorkspaceActor\nStructural admission and governance" as W
     rectangle "FileActor\nIndividual governance" as F
     rectangle "AuthorizationPort" as AP
     rectangle "FileStatePort" as SP
@@ -24,7 +24,7 @@ rectangle "FileService" {
     UC --> WP : Workspace definitions
     W --> WP
     UC --> QP : List and discovery
-    UC --> W : Structural mutation
+    UC --> W : Canonical authorized structural intent
     UC --> F : Individual mutation
     W --> QP
     W ..> F : Structural coordination\nprotocol open
@@ -40,7 +40,7 @@ rectangle "FileService" {
   WA ..> WP : implements
   QA ..> QP : implements
 }
-B --> API : Trusted Principal and operation
+B --> API : Trusted Principal and requested intent
 PA --> PDP
 SA --> DB
 WA --> WS

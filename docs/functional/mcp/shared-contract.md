@@ -12,6 +12,8 @@ This document centralizes the cross-cutting interface contract. Read it together
 
 ## 1. Shared contract
 
+BFFs collect requested Workspace and path arguments as intent; FileService owns canonicalization and logical identity derivation across interfaces. The canonical reference returned by FileService is actionable. A requested-path echo in a response is an optional correlation aid, not an independent identity or persisted display_path. The exact echo field and FileObject path rules remain open. Create-only admission must reject canonical target collisions, not silently choose another name or replace an existing file.
+
 All agent-facing contracts follow [Agent-facing interface principles](../ANFS-agent-facing-interface-principles.md): minimize avoidable ambiguity for small models and long-context degradation, return canonical actionable references, distinguish outcomes explicitly, and never resolve an ambiguous mutation by guessing. Preserve resource semantics, authorization and conditional mutation guarantees. Workspace case-insensitivity is established; do not infer path case-insensitivity from it.
 
 ### 1.1 Conventions and types

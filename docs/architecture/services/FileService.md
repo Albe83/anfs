@@ -43,7 +43,13 @@ For ordinary reads, FileService returns the authorized FileObject observation or
 
 The authorization fake in v0.1 evaluates membership and exercises both allow and deny outcomes. Replacing it with Cerbos must not require changing ownership of the file state or the caller-facing authorization semantics. Any eventual data-plane transfer must be bound to the required authorized logical resource operation; an object digest alone grants no access. Delegation and revocation mechanics remain open.
 
-## 4. Candidate application capabilities
+## 4. Intent and canonical identity
+
+**Product-owner direction:** FileService owns Workspace and FileObject canonicalization, validation and deterministic identity derivation. BFFs collect and convey the requested operation and its arguments, rather than independently defining path semantics or choosing alternative destinations. Transport decoding and request-shape validation do not change logical intent. FileService applies one canonicalization policy across all callers, before resource authorization, identity derivation, state lookup or actor routing. The exact FileObject path rules (including case, separators, dot segments, Unicode and length) and technical key encoding remain open; the established Workspace ID rules are unchanged.
+
+Persist only the canonical path as FileObject identity. Do not introduce display_path or requested_path into the authoritative document. Responses return the canonical actionable reference and may optionally echo the requested path for correlation; the exact response fields remain open. No alternate name, fuzzy resolution or automatic collision suffix may reinterpret the request.
+
+## 5. Candidate application capabilities
 
 These names describe intentions, not frozen RPCs, HTTP endpoints, implementation classes or MCP tool names. Scope is subject to the [Release Roadmap](../../planning/ANFS-release-roadmap.md).
 
@@ -62,13 +68,13 @@ These names describe intentions, not frozen RPCs, HTTP endpoints, implementation
 
 GetFile/ListFiles must support the relevant stat/list/read resolution behavior, including the distinction between real files and virtual directory prefixes. The table does not require distinct RPCs for these intents or a separate public operation to manipulate manifests. Exact response projections, revision/operation identity, pagination and state transitions are not decided here.
 
-## 5. Persistence direction
+## 6. Persistence direction
 
 FileService owns authoritative FileObjects as JSON documents persisted through Dapr State Management using the PostgreSQL v1 component (`state.postgresql`, version `v1`). Database-per-Service: FileService owns its logical PostgreSQL database and uses separate Dapr PostgreSQL v1 components for Workspace and FileObject documents (working names workspace-state and file-state). They have independent table/configuration boundaries but no implied separate physical database or cluster. Dapr State Transactions target exactly one named store; no cross-store ACID transaction is provided even if the stores share a PostgreSQL database. The current v0.1 model has no persisted Workspace membership list or aggregate counters, so ordinary mutations need not atomically update a Workspace document and a FileObject document. Future Workspace lifecycle or aggregate mutations must revisit this constraint. Workspace documents are persisted independently; initial provisioning is static configuration applied to workspace-state. The [Workspace persistence model](../persistence/Workspace.md) establishes the semantic, immutable, case-insensitive Workspace identity, canonical lowercase application state key and minimal id/metadata/tags document, with a string-to-string metadata map and an array of string tags. The [JSON Schema](../persistence/Workspace.schema.json) defines the document shape. There is no separate descriptive name. WorkspaceStatePort and WorkspaceStateAdapter are candidate names for the separate access contract. Use Dapr point reads and conditional state transactions where appropriate. Dapr state ETags are storage concurrency tokens, not automatically the public resource revision. A separate read-only query adapter within FileService is a candidate for prefix listing, glob, reference liveness and other queries beyond the alpha Dapr Query API. A PostgreSQL output binding or native driver may implement that adapter; never expose arbitrary SQL or let another service read FileService tables. Workspace path collision protection and create-only semantics across multiple keys require a reviewed concurrency contract, not just per-key ETags. See [Dapr integration](../dapr-integration.md) and [implementation notes](../implementation/dapr-integration-implementation.md).
 
-## 6. Internal governance and Hexagonal Architecture
+## 7. Internal governance and Hexagonal Architecture
 
-FileService hosts two internal virtual actor types: [WorkspaceActor](WorkspaceActor.md), identified directly by the semantic Workspace identity, and [FileActor](FileActor.md), identified by the pair of Workspace identity and canonical full path. They are components of FileService, not additional applications or independent state owners. FileActor is the per-file mutation and lifecycle/event entry point; WorkspaceActor governs structural changes to the collection (addition, removal and relocation). Neither is required for ordinary reads or queries. Content replacement and metadata changes to an existing FileObject use FileActor without WorkspaceActor. A structural mutation requires both governance responsibilities; the actual invocation order, atomic commit and failure recovery protocol remain open.
+FileService hosts two internal virtual actor types: [WorkspaceActor](WorkspaceActor.md), identified directly by the semantic Workspace identity, and [FileActor](FileActor.md), identified by the pair of Workspace identity and canonical full path. They are components of FileService, not additional applications or independent state owners. FileActor is the per-file mutation and lifecycle/event entry point; WorkspaceActor governs structural changes to the collection (addition, removal and relocation). Neither is required for ordinary reads or queries. Content replacement and metadata changes to an existing FileObject use FileActor without WorkspaceActor. WorkspaceActor is the domain admission controller for structural mutations, including CreateFile: after FileService canonicalization and authorization, the request must pass WorkspaceActor governance before FileObject creation. Both governance responsibilities are required; the exact actor call/commit/recovery protocol remains open. This admission occurs at logical commit in the existing upload-first flow, not before content upload.
 
 | Application intent | WorkspaceActor | FileActor |
 |---|---|---|
@@ -87,7 +93,7 @@ The authoritative FileObject remains a single document in the FileService state 
 
 See [C4 Level 3](../c4/ANFS-FileService-components.md) for the read/mutation structure and [implementation notes](../implementation/fileservice-governance-implementation.md) for the coordination constraints to qualify.
 
-## 7. Boundaries to refine
+## 8. Boundaries to refine
 
 - Content readiness evidence and reference commit: BFF drives ordinary logical mutation; establish trusted evidence and preserve readiness (AR-02/AR-07).
 - Trust and Principal propagation: request authentication between services, PDP integration, revocation and denial behavior (AR-03).

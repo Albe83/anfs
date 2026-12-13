@@ -6,11 +6,11 @@
 
 WorkspaceActor is an internal FileService component, using the Dapr virtual actor model. One logical actor identity corresponds to one Workspace. Use the canonical lowercase semantic Workspace ID verbatim as the Dapr Actor ID, after input validation and canonicalization, with no independent generated identifier or resolution table. Never activate separate actors for differently cased representations of the same Workspace. Actor activation does not provision a Workspace: the authoritative definition must exist in workspace-state. See [Workspace persistence model](../persistence/Workspace.md). Workspace is the collection of FileObjects and governs the consistency of that collection. WorkspaceActor governs operations that add, remove or relocate FileObjects, ensuring that the requested structural change is admissible against committed Workspace state. No separate Namespace domain concept exists.
 
-It is not a WorkspaceService, an authorization provider or a second persistent representation of collection membership.
+It acts as the internal domain admission controller for structural changes, not a separate admission service, Kubernetes admission webhook, authorization provider or second persistent membership representation. FileService canonicalizes and authorizes the target before structural admission; WorkspaceActor evaluates admissibility against authoritative committed collection state.
 
 ## 2. Scope
 
-- CreateFile: validate the proposed path and collection membership, coordinate creation.
+- CreateFile: admit or reject the canonical target against collection invariants and coordinate creation through FileActor governance. A collision is not permission to overwrite or select a new name.
 - DeleteFile: coordinate removal and enforce applicable collection rules.
 - MoveFile (later): coordinate source and destination path changes within the supported Workspace.
 - CopyFile (later): coordinate addition of a new destination FileObject.
