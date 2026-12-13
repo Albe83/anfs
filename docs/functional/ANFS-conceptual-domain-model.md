@@ -45,7 +45,7 @@ classDiagram
 
 A FileObject is the central domain entity. Path-related metadata and user metadata belong conceptually to the FileObject, not to the underlying content payload. The FileObject may expose properties derived from its content. This is not a decision about which attributes must be stored versus computed.
 
-**Workspace identity (product-owner direction):** use a unique semantic string, such as `infrastructure`, as the Workspace identity. It is immutable, not an alias for an opaque UUID. No separate display name is needed initially. Principal membership and FileObject membership refer to that identity directly. Exact validation grammar is a technical refinement; see [Workspace persistence model](../architecture/persistence/Workspace.md). Workspace rename and deletion/reuse semantics are deferred.
+**Workspace identity (product-owner direction):** use a unique semantic string, such as `infrastructure`, as the Workspace identity. It is immutable, not an alias for an opaque UUID. No separate display name is needed initially. Workspace metadata is a collection of string key/value pairs; tags are a collection of strings. Neither supplies authorization. Principal membership and FileObject membership refer to that identity directly. Exact validation grammar is a technical refinement; see [Workspace persistence model](../architecture/persistence/Workspace.md). Workspace rename and deletion/reuse semantics are deferred.
 
 ### 3.1 FileObject identity — DM-01
 

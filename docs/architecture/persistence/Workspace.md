@@ -25,14 +25,18 @@ JSON value:
 ```json
 {
   "id": "infrastructure",
-  "metadata": {}
+  "metadata": {},
+  "tags": []
 }
 ```
 
 | Field | Type | Required | Semantics |
 |---|---|---|---|
 | id | string | Yes | Exact semantic Workspace identity; equals the application state key |
-| metadata | JSON object | Yes | Extension point, initially empty; no descriptive name required or prescribed |
+| metadata | Map<string, string> | Yes | String-keyed metadata with string values only; empty object allowed |
+| tags | Array<string> | Yes | Collection of string tags; empty array allowed |
+
+The machine-readable [Workspace JSON Schema](Workspace.schema.json) uses JSON Schema Draft 2020-12. The document requires id, metadata and tags, with no additional top-level properties. Metadata accepts arbitrary string keys but only string values; numbers, booleans, null, arrays and nested objects are not allowed as values. Tags are strings; ordering, uniqueness and tag normalization are not constrained at this stage. Neither metadata nor tags grants authorization. The schema includes the existing proposed identifier validation convention; it does not enforce cross-document uniqueness, identity immutability or equality with the state key. FileService enforces those invariants separately.
 
 The identity stored in the document must agree with the application key. This is one logical identity, not a second identifier. No FileObject list, counters, quotas, ACLs, actor state or Workspace revision field is introduced. Future Workspace document mutations may require a revision/conditional update contract. Dapr storage ETags remain independent of domain fields.
 
@@ -65,6 +69,6 @@ For v0.1, provision Workspace documents from static configuration owned by FileS
 
 ## 6. Qualification backlog
 
-Verify the same semantic value round-trips through the State API, WorkspaceActor invocation and reminder APIs, Principal membership and FileObject membership; verify case-sensitive exact equality, invalid names, matching key/value ID and duplicate provisioning behavior. Record actual physical key prefixes and test invalid/absent Workspace rejection. No runtime verification has been executed.
+Verify the same semantic value round-trips through the State API, WorkspaceActor invocation and reminder APIs, Principal membership and FileObject membership; verify case-sensitive exact equality, invalid names, matching key/value ID and duplicate provisioning behavior. Validate documents against Workspace.schema.json, including empty metadata/tags and rejection of non-string metadata values or tags. Record actual physical key prefixes and test invalid/absent Workspace rejection. No runtime verification has been executed.
 
 [FileService](../services/FileService.md) · [WorkspaceActor](../services/WorkspaceActor.md) · [Dapr integration](../dapr-integration.md) · [Domain model](../../functional/ANFS-conceptual-domain-model.md)
